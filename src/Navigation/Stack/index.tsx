@@ -22,6 +22,7 @@ import {InviteReceived} from '../../screens/Invites/InviteReceived';
 import {RequestToJoin} from '../../screens/Invites/RequestToJoin';
 import {JoinProject} from '../../screens/Invites/JoinProject';
 import {InviteCanceled} from '../../screens/Invites/InviteCanceled';
+import {MetricsResetWarningBottomSheet} from '../../screens/ComapeoSettings/DataAndPrivacy/MetricsResetWarningBottomSheet';
 import {DeepLinkListener} from './DeepLinkListener';
 import type {ReceivedInviteLink} from '../../lib/inviteLinks';
 import type {ReceivedJoinRequest} from '../../hooks/useInviteLinks';
@@ -230,6 +231,10 @@ export const RootStackNavigator = () => {
             <RootStack.Screen
               name="InviteCanceled"
               component={InviteCanceled}
+            />
+            <RootStack.Screen
+              name="MetricsResetWarning"
+              component={MetricsResetWarningBottomSheet}
             />
           </RootStack.Group>
         </>

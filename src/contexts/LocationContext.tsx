@@ -16,6 +16,7 @@ import CheapRuler from 'cheap-ruler';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {AppState, AppStateStatus} from 'react-native';
 import {StoreApi, useStore} from 'zustand';
+import {shallow} from 'zustand/shallow';
 import * as Sentry from '@sentry/react-native';
 
 import {
@@ -46,6 +47,7 @@ export function useLocationState<T>(selector?: (state: LocationState) => T) {
 const LocationContext = createContext<StoreApi<LocationState> | null>(null);
 
 const POLL_PROVIDER_STATUS_INTERVAL = 10000;
+const WATCH_RETRY_DELAY = 10000;
 const MIN_MS_BETWEEN_UPDATE = 1000;
 const MIN_METERS_BETWEEN_UPDATE = 5;
 
@@ -119,51 +121,7 @@ function LocationProviderInitialized({
 
   useCheckPermissionOnAppStateChange(store);
 
-  useEffect(() => {
-    // Set before watchPositionAsync resolves, so the store updates that arrive
-    // while it is starting (e.g. the first provider status poll) don't start a
-    // second watch.
-    let isWatching = false;
-    let locationSubscription: LocationSubscription | null = null;
-
-    const stopWatching = () => {
-      isWatching = false;
-      locationSubscription?.remove();
-      locationSubscription = null;
-    };
-
-    const startWatchingIfAllowed = () => {
-      const {locationPermission, providerStatus} = store.getState();
-      const isAllowed =
-        locationPermission === 'granted' &&
-        providerStatus.locationServicesEnabled;
-
-      if (isWatching || !isAllowed) return;
-
-      isWatching = true;
-      startWatchPosition(store, stopWatching)
-        .then(subscription => {
-          if (isWatching) {
-            locationSubscription = subscription;
-          } else {
-            // Stopped before the promise resolved, so clean up immediately
-            subscription.remove();
-          }
-        })
-        .catch(err => {
-          Sentry.captureException(err);
-          isWatching = false;
-        });
-    };
-
-    startWatchingIfAllowed();
-    const unsubscribe = store.subscribe(startWatchingIfAllowed);
-
-    return () => {
-      unsubscribe();
-      stopWatching();
-    };
-  }, [store]);
+  useWatchPosition(store);
 
   return <LocationContext value={store}>{children}</LocationContext>;
 }
@@ -174,6 +132,75 @@ export function useLocationContext() {
     throw new Error('Location Context not intialized');
   }
   return context;
+}
+
+function useWatchPosition(store: StoreApi<LocationState>) {
+  useEffect(() => {
+    let isStartingOrWatching = false;
+    let locationSubscription: LocationSubscription | null = null;
+    let retryTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    const stopWatching = () => {
+      isStartingOrWatching = false;
+      locationSubscription?.remove();
+      locationSubscription = null;
+    };
+
+    const startWatchingIfAllowed = () => {
+      const {locationPermission, providerStatus} = store.getState();
+      const isAllowed =
+        locationPermission === 'granted' &&
+        providerStatus.locationServicesEnabled;
+
+      if (isStartingOrWatching || !isAllowed) return;
+
+      isStartingOrWatching = true;
+      startWatchPosition(store, stopAndRetryLater)
+        .then(subscription => {
+          if (isStartingOrWatching) {
+            locationSubscription = subscription;
+          } else {
+            // Stopped before the promise resolved, so clean up immediately
+            subscription.remove();
+          }
+        })
+        .catch(err => {
+          Sentry.captureException(err);
+          isStartingOrWatching = false;
+        });
+    };
+
+    // To fix the problem of iOS ending the watch for good on errors such as Location Services being
+    // turned off or the network dropping, and never resuming by itself.
+    const stopAndRetryLater = () => {
+      stopWatching();
+      retryTimeout = setTimeout(startWatchingIfAllowed, WATCH_RETRY_DELAY);
+    };
+
+    startWatchingIfAllowed();
+
+    const unsubscribe = store.subscribe((state, prevState) => {
+      if (permissionOrServicesChanged(state, prevState)) {
+        startWatchingIfAllowed();
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      clearTimeout(retryTimeout);
+      stopWatching();
+    };
+  }, [store]);
+}
+
+function permissionOrServicesChanged(
+  state: LocationState,
+  prevState: LocationState,
+) {
+  return (
+    state.locationPermission !== prevState.locationPermission ||
+    state.providerStatus !== prevState.providerStatus
+  );
 }
 
 function startWatchPosition(
@@ -217,8 +244,6 @@ function startWatchPosition(
         return;
       }
     },
-    // iOS ends the watch for good on errors such as Location Services being
-    // turned off or the network dropping, and never resumes it by itself.
     onError,
   );
 }
@@ -287,6 +312,7 @@ function usePollProviderStatus(store: StoreApi<LocationState>) {
       try {
         const status = await getProviderStatusAsync();
         if (ignore) return;
+        if (shallow(status, store.getState().providerStatus)) return;
 
         const locationServicesEnabled = status.locationServicesEnabled;
         const location = store.getState().location;

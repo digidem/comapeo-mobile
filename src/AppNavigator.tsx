@@ -13,7 +13,7 @@ import {linking} from './lib/deepLinkConfig';
 import {useQADeviceName} from './contexts/QADeviceNameStoreContext';
 import {SetQADeviceNameScreen} from './screens/SetQADeviceName';
 import {isQABuild} from './lib/appVariant';
-import {useReshowTrackingNotification} from './hooks/useReshowTrackingNotification';
+import {useReshowIOSTrackingNotification} from './hooks/useReshowIOSTrackingNotification';
 
 export const AppNavigator = ({
   navigationIntegration,
@@ -23,7 +23,7 @@ export const AppNavigator = ({
 }) => {
   const containerRef = useRef<NavigationContainerRef<AppStackParamsList>>(null);
   const qaDeviceName = useQADeviceName();
-  useReshowTrackingNotification();
+  useReshowIOSTrackingNotification();
 
   if (isQABuild && !qaDeviceName) {
     return <SetQADeviceNameScreen />;

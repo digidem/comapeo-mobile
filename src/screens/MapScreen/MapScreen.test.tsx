@@ -117,7 +117,6 @@ jest.mock('../../hooks/useNotificationPermissionTracker', () => ({
       canAskAgain: mockNotificationCanAskAgain,
     },
   }),
-  useInvalidateNotificationPermission: () => jest.fn(),
   requestNotificationPermission: jest.fn(),
   useNotificationPermissionWithoutPasscode: () => ({mutate: jest.fn()}),
 }));

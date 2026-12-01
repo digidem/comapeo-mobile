@@ -1,5 +1,5 @@
 import {type FC} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
@@ -15,7 +15,6 @@ import {PrimaryButton} from '../../sharedComponents/Buttons';
 import {ScreenContentWithButtonDockNoHeader} from '../../sharedComponents/ScreenContentWithButtonDock/ScreenContentWithButtonDockNoHeader';
 import {
   requestNotificationPermission,
-  useInvalidateNotificationPermission,
   useNotificationPermissionWithoutPasscode,
 } from '../../hooks/useNotificationPermissionTracker';
 import type {OnboardingParamsList} from '../../sharedTypes/navigation';
@@ -59,13 +58,9 @@ export const AlwaysStayNotified = ({
   navigation,
 }: NativeStackScreenProps<OnboardingParamsList, 'AlwaysStayNotified'>) => {
   const {formatMessage: t} = useIntl();
-  const invalidateNotificationPermission =
-    useInvalidateNotificationPermission();
-
   const askNotificationPermission = useNotificationPermissionWithoutPasscode(
     async () => {
       await requestNotificationPermission();
-      await invalidateNotificationPermission();
       navigation.replace('Success');
     },
   );
@@ -75,13 +70,13 @@ export const AlwaysStayNotified = ({
       contentContainerStyle={styles.content}
       loading={askNotificationPermission.status === 'pending'}
       topButton={
-        <Pressable
+        <TouchableOpacity
           testID="ONBOARDING.notifications-not-now-btn"
           style={styles.notNowButton}
           onPress={() => navigation.replace('Success')}
           hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
           <BodyText style={styles.notNow}>{t(m.notNow)}</BodyText>
-        </Pressable>
+        </TouchableOpacity>
       }
       bottomButton={
         <PrimaryButton

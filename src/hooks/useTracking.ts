@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import {useCallback} from 'react';
-import {defineMessages, useIntl} from 'react-intl';
+import {useIntl} from 'react-intl';
 import {
   useTrackActions,
   useTrackState,
@@ -13,18 +13,8 @@ import {toError} from '../utils/errors';
 import {
   dismissTrackingNotification,
   showIOSTrackingNotification,
+  trackingNotificationMessages,
 } from '../lib/trackingNotification';
-
-const m = defineMessages({
-  notificationTitle: {
-    id: '$1hooks.useTracking.notificationTitle',
-    defaultMessage: 'Recording a track',
-  },
-  notificationBody: {
-    id: '$1hooks.useTracking.notificationBody',
-    defaultMessage: 'Location saved on this device. Open app to end track.',
-  },
-});
 
 export function useTracking() {
   const {setTracking, addNewLocations, clearCurrentTrack} = useTrackActions();
@@ -46,10 +36,11 @@ export function useTracking() {
       distanceInterval: 1,
       // Android only: it requires this notification and keeps it up for as long as the
       // foreground service runs. iOS has no foreground service, so its notification is
-      // posted by showIOSTrackingNotification below.
+      // posted by showIOSTrackingNotification below. Android shows only a title and one
+      // line, so it gets the iOS title and subtitle without the longer description.
       foregroundService: {
-        notificationTitle: formatMessage(m.notificationTitle),
-        notificationBody: formatMessage(m.notificationBody),
+        notificationTitle: formatMessage(trackingNotificationMessages.title),
+        notificationBody: formatMessage(trackingNotificationMessages.subtitle),
         killServiceOnDestroy: false,
       },
     })

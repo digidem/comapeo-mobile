@@ -24,28 +24,27 @@ export function useNotificationPermissionQuery() {
   });
 }
 
-export function useInvalidateNotificationPermission() {
-  const queryClient = useQueryClient();
-  return () =>
-    queryClient.invalidateQueries({
-      queryKey: NOTIFICATION_PERMISSION_QUERY_KEY,
-    });
-}
-
 export function useNotificationPermissionWithoutPasscode<T>(
   fn: () => Promise<T>,
 ) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: NOTIFICATION_PERMISSION_MUTATION_KEY,
     mutationFn: fn,
     networkMode: 'always',
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_PERMISSION_QUERY_KEY,
+      }),
   });
 }
 
 // Not the core module's getNotificationPermissionsAsync, which hardcodes granted on iOS.
 export async function readNotificationPermission() {
-  const {granted, canAskAgain} = await Notifications.getPermissionsAsync();
-  return {granted, canAskAgain};
+  const {granted, canAskAgain, status} =
+    await Notifications.getPermissionsAsync();
+  // 'undetermined' means never asked, on both platforms
+  return {granted, canAskAgain, hasBeenAsked: status !== 'undetermined'};
 }
 
 // Returns nothing on purpose. What the request resolves with can disagree with

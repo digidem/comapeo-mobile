@@ -11,7 +11,7 @@ import {showIOSTrackingNotification} from '../lib/trackingNotification';
  * when the app goes to the background while still tracking. Does nothing on Android,
  * where the foreground service keeps its own notification up.
  */
-export function useReshowTrackingNotification() {
+export function useReshowIOSTrackingNotification() {
   const {formatMessage} = useIntl();
   const isTracking = useTrackState(state => state.isTracking);
 

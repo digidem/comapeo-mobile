@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import {useCallback} from 'react';
-import {defineMessages, useIntl} from 'react-intl';
+import {useIntl} from 'react-intl';
 import {
   useTrackActions,
   useTrackState,
@@ -10,22 +10,16 @@ import {useNavigation} from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
 import {useNonReactiveLocationState} from '../contexts/LocationContext';
 import {toError} from '../utils/errors';
-
-const m = defineMessages({
-  notificationTitle: {
-    id: '$1hooks.useTracking.notificationTitle',
-    defaultMessage: 'Recording a track',
-  },
-  notificationBody: {
-    id: '$1hooks.useTracking.notificationBody',
-    defaultMessage: 'Location saved on this device. Open app to end track.',
-  },
-});
+import {
+  dismissTrackingNotification,
+  showIOSTrackingNotification,
+  trackingNotificationMessages,
+} from '../lib/trackingNotification';
 
 export function useTracking() {
   const {setTracking, addNewLocations, clearCurrentTrack} = useTrackActions();
-  const navigation = useNavigation();
   const {formatMessage} = useIntl();
+  const navigation = useNavigation();
   const isTracking = useTrackState(state => state.isTracking);
   const {getNonReactiveLocation} = useNonReactiveLocationState();
 
@@ -39,18 +33,29 @@ export function useTracking() {
       accuracy: Location.Accuracy.Highest,
       activityType: Location.LocationActivityType.Fitness,
       distanceInterval: 1,
+      // Android only: it requires this notification and keeps it up for as long as the
+      // foreground service runs. iOS has no foreground service, so its notification is
+      // posted by showIOSTrackingNotification below. Android shows only a title and one
+      // line, so it gets the iOS title and subtitle without the longer description.
       foregroundService: {
-        notificationTitle: formatMessage(m.notificationTitle),
-        notificationBody: formatMessage(m.notificationBody),
+        notificationTitle: formatMessage(trackingNotificationMessages.title),
+        notificationBody: formatMessage(trackingNotificationMessages.subtitle),
+        killServiceOnDestroy: false,
       },
-    }).catch(err => {
-      Sentry.captureException(err);
-      setTracking(false);
-      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
-      navigation.navigate('ErrorBottomSheet', {
-        error: toError(err, 'Tracking failed'),
+    })
+      .then(() => {
+        showIOSTrackingNotification(formatMessage).catch(err =>
+          Sentry.captureException(err),
+        );
+      })
+      .catch(err => {
+        Sentry.captureException(err);
+        setTracking(false);
+        // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
+        navigation.navigate('ErrorBottomSheet', {
+          error: toError(err, 'Tracking failed'),
+        });
       });
-    });
   }, [isTracking, setTracking, navigation, formatMessage]);
 
   /**
@@ -63,6 +68,8 @@ export function useTracking() {
       Sentry.captureException(err);
     });
     const currentLocation = getNonReactiveLocation();
+    dismissTrackingNotification().catch(err => Sentry.captureException(err));
+
     if (currentLocation?.coords) {
       const {latitude, longitude, accuracy} = currentLocation.coords;
 
@@ -84,6 +91,7 @@ export function useTracking() {
     Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME).catch(err => {
       Sentry.captureException(err);
     });
+    dismissTrackingNotification().catch(err => Sentry.captureException(err));
 
     setTracking(false);
     clearCurrentTrack();

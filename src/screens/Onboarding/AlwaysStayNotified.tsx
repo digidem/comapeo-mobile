@@ -68,7 +68,6 @@ export const AlwaysStayNotified = ({
   return (
     <ScreenContentWithButtonDockNoHeader
       contentContainerStyle={styles.content}
-      loading={askNotificationPermission.status === 'pending'}
       topButton={
         <TouchableOpacity
           testID="ONBOARDING.notifications-not-now-btn"

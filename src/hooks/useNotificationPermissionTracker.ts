@@ -41,10 +41,8 @@ export function useNotificationPermissionWithoutPasscode<T>(
 
 // Not the core module's getNotificationPermissionsAsync, which hardcodes granted on iOS.
 export async function readNotificationPermission() {
-  const {granted, canAskAgain, status} =
-    await Notifications.getPermissionsAsync();
-  // 'undetermined' means never asked, on both platforms
-  return {granted, canAskAgain, hasBeenAsked: status !== 'undetermined'};
+  const {granted, canAskAgain} = await Notifications.getPermissionsAsync();
+  return {granted, canAskAgain};
 }
 
 // Returns nothing on purpose. What the request resolves with can disagree with

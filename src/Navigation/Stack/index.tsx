@@ -63,7 +63,7 @@ function getInitialRoute(
   authState: 'authenticated' | 'unauthenticated' | 'obscured',
   deviceName: string | undefined,
   projectId: string | undefined,
-  hasAskedForNotifications: boolean,
+  shouldAskForNotifications: boolean,
 ): keyof AppStackParamsList {
   if (authState === 'unauthenticated') {
     return 'AuthScreen';
@@ -72,7 +72,7 @@ function getInitialRoute(
     return 'IntroToCoMapeo';
   }
   if (!projectId) {
-    return hasAskedForNotifications ? 'Success' : 'AlwaysStayNotified';
+    return shouldAskForNotifications ? 'AlwaysStayNotified' : 'Success';
   }
   return 'Home';
 }
@@ -153,7 +153,7 @@ export const RootStackNavigator = () => {
     security.authState,
     deviceInfo.name,
     activeProjectId,
-    notificationPermission.hasBeenAsked,
+    !notificationPermission.granted && notificationPermission.canAskAgain,
   );
 
   return (

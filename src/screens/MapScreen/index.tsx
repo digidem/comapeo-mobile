@@ -63,7 +63,6 @@ import {
 } from '../../hooks/useLocationPermissionTracker';
 import {
   requestNotificationPermission,
-  useInvalidateNotificationPermission,
   useNotificationPermissionWithoutPasscode,
   useNotificationPermissionQuery,
 } from '../../hooks/useNotificationPermissionTracker';
@@ -86,6 +85,14 @@ const m = defineMessages({
   locationPermissionDescription: {
     id: 'screens.MapScreen.locationPermissionDescription',
     defaultMessage: 'Location required to use.',
+  },
+  trackLocationRequired: {
+    id: 'screens.MapScreen.TrackBottomSheet.locationRequired',
+    defaultMessage: 'Location required to use.',
+  },
+  trackLocationAndNotificationsRequired: {
+    id: 'screens.MapScreen.TrackBottomSheet.locationAndNotificationsRequired',
+    defaultMessage: 'Location & Notifications required to use.',
   },
 });
 
@@ -146,8 +153,6 @@ export const MapScreen = ({
   const {data: locationPermission} = useLocationPermissionQuery();
   const {data: notificationPermission} = useNotificationPermissionQuery();
   const invalidateLocationPermission = useInvalidateLocationPermission();
-  const invalidateNotificationPermission =
-    useInvalidateNotificationPermission();
 
   const askLocationPermission = useLocationPermissionWithoutPasscode(
     async () => {
@@ -164,28 +169,20 @@ export const MapScreen = ({
   );
 
   const askLocationAndNotificationPermissions =
-    useLocationPermissionWithoutPasscode(async () => {
+    useNotificationPermissionWithoutPasscode(async () => {
       await requestLocationPermission();
       if (!notificationPermission.granted) {
         await requestNotificationPermission();
       }
       await invalidateLocationPermission();
-      await invalidateNotificationPermission();
     });
 
   const askNotificationPermission = useNotificationPermissionWithoutPasscode(
-    async () => {
-      await requestNotificationPermission();
-      await invalidateNotificationPermission();
-    },
+    requestNotificationPermission,
   );
 
-  const goToNotificationSettings = useNotificationPermissionWithoutPasscode(
-    async () => {
-      await openSettingsAndWait();
-      await invalidateNotificationPermission();
-    },
-  );
+  const goToNotificationSettings =
+    useNotificationPermissionWithoutPasscode(openSettingsAndWait);
 
   useCheckDraftObservationAndNavigate({authState});
   useCheckUnsavedTrackAndNavigate({authState});
@@ -227,11 +224,11 @@ export const MapScreen = ({
         }}>
         {trackBottomSheetOpen ? (
           <TrackPermissionScreen
-            missing={
+            description={formatMessage(
               notificationPermission.granted
-                ? 'location'
-                : 'locationAndNotifications'
-            }
+                ? m.trackLocationRequired
+                : m.trackLocationAndNotificationsRequired,
+            )}
             canAskAgain={locationPermission.canAskAgain}
             onAllow={() => askLocationAndNotificationPermissions.mutate()}
             onOpenSettings={() => goToLocationSettings.mutate()}

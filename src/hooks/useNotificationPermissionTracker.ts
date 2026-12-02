@@ -24,21 +24,18 @@ export function useNotificationPermissionQuery() {
   });
 }
 
-export function useInvalidateNotificationPermission() {
-  const queryClient = useQueryClient();
-  return () =>
-    queryClient.invalidateQueries({
-      queryKey: NOTIFICATION_PERMISSION_QUERY_KEY,
-    });
-}
-
 export function useNotificationPermissionWithoutPasscode<T>(
   fn: () => Promise<T>,
 ) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: NOTIFICATION_PERMISSION_MUTATION_KEY,
     mutationFn: fn,
     networkMode: 'always',
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_PERMISSION_QUERY_KEY,
+      }),
   });
 }
 

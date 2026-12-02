@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import {useCallback} from 'react';
-import {defineMessages, useIntl} from 'react-intl';
+import {useIntl} from 'react-intl';
 import {
   useTrackActions,
   useTrackState,
@@ -11,20 +11,10 @@ import * as Sentry from '@sentry/react-native';
 import {useLocationContext} from '../contexts/LocationContext';
 import {toError} from '../utils/errors';
 import {
-  hideTrackingNotification,
-  showTrackingNotification,
+  dismissTrackingNotification,
+  showIOSTrackingNotification,
+  trackingNotificationMessages,
 } from '../lib/trackingNotification';
-
-const m = defineMessages({
-  notificationTitle: {
-    id: '$1hooks.useTracking.notificationTitle',
-    defaultMessage: 'Recording a track',
-  },
-  notificationBody: {
-    id: '$1hooks.useTracking.notificationBody',
-    defaultMessage: 'Location saved on this device. Open app to end track.',
-  },
-});
 
 export function useTracking() {
   const {setTracking, addNewLocations, clearCurrentTrack} = useTrackActions();
@@ -44,14 +34,18 @@ export function useTracking() {
       accuracy: Location.Accuracy.Highest,
       activityType: Location.LocationActivityType.Fitness,
       distanceInterval: 1,
-      // Android requires this notification and keeps it up for as long as the foreground service runs
+      // Android only: it requires this notification and keeps it up for as long as the
+      // foreground service runs. iOS has no foreground service, so its notification is
+      // posted by showIOSTrackingNotification below. Android shows only a title and one
+      // line, so it gets the iOS title and subtitle without the longer description.
       foregroundService: {
-        notificationTitle: formatMessage(m.notificationTitle),
-        notificationBody: formatMessage(m.notificationBody),
+        notificationTitle: formatMessage(trackingNotificationMessages.title),
+        notificationBody: formatMessage(trackingNotificationMessages.subtitle),
+        killServiceOnDestroy: false,
       },
     })
       .then(() => {
-        showTrackingNotification(formatMessage).catch(err =>
+        showIOSTrackingNotification(formatMessage).catch(err =>
           Sentry.captureException(err),
         );
       })
@@ -74,7 +68,7 @@ export function useTracking() {
     Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME).catch(err => {
       Sentry.captureException(err);
     });
-    hideTrackingNotification().catch(err => Sentry.captureException(err));
+    dismissTrackingNotification().catch(err => Sentry.captureException(err));
 
     const currentLocation = locationContext.getState().location;
 
@@ -99,7 +93,7 @@ export function useTracking() {
     Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME).catch(err => {
       Sentry.captureException(err);
     });
-    hideTrackingNotification().catch(err => Sentry.captureException(err));
+    dismissTrackingNotification().catch(err => Sentry.captureException(err));
 
     setTracking(false);
     clearCurrentTrack();

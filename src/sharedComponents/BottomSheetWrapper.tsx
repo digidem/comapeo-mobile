@@ -1,6 +1,10 @@
 import {type ReactNode, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import Animated, {SlideInDown, SlideOutDown} from 'react-native-reanimated';
+import Animated, {
+  LinearTransition,
+  SlideInDown,
+  SlideOutDown,
+} from 'react-native-reanimated';
 import {WHITE} from '../lib/styles';
 import {useNavigation} from '@react-navigation/native';
 import {usePreventBackNavigation} from '../hooks/usePreventBackNavigation';
@@ -73,7 +77,8 @@ const AnimateBottomSheetContainer = ({children}: {children: ReactNode}) => {
             flexShrink: 1,
           }}
           entering={SlideInDown.duration(150)}
-          exiting={SlideOutDown.duration(150)}>
+          exiting={SlideOutDown.duration(150)}
+          layout={LinearTransition.duration(150)}>
           {children}
         </Animated.View>
       )}

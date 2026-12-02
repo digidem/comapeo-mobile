@@ -23,6 +23,7 @@ import {MetricsResetWarningBottomSheet} from '../../screens/ComapeoSettings/Data
 import {DeepLinkListener} from './DeepLinkListener';
 import {CommonActions, StackActions} from '@react-navigation/native';
 import {RUBIK} from '../../lib/fonts';
+import {useWatchLocation} from '../../hooks/useWatchLocation';
 
 export type NavigatorLayout = NonNullable<
   ComponentProps<typeof RootStack.Navigator>['layout']
@@ -84,6 +85,8 @@ export const RootStackNavigator = () => {
     security.authState !== 'authenticated' ||
     !deviceInfo.name ||
     !activeProjectId;
+
+  useWatchLocation();
 
   const layout: NavigatorLayout = ({
     children,

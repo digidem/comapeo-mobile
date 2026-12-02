@@ -2,7 +2,6 @@ import {type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {defineMessages, FormattedMessage, useIntl} from 'react-intl';
 import {useKeepAwake} from 'expo-keep-awake';
-import {ErrorBoundary} from '@sentry/react-native';
 import {usePreventBackNavigation} from '../../hooks/usePreventBackNavigation';
 
 import {useCancelJoinRequest, useSingleJoinRequest} from '@comapeo/core-react';
@@ -11,7 +10,6 @@ import {
   toJoinFailureCode,
   type JoinFailureCode,
 } from './joinFailure';
-import {getEventErrorCode} from '../../utils/errors';
 import {ScreenContentWithButtonDockNoHeader} from '../../sharedComponents/ScreenContentWithButtonDock/ScreenContentWithButtonDockNoHeader';
 import {IconTitleDescription} from '../../sharedComponents/IconTitleDescription';
 import {ProjectCard} from '../../sharedComponents/ProjectCard';
@@ -88,16 +86,8 @@ export function JoinProject({
   usePreventBackNavigation();
   useKeepAwake();
 
-  const handleClose = () => navigation.goBack();
-
-  // core drops a join request from memory as soon as it settles, so one that
-  // failed before this screen mounted can no longer be read and the query
-  // throws instead of reporting a status.
   return (
-    <ErrorBoundary
-      fallback={() => <JoinFailure code="UNKNOWN" onClose={handleClose} />}>
-      <JoinRequestStatus invite={invite} onClose={handleClose} />
-    </ErrorBoundary>
+    <JoinRequestStatus invite={invite} onClose={() => navigation.goBack()} />
   );
 }
 
@@ -123,18 +113,18 @@ function JoinRequestStatus({
       {onSettled: onClose},
     );
 
-  const {status, projectId} = joinRequest;
-
-  if (status === 'failed') {
+  if (joinRequest.status === 'failed') {
     return (
       <JoinFailure
-        code={toJoinFailureCode(getEventErrorCode(joinRequest.error))}
+        code={toJoinFailureCode(joinRequest.error)}
         onClose={onClose}
       />
     );
   }
 
-  if (status === 'completed' && projectId) {
+  if (joinRequest.status === 'completed') {
+    const {projectId} = joinRequest;
+
     return (
       <ScreenContentWithButtonDockNoHeader
         contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}
@@ -173,7 +163,8 @@ function JoinRequestStatus({
     );
   }
 
-  const isJoining = status === 'accepted' || status === 'completed';
+  const {status} = joinRequest;
+  const isJoining = status === 'accepted';
   const progressTitle = isJoining
     ? t(m.nowJoining)
     : status === 'connecting'

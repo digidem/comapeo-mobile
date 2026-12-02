@@ -33,7 +33,7 @@ describe('getJoinFailureCopy', () => {
     ['JOIN_PROJECT_CANCELLED_ERROR', 'send'],
     ['UNKNOWN_INVITE_ID_ERROR', 'link'],
     ['INVITE_CONNECTION_ERROR', 'wifi'],
-    ['INVITE_REDEEM_CONNECTION_CLOSED_ERROR', 'wifi'],
+    ['CONNECTION_LOST_ERROR', 'wifi'],
   ] as const)('uses the %s icon the designs call for', (code, iconName) => {
     expect(getJoinFailureCopy(code).icon.name).toBe(iconName);
   });
@@ -43,8 +43,7 @@ describe('getJoinFailureCopy', () => {
       getJoinFailureCopy('INVITE_CONNECTION_ERROR').title.defaultMessage,
     ).toBe('Failed to connect.');
     expect(
-      getJoinFailureCopy('INVITE_REDEEM_CONNECTION_CLOSED_ERROR').title
-        .defaultMessage,
+      getJoinFailureCopy('CONNECTION_LOST_ERROR').title.defaultMessage,
     ).toBe('Connection Lost');
   });
 

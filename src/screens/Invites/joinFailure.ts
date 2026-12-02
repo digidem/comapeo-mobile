@@ -1,10 +1,10 @@
 import {defineMessages, type MessageDescriptor} from 'react-intl';
 import {
   AlreadyJoinedError,
+  ConnectionLostError,
   InviteConnectionError,
   InviteDeniedByInviterError,
   InviteNotFoundError,
-  InviteRedeemConnectionClosedError,
   InviteSendError,
   JoinProjectCancelledError,
   ProjectExistsError,
@@ -15,12 +15,9 @@ import type {CircleIcon} from '../../sharedComponents/StatusCircleIcon';
 import {LINK_ICON_ROTATION} from '../../sharedComponents/LinkIcon';
 import {BLUE_GREY} from '../../lib/styles';
 
-// Codes @comapeo/core attaches to the error on a `failed` join request. Errors
-// lose their prototype crossing the IPC boundary, so these are matched on
-// `error.code`, never with `instanceof`.
 export const JOIN_FAILURE_CODES = [
   InviteConnectionError.code,
-  InviteRedeemConnectionClosedError.code,
+  ConnectionLostError.code,
   InviteDeniedByInviterError.code,
   UnknownInviteIDError.code,
   JoinProjectCancelledError.code,
@@ -102,7 +99,7 @@ export function getJoinFailureCopy(code: JoinFailureCode): JoinFailureCopy {
         title: m.failedToConnectTitle,
         icon: {name: 'wifi', color: BLUE_GREY},
       };
-    case InviteRedeemConnectionClosedError.code:
+    case ConnectionLostError.code:
       return {
         title: m.connectionLostTitle,
         description: m.connectionLostDescription,

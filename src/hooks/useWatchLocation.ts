@@ -71,7 +71,7 @@ export function useWatchLocation() {
         },
         location => {
           setLocation(location);
-
+          setSavedLocation(location);
           const lastThrottledLocation = getNonReactiveThrottledMapLocation();
           if (!lastThrottledLocation) {
             setThrottledMapLocation(location);

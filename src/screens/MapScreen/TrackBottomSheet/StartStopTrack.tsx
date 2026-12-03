@@ -47,7 +47,7 @@ export const StartStopTrack = () => {
     [presets],
   );
 
-  async function finishTracking() {
+  function finishTracking() {
     if (!hasSecondPoint) {
       navigation.navigate('DidNotMoveBottomSheet');
       return;

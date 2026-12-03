@@ -4,7 +4,7 @@ import {NEW_DARK_GREY, WHITE} from '../../../lib/styles';
 
 const SOURCE_ID = 'lastKnownLocation';
 
-// Same sizes as MapLibre's user location puck, so only the color changes when a position arrives
+// MapLibre's user location dot uses these sizes, so the dot only changes color when the GPS finds the device
 const OUTLINE_RADIUS = 9;
 const DOT_RADIUS = 6;
 

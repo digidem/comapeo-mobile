@@ -39,7 +39,6 @@ export const TrackRecordingActive = ({
     if (hasSecondPoint) {
       endTracking();
       navigation.replace('TrackCategoryChooser', {trackAction: 'saveNew'});
-      return;
     } else {
       cancelTracking();
       navigation.goBack();

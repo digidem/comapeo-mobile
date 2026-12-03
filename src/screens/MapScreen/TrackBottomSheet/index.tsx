@@ -26,9 +26,7 @@ export const TrackBottomSheet = ({
   const isE2E = process.env.EXPO_PUBLIC_E2E_TEST === 'true';
 
   const measuredHeight = useRef(height);
-  // translateY moves the object down and the sheet is pinned to the bottom of the screen
-  // By setting the initial value to the height of the screen, it will be moved completely off the screen
-  // This means that it is NOT shown at first, which is desired
+  // Start one screen height down, so the sheet starts hidden
   const translateY = useSharedValue(height);
 
   useEffect(() => {

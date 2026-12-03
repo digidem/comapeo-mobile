@@ -125,8 +125,7 @@ export const MapScreen = ({
   );
   const coords = location && getCoords(location);
   const hasPosition = useLocationState(
-    ({location: latest, providerStatus}) =>
-      getLocationStatus({location: latest, providerStatus}).status === 'good',
+    state => getLocationStatus(state).status === 'good',
   );
   const isWaitingForPosition =
     !!trackBottomSheetOpen && !isTracking && !hasPosition;
@@ -324,15 +323,12 @@ export const MapScreen = ({
             trackUserLocation={following && coords ? 'default' : undefined}
           />
 
-          {isWaitingForPosition
-            ? lastKnownCoords && (
-                <LastKnownLocationLayer coords={lastKnownCoords} />
-              )
-            : coords && (
-                <UserLocation
-                  minDisplacement={isTracking ? 0 : MIN_DISPLACEMENT}
-                />
-              )}
+          {isWaitingForPosition && lastKnownCoords && (
+            <LastKnownLocationLayer coords={lastKnownCoords} />
+          )}
+          {!isWaitingForPosition && coords && (
+            <UserLocation minDisplacement={isTracking ? 0 : MIN_DISPLACEMENT} />
+          )}
 
           {authState !== 'obscured' && (
             <>
@@ -374,15 +370,17 @@ export const MapScreen = ({
       />
 
       <TrackBottomSheet isOpen={!!trackBottomSheetOpen}>
-        {!notificationPermission.granted ? (
+        {!notificationPermission.granted && (
           <TrackNotificationPermission
             canAskAgain={notificationPermission.canAskAgain}
             onAllow={() => askNotificationPermission.mutate()}
             onOpenSettings={() => goToNotificationSettings.mutate()}
           />
-        ) : isWaitingForPosition ? (
+        )}
+        {notificationPermission.granted && isWaitingForPosition && (
           <WaitingForPosition />
-        ) : (
+        )}
+        {notificationPermission.granted && !isWaitingForPosition && (
           <StartStopTrack />
         )}
       </TrackBottomSheet>

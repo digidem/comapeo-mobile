@@ -215,12 +215,6 @@
   "$1allProjects.newCollab": {
     "message": "New Collaboration"
   },
-  "$1hooks.useTracking.notificationBody": {
-    "message": "Location saved on this device. Open app to end track."
-  },
-  "$1hooks.useTracking.notificationTitle": {
-    "message": "Recording a track"
-  },
   "$1screen.EditProjectDetails.navTitle": {
     "message": "Edit Info"
   },
@@ -826,6 +820,9 @@
   },
   "$1screens.ShareProjectStats.yesShare": {
     "message": "Yes, Share Stats"
+  },
+  "$1screens.StayNotified.StayNotified": {
+    "message": "Always Stay Notified"
   },
   "$1screens.Sync.NoWifiDisplay.buttonText": {
     "message": "Close"

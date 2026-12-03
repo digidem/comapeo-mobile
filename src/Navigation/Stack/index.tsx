@@ -28,6 +28,7 @@ import type {ReceivedInviteLink} from '../../lib/inviteLinks';
 import type {ReceivedJoinRequest} from '../../hooks/useInviteLinks';
 import {CommonActions, StackActions} from '@react-navigation/native';
 import {RUBIK} from '../../lib/fonts';
+import {useNotificationPermissionQuery} from '../../hooks/useNotificationPermissionTracker';
 
 export type NavigatorLayout = NonNullable<
   ComponentProps<typeof RootStack.Navigator>['layout']
@@ -77,6 +78,7 @@ function getInitialRoute(
   authState: 'authenticated' | 'unauthenticated' | 'obscured',
   deviceName: string | undefined,
   projectId: string | undefined,
+  shouldAskForNotifications: boolean,
 ): keyof AppStackParamsList {
   if (authState === 'unauthenticated') {
     return 'AuthScreen';
@@ -85,7 +87,7 @@ function getInitialRoute(
     return 'IntroToCoMapeo';
   }
   if (!projectId) {
-    return 'Success';
+    return shouldAskForNotifications ? 'AlwaysStayNotified' : 'Success';
   }
   return 'Home';
 }
@@ -94,6 +96,7 @@ export const RootStackNavigator = () => {
   const security = useAuthContext();
   const {data: deviceInfo} = useOwnDeviceInfo();
   const activeProjectId = useActiveProjectId();
+  const {data: notificationPermission} = useNotificationPermissionQuery();
   const {formatMessage} = useIntl();
   const isNotReadyForInvite =
     security.authState !== 'authenticated' ||
@@ -178,6 +181,7 @@ export const RootStackNavigator = () => {
     security.authState,
     deviceInfo.name,
     activeProjectId,
+    !notificationPermission.granted && notificationPermission.canAskAgain,
   );
 
   return (

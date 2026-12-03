@@ -3,14 +3,11 @@ import * as Linking from 'expo-linking';
 import {parseInviteLink, type ReceivedInviteLink} from '../../lib/inviteLinks';
 import {isInviteScreen, isEditingScreen} from '../../lib/screenNameChecks';
 
-/**
- * Wrapped so that opening the same link twice is two separate object:
- * `useLinkingURL` holds a string, so the second tap changes nothing and is
- * silently dropped.
- */
-type LinkArrival = {url: string};
+// An object, not a string: tapping the same link twice has to count as two
+// taps, and a string would be the same value both times.
+type OpenedLink = {url: string};
 
-function initialArrival(): LinkArrival | null {
+function launchLink(): OpenedLink | null {
   const url = Linking.getLinkingURL();
   return url ? {url} : null;
 }
@@ -22,35 +19,36 @@ export const DeepLinkListener = ({
   currentRouteName: string | undefined;
   navigateToRequestToJoin: (invite: ReceivedInviteLink) => void;
 }) => {
-  const [arrival, setArrival] = useState(initialArrival);
-  const handled = useRef<LinkArrival | null>(null);
+  const [link, setLink] = useState(launchLink);
+  const openedLink = useRef<OpenedLink | null>(null);
 
   useEffect(() => {
     function onUrl({url}: {url: string}) {
-      setArrival({url});
+      setLink({url});
     }
 
-    // React Native dropped removeEventListener in favor of the returned
-    // subscription, so the paired-listener rule cannot be satisfied here.
+    // React Native dropped removeEventListener, so we remove this listener
+    // through the returned subscription instead.
     // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener
     const subscription = Linking.addEventListener('url', onUrl);
     return () => subscription.remove();
   }, []);
 
   useEffect(() => {
-    if (!arrival || arrival === handled.current || !currentRouteName) return;
+    if (!link || link === openedLink.current) return;
+    if (!currentRouteName) return;
     if (isInviteScreen(currentRouteName)) return;
     if (isEditingScreen(currentRouteName)) return;
 
-    handled.current = arrival;
-    // Stops a reload resurrecting the launch url from `getLinkingURL`.
+    openedLink.current = link;
+    // Without this, a reload reads the same launch url again.
     Linking.clearInitialURL();
 
-    const invite = parseInviteLink(arrival.url);
+    const invite = parseInviteLink(link.url);
     if (!invite) return;
 
-    navigateToRequestToJoin({...invite, url: arrival.url});
-  }, [arrival, currentRouteName, navigateToRequestToJoin]);
+    navigateToRequestToJoin({...invite, url: link.url});
+  }, [link, currentRouteName, navigateToRequestToJoin]);
 
   return null;
 };

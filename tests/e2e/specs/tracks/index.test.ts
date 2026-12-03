@@ -1,7 +1,7 @@
 import {describe, before} from 'mocha';
 
 describe('CoMapeo E2E Flow', function () {
-  // set timeout to not wait for screen to go idle which sometimes does not happen while track records
+  // Don't wait for the screen to go idle: it sometimes never does while recording a track
   before(async () => {
     await driver.updateSettings({waitForIdleTimeout: 0});
   });

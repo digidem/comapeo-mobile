@@ -21,10 +21,12 @@ import {TrackBottomSheet} from './TrackBottomSheet';
 import {StartStopTrack} from './TrackBottomSheet/StartStopTrack';
 import {TrackPermissionScreen} from './TrackBottomSheet/TrackPermissionScreen';
 import {TrackNotificationPermission} from './TrackBottomSheet/TrackNotificationPermission';
+import {WaitingForPosition} from './TrackBottomSheet/WaitingForPosition';
 import {CurrentTrackMapLayer} from './CurrentTrack/CurrentTrackMapLayer';
 
 import {useMapStyleJsonUrl} from '../../hooks/server/maps';
 import {TracksMapLayer} from './MapLayers/TracksMapLayer';
+import {LastKnownLocationLayer} from './MapLayers/LastKnownLocationLayer';
 import {assert} from '../../lib/assert';
 import {RemoteDetectionAlertsMapLayer} from './MapLayers/RemoteDetectionAlertsLayer';
 import {NativeHomeTabsNavigationProps} from '../../sharedTypes/navigation';
@@ -34,6 +36,7 @@ import AddButtonSVG from '../../images/AddButton.svg';
 import {AuthState, useAuthContext} from '../../contexts/AuthContext';
 import {useLocationState} from '../../contexts/LocationContext';
 import {getCoords} from '../../lib/coordinateFormat';
+import {getLocationStatus} from '../../lib/utils';
 import {useTracking} from '../../hooks/useTracking';
 import {UserTooltipMarker} from './CurrentTrack/UserTooltipMarker';
 import {useNonReactiveSavedLocation} from '../../contexts/SavedLocationContext';
@@ -121,6 +124,11 @@ export const MapScreen = ({
     isTracking ? store.location : store.throttledMapLocation,
   );
   const coords = location && getCoords(location);
+  const hasPosition = useLocationState(
+    state => getLocationStatus(state).status === 'good',
+  );
+  const isWaitingForPosition =
+    !!trackBottomSheetOpen && !isTracking && !hasPosition;
   const [following, setFollowing] = useState(true);
   const appUsageStore = useAppUsageStatsStore();
   const cameraRef = useRef<CameraRef>(null);
@@ -129,6 +137,8 @@ export const MapScreen = ({
 
   const {authState} = useAuthContext();
   const {savedLocation} = useNonReactiveSavedLocation();
+  const lastKnownCoords =
+    coords ?? (savedLocation ? getCoords(savedLocation) : undefined);
   const dismissedMapBannerSession = useLowStorageBannerState(
     s => s.dismissedMapBannerSession,
   );
@@ -313,7 +323,10 @@ export const MapScreen = ({
             trackUserLocation={following && coords ? 'default' : undefined}
           />
 
-          {coords && (
+          {isWaitingForPosition && lastKnownCoords && (
+            <LastKnownLocationLayer coords={lastKnownCoords} />
+          )}
+          {!isWaitingForPosition && coords && (
             <UserLocation minDisplacement={isTracking ? 0 : MIN_DISPLACEMENT} />
           )}
 
@@ -357,14 +370,18 @@ export const MapScreen = ({
       />
 
       <TrackBottomSheet isOpen={!!trackBottomSheetOpen}>
-        {notificationPermission.granted ? (
-          <StartStopTrack />
-        ) : (
+        {!notificationPermission.granted && (
           <TrackNotificationPermission
             canAskAgain={notificationPermission.canAskAgain}
             onAllow={() => askNotificationPermission.mutate()}
             onOpenSettings={() => goToNotificationSettings.mutate()}
           />
+        )}
+        {notificationPermission.granted && isWaitingForPosition && (
+          <WaitingForPosition />
+        )}
+        {notificationPermission.granted && !isWaitingForPosition && (
+          <StartStopTrack />
         )}
       </TrackBottomSheet>
     </View>

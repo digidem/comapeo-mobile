@@ -57,10 +57,6 @@ function useSavedLocationContext() {
   return value;
 }
 
-/**
- *
- * This hook provides the last saved location but is NOT reactive to state. Currently it is only being used once when the map is initially loading, so the consuming component does not need it to be reactive.
- */
 export function useNonReactiveSavedLocation() {
   const {instance} = useSavedLocationContext();
   return instance.getState();

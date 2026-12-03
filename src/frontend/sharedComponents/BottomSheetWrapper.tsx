@@ -1,6 +1,10 @@
 import * as React from 'react';
 import {View} from 'react-native';
-import Animated, {SlideInDown, SlideOutDown} from 'react-native-reanimated';
+import Animated, {
+  LinearTransition,
+  SlideInDown,
+  SlideOutDown,
+} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WHITE} from '../lib/styles';
 import {useNavigation} from '@react-navigation/native';
@@ -81,7 +85,8 @@ const AnimateBottomSheetContainer = ({
             flexShrink: 1,
           }}
           entering={SlideInDown.duration(150)}
-          exiting={SlideOutDown.duration(150)}>
+          exiting={SlideOutDown.duration(150)}
+          layout={LinearTransition.duration(150)}>
           {children}
         </Animated.View>
       )}

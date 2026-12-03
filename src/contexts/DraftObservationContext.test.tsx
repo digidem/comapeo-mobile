@@ -63,7 +63,7 @@ function createMockLocationStore() {
       setLocation: (location: LocationObject | undefined) => {
         store.setState({location});
       },
-      setThrottledLocation: (
+      setThrottledMapLocation: (
         throttledMapLocation: LocationObject | undefined,
       ) => {
         store.setState({throttledMapLocation});
@@ -71,7 +71,7 @@ function createMockLocationStore() {
     },
     nonReactiveState: {
       getNonReactiveLocation: () => store.getState().location,
-      getNonReactivethrottledMapLocation: () =>
+      getNonReactiveThrottledMapLocation: () =>
         store.getState().throttledMapLocation,
     },
   };

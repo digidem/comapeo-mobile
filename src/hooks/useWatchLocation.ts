@@ -24,10 +24,8 @@ export function useWatchLocation() {
   } = useLocationPermissionQuery();
   const {setLocation, setThrottledMapLocation} = useLocationActions();
   const {setSavedLocation} = useSavedLocationActions();
-  const {
-    getNonReactiveLocation,
-    getNonReactiveThrottledMapLocation: getNonReactivethrottledMapLocation,
-  } = useNonReactiveLocationState();
+  const {getNonReactiveLocation, getNonReactiveThrottledMapLocation} =
+    useNonReactiveLocationState();
 
   // this is polled every 10 seconds via tanstack query
   const {data: providerStatus} = useGetProviderStatus();
@@ -74,7 +72,7 @@ export function useWatchLocation() {
         location => {
           setLocation(location);
 
-          const lastThrottledLocation = getNonReactivethrottledMapLocation();
+          const lastThrottledLocation = getNonReactiveThrottledMapLocation();
           if (!lastThrottledLocation) {
             setThrottledMapLocation(location);
             return;
@@ -119,7 +117,7 @@ export function useWatchLocation() {
     setLocation,
     setThrottledMapLocation,
     getNonReactiveLocation,
-    getNonReactivethrottledMapLocation,
+    getNonReactiveThrottledMapLocation,
     setSavedLocation,
   ]);
 }

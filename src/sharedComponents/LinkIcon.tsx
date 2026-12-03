@@ -2,7 +2,6 @@ import {StyleSheet} from 'react-native';
 import MaterialIcon from '@react-native-vector-icons/material-icons';
 import type {TextStyleProp} from '../sharedTypes';
 
-/** The designs always draw the link on an angle, running lower left to upper right. */
 export const LINK_ICON_ROTATION = -45;
 
 export function LinkIcon({

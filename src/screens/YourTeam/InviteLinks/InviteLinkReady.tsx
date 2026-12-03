@@ -1,4 +1,4 @@
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 import MaterialIcon from '@react-native-vector-icons/material-icons';
 import {LinkIcon} from '../../../sharedComponents/LinkIcon';
@@ -15,12 +15,10 @@ import {ScreenContentWithButtonDock} from '../../../sharedComponents/ScreenConte
 import {ScreenContentWithButtonDockNoHeader} from '../../../sharedComponents/ScreenContentWithButtonDock/ScreenContentWithButtonDockNoHeader';
 import {useOpenShareDialog} from '../../../hooks/share';
 import {useTimeRemaining} from '../../../hooks/useTimeRemaining';
+import {INVITE_SHORT_ID_LENGTH} from '../../../constants';
 import {COORDINATOR_ROLE_ID} from '../../../sharedTypes';
 import {BLUE_GREY, COMAPEO_BLUE, LIGHT_ORANGE} from '../../../lib/styles';
 import type {NativeRootNavigationProps} from '../../../sharedTypes/navigation';
-
-// Enough to tell two links apart in the list without showing the whole hash.
-const SHORT_ID_LENGTH = 7;
 
 const m = defineMessages({
   navTitle: {
@@ -101,7 +99,9 @@ export function InviteLinkReady({
       <LinkIcon size={80} color={COMAPEO_BLUE} />
 
       <HeaderText variant="header2" style={styles.title}>
-        {t(m.readyToShare, {shortId: inviteId.slice(0, SHORT_ID_LENGTH)})}
+        {t(m.readyToShare, {
+          shortId: inviteId.slice(0, INVITE_SHORT_ID_LENGTH),
+        })}
       </HeaderText>
 
       <RoleWithIcon
@@ -112,13 +112,13 @@ export function InviteLinkReady({
         {t(m.expiresIn, {timeRemaining})}
       </BodyText>
 
-      <Pressable
+      <TouchableOpacity
         onPress={() => navigation.navigate('DeleteInviteLink', route.params)}
         hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
         <HeaderText variant="header6" style={styles.deleteLink}>
           {t(m.deleteLink)}
         </HeaderText>
-      </Pressable>
+      </TouchableOpacity>
     </ScreenContent>
   );
 }

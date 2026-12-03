@@ -1,9 +1,5 @@
 import {useEffect, useState} from 'react';
 
-/**
- * A clock that re-renders on an interval, for countdowns. Reading Date.now()
- * during render is impure, so the current time has to come from state.
- */
 const TICK_MS = 1000;
 
 export function useNow(): number {

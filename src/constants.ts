@@ -90,6 +90,9 @@ export const projectColors: projectColor[] = [
 
 export const DEFAULT_PROJECT_COLOR = '#FFF5EB';
 
+// Enough of an invite id to tell two links apart without showing the whole hash.
+export const INVITE_SHORT_ID_LENGTH = 7;
+
 // iOS 26 draws a glass capsule around the button ("liquid glass"),
 // in order to match the header buttons on the right, we need to set the width explicitly on iOS.
 export const HEADER_LIQUID_GLASS_WIDTH = 60;

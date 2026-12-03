@@ -115,17 +115,16 @@ export function getJoinFailureCopy(code: JoinFailureCode): JoinFailureCopy {
       return {
         title: m.expiredTitle,
         description: m.expiredDescription,
-        icon: {name: 'link', rotate: LINK_ICON_ROTATION},
+        icon: {name: 'link', rotateDegrees: LINK_ICON_ROTATION},
       };
     case JoinProjectCancelledError.code:
       return {title: m.canceledTitle, icon: {name: 'send'}};
-    // No design for these two yet
+    // No design for the cases below yet, so these icons are guesses.
     case AlreadyJoinedError.code:
     case ProjectExistsError.code:
       return {
         title: m.alreadyJoinedTitle,
         description: m.alreadyJoinedDescription,
-        // No design for this one yet, so the icon is a guess.
         icon: {name: 'group'},
       };
     case InviteNotFoundError.code:
@@ -134,7 +133,6 @@ export function getJoinFailureCopy(code: JoinFailureCode): JoinFailureCopy {
       return {
         title: m.unknownTitle,
         description: m.unknownDescription,
-        // No design for this one yet, so the icon is a guess.
         icon: {name: 'error-outline'},
       };
     default:

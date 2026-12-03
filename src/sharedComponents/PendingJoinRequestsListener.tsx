@@ -7,8 +7,7 @@ import {
 import {isEditingScreen, isInviteScreen} from '../lib/screenNameChecks';
 import {getEventErrorCode} from '../utils/errors';
 import type {
-  FailedJoinRequestArrival,
-  JoinRequestArrival,
+  FailedJoinRequest,
   ReceivedJoinRequest,
 } from '../hooks/useInviteLinks';
 
@@ -21,48 +20,39 @@ export const PendingJoinRequestsListener = ({
   navigateToJoinRequestScreen: (request: ReceivedJoinRequest) => void;
   navigateToJoinRequestError: (error: Error) => void;
 }) => {
-  const inviteArrival = useJoinRequestReceived();
-  const failureArrival = useJoinRequestFailed();
-  const handled = useRef<JoinRequestArrival | null>(null);
-  const handledFailure = useRef<FailedJoinRequestArrival | null>(null);
+  const joinRequest = useJoinRequestReceived();
+  const failure = useJoinRequestFailed();
+  const openedRequest = useRef<ReceivedJoinRequest | null>(null);
+  const shownFailure = useRef<FailedJoinRequest | null>(null);
 
   useEffect(() => {
-    if (
-      !inviteArrival ||
-      inviteArrival === handled.current ||
-      !currentRouteName
-    )
-      return;
+    if (!joinRequest || joinRequest === openedRequest.current) return;
+    if (!currentRouteName) return;
     if (isInviteScreen(currentRouteName)) return;
     if (isEditingScreen(currentRouteName)) return;
 
-    handled.current = inviteArrival;
-    navigateToJoinRequestScreen(inviteArrival.request);
-  }, [inviteArrival, currentRouteName, navigateToJoinRequestScreen]);
+    openedRequest.current = joinRequest;
+    navigateToJoinRequestScreen(joinRequest);
+  }, [joinRequest, currentRouteName, navigateToJoinRequestScreen]);
 
   useEffect(() => {
-    if (
-      !failureArrival ||
-      failureArrival === handledFailure.current ||
-      !currentRouteName
-    )
-      return;
+    if (!failure || failure === shownFailure.current) return;
+    if (!currentRouteName) return;
     if (isEditingScreen(currentRouteName)) return;
 
-    handledFailure.current = failureArrival;
+    shownFailure.current = failure;
 
-    // In the case where someone redeems a link we have already deleted, core denies and
-    // disconnects them on its own, so there is nothing for the coordinator to act on and
-    // nothing the coordinator did wrong so they should not see an error.
+    // core already denied this device and dropped the connection, so the
+    // coordinator has nothing to do here and should not see an error.
     if (
-      getEventErrorCode(failureArrival.failure.error) ===
+      getEventErrorCode(failure.error) ===
       UnknownInviteIDRedeemAttemptError.code
     ) {
       return;
     }
 
-    navigateToJoinRequestError(failureArrival.failure.error);
-  }, [failureArrival, currentRouteName, navigateToJoinRequestError]);
+    navigateToJoinRequestError(failure.error);
+  }, [failure, currentRouteName, navigateToJoinRequestError]);
 
   return null;
 };

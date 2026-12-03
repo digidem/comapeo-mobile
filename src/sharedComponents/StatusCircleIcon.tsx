@@ -8,8 +8,7 @@ type MaterialIconName = ComponentProps<typeof MaterialIcon>['name'];
 export type CircleIcon = {
   name: MaterialIconName;
   color?: string;
-  /** Degrees, for the glyphs the designs show on an angle. */
-  rotate?: number;
+  rotateDegrees?: number;
 };
 
 export type CircleBadge = {
@@ -23,10 +22,6 @@ const ICON_SIZE_RATIO = 0.625;
 const BADGE_ICON_SIZE_RATIO = 0.75;
 const BADGE_OVERHANG = 5;
 
-/**
- * Grey circle with an icon in it and a badge overlapping the bottom
- * right, used in many of the invite link screens to show what is happening.
- */
 export function StatusCircleIcon({
   icon,
   badge,
@@ -49,7 +44,9 @@ export function StatusCircleIcon({
         size={Math.round(size * ICON_SIZE_RATIO)}
         color={icon.color || NEW_DARK_GREY}
         style={
-          icon.rotate ? {transform: [{rotate: `${icon.rotate}deg`}]} : undefined
+          icon.rotateDegrees
+            ? {transform: [{rotate: `${icon.rotateDegrees}deg`}]}
+            : undefined
         }
       />
       <View

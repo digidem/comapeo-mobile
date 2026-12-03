@@ -91,8 +91,7 @@ export const SelectInviteeRole: NativeNavigationComponent<
     });
   }
 
-  // Creating a link is a round trip to the backend. Without this the role cards
-  // stay tappable and each extra tap creates another link.
+  // Without this the role cards stay tappable and each tap creates another link.
   if (createInviteLink.status === 'pending') {
     return <FullScreenCenteredLoader />;
   }

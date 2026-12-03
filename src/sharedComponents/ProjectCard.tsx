@@ -6,11 +6,8 @@ import {HeaderText} from './Text/HeaderText';
 import {DEFAULT_PROJECT_COLOR} from '../constants';
 import {BLACK} from '../lib/styles';
 
-/**
- * The project name on its own colour, used wherever a screen has to say which
- * project is being talked about. Children sit under the name, for a role or
- * any other detail the screen needs.
- */
+const HIGHLIGHT_BORDER_WIDTH = 2;
+
 export function ProjectCard({
   projectName,
   color,
@@ -19,7 +16,6 @@ export function ProjectCard({
 }: {
   projectName: string;
   color?: string;
-  /** Set to draw attention to the card, e.g. once a join is under way. */
   borderColor?: string;
   children?: ReactNode;
 }) {
@@ -28,7 +24,7 @@ export function ProjectCard({
       <ColorCard
         backgroundColor={color || DEFAULT_PROJECT_COLOR}
         borderColor={borderColor}
-        borderWidth={borderColor ? 2 : undefined}>
+        borderWidth={borderColor ? HIGHLIGHT_BORDER_WIDTH : undefined}>
         <View style={styles.content}>
           <HeaderText variant="header2" style={styles.name}>
             {projectName}

@@ -1,7 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useClientApi} from '@comapeo/core-react';
 
-/** What core tells us when someone redeems one of our invite links. */
 export type ReceivedJoinRequest = {
   projectId: string;
   deviceId: string;
@@ -9,15 +8,9 @@ export type ReceivedJoinRequest = {
   deviceName: string;
 };
 
-/**
- * Wrapped so two requests from the same device are separate arrivals, and so a
- * handled one cannot reopen itself when the route changes.
- */
-export type JoinRequestArrival = {request: ReceivedJoinRequest};
-
-export function useJoinRequestReceived(): JoinRequestArrival | null {
+export function useJoinRequestReceived(): ReceivedJoinRequest | null {
   const clientApi = useClientApi();
-  const [arrival, setArrival] = useState<JoinRequestArrival | null>(null);
+  const [request, setRequest] = useState<ReceivedJoinRequest | null>(null);
 
   useEffect(() => {
     function onJoinRequest(
@@ -26,7 +19,7 @@ export function useJoinRequestReceived(): JoinRequestArrival | null {
       inviteId: string,
       deviceName: string,
     ) {
-      setArrival({request: {projectId, deviceId, inviteId, deviceName}});
+      setRequest({projectId, deviceId, inviteId, deviceName});
     }
 
     clientApi.on('invite-link-join-request', onJoinRequest);
@@ -35,34 +28,22 @@ export function useJoinRequestReceived(): JoinRequestArrival | null {
     };
   }, [clientApi]);
 
-  return arrival;
+  return request;
 }
 
-/** What core tells us when an incoming redeem of one of our links fails. */
 export type FailedJoinRequest = {
   error: Error;
   deviceId: string;
   inviteId: string;
 };
 
-/**
- * Wrapped so two failures from the same device are separate arrivals, and so a
- * handled one cannot resurface when the route changes.
- */
-export type FailedJoinRequestArrival = {failure: FailedJoinRequest};
-
-/**
- * A redeem that never became a reviewable request. Without this the coordinator
- * gets no feedback at all — core disconnects the peer and the invitee is left
- * waiting on a request that was never shown to anyone.
- */
-export function useJoinRequestFailed(): FailedJoinRequestArrival | null {
+export function useJoinRequestFailed(): FailedJoinRequest | null {
   const clientApi = useClientApi();
-  const [arrival, setArrival] = useState<FailedJoinRequestArrival | null>(null);
+  const [failure, setFailure] = useState<FailedJoinRequest | null>(null);
 
   useEffect(() => {
     function onFailed(error: Error, deviceId: string, inviteId: string) {
-      setArrival({failure: {error, deviceId, inviteId}});
+      setFailure({error, deviceId, inviteId});
     }
 
     clientApi.on('invite-link-join-request-error', onFailed);
@@ -71,5 +52,5 @@ export function useJoinRequestFailed(): FailedJoinRequestArrival | null {
     };
   }, [clientApi]);
 
-  return arrival;
+  return failure;
 }

@@ -30,8 +30,6 @@ import {COORDINATOR_ROLE_ID} from '../../../sharedTypes';
 import {BLACK, BLUE_GREY} from '../../../lib/styles';
 import type {NativeRootNavigationProps} from '../../../sharedTypes/navigation';
 
-// Both of these mean the requesting device is no longer connected, which has
-// its own screen rather than the generic error sheet.
 const DISCONNECTED_CODES: string[] = [
   InviteNotYetRedeemedError.code,
   PeerDisconnectedSinceRedeemingInviteError.code,

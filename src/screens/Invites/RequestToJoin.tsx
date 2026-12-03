@@ -48,8 +48,8 @@ export const RequestToJoin = ({
       {
         onSuccess: showJoinProgress,
         onError: error => {
-          // Reopening a link we are already joining with: the existing request
-          // is the one to show, so this is not a failure.
+          // We are already joining with this link, so show that progress
+          // instead of an error.
           if (getErrorCode(error) === ExistingJoinRequestError.code) {
             showJoinProgress();
             return;

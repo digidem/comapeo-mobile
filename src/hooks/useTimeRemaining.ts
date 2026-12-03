@@ -18,7 +18,6 @@ const m = defineMessages({
   },
 });
 
-/** A ticking "3 hours" / "45 minutes" / "20 seconds" for an expiry countdown. */
 export function useTimeRemaining(expiresAt: number): string {
   const {formatMessage: t} = useIntl();
   const now = useNow();

@@ -88,7 +88,6 @@ export const SelectInviteDevice = ({
 
   const availablePeers = useInitiallyConnectedPeers();
   const {projectId} = useActiveProject();
-  // includeLeft: false is explicit here to get only active members.
   const projectMembersQuery = useManyMembers({projectId, includeLeft: false});
 
   const selectableDevices = getSelectableDevicesForInvite({

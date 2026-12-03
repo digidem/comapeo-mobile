@@ -5,12 +5,10 @@ import MaterialIcon from '@react-native-vector-icons/material-icons';
 import {BodyText} from '../../../sharedComponents/Text/BodyText';
 import {HeaderText} from '../../../sharedComponents/Text/HeaderText';
 import {useTimeRemaining} from '../../../hooks/useTimeRemaining';
+import {INVITE_SHORT_ID_LENGTH} from '../../../constants';
 import {COORDINATOR_ROLE_ID} from '../../../sharedTypes';
 import {BLACK, BLUE_GREY, NEW_DARK_GREY} from '../../../lib/styles';
 import type {MemberApi} from '@comapeo/core';
-
-// Enough to tell two links apart without showing the whole hash.
-const SHORT_ID_LENGTH = 7;
 
 const m = defineMessages({
   name: {
@@ -48,7 +46,9 @@ export function InviteLinkCard({
       style={({pressed}) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.text}>
         <HeaderText variant="header5">
-          {t(m.name, {shortId: inviteLink.inviteId.slice(0, SHORT_ID_LENGTH)})}
+          {t(m.name, {
+            shortId: inviteLink.inviteId.slice(0, INVITE_SHORT_ID_LENGTH),
+          })}
         </HeaderText>
 
         <View style={styles.metaRow}>

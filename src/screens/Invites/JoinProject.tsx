@@ -105,8 +105,7 @@ function JoinRequestStatus({
   const {setActiveProjectId} = useActiveProjectIdActions();
   const cancelJoinRequest = useCancelJoinRequest();
 
-  // Leaving the screen does not stop the join, so the request has to be
-  // cancelled explicitly or it keeps running with nothing watching it.
+  // Leaving the screen does not stop the join, so cancel it explicitly.
   const handleCancel = () =>
     cancelJoinRequest.mutate(
       {inviteId: invite.inviteIdString},
@@ -254,8 +253,7 @@ function JoinProgress({
           <InviteRoleRow isCoordinator={isCoordinator} />
         </ProjectCard>
 
-        {/* Indeterminate because join-request-update carries no progress we can
-            use. Swap in a real `progress` if core starts sending one. */}
+        {/* Indeterminate because join-request-update carries no progress. */}
         {isJoining ? (
           <View style={styles.progressContainer}>
             <MaterialIcon

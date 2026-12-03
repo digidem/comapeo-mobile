@@ -16,7 +16,6 @@ const m = defineMessages({
   },
 });
 
-/** The role an invite grants, sized to sit under a ProjectCard's name. */
 export function InviteRoleRow({isCoordinator}: {isCoordinator: boolean}) {
   const {formatMessage: t} = useIntl();
 

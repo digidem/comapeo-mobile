@@ -2,8 +2,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 const SECOND_MS = 1000;
 
-// Anything from 60 to 119 minutes would read as "1 hour", so design asked for
-// minutes below two hours rather than below one.
+// Design asked for minutes below two hours, so 90 minutes does not read "1 hour".
 const HOURS_FLOOR_MS = 2 * HOUR_MS;
 
 export type TimeRemaining = {
@@ -11,7 +10,6 @@ export type TimeRemaining = {
   value: number;
 };
 
-/** The largest whole unit left, so a countdown label changes as rarely as it can. */
 export function getTimeRemaining(msRemaining: number): TimeRemaining {
   const remaining = Math.max(msRemaining, 0);
 

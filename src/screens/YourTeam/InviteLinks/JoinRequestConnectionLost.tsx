@@ -25,7 +25,6 @@ const m = defineMessages({
   },
 });
 
-/** The coordinator's half of the invitee's "Connection Lost" */
 export function JoinRequestConnectionLost({
   navigation,
 }: NativeRootNavigationProps<'JoinRequestConnectionLost'>) {

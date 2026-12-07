@@ -154,11 +154,9 @@ function JoinRequestStatus({
     );
 
   if (joinRequest.status === 'failed') {
-    const code = toJoinFailureCode(joinRequest.error);
-
     // A device that is already in a project sees the same confirmation a new joiner
     // sees. The response carries no project id, so have to match on the link's name.
-    const joinedProjectId = ALREADY_JOINED_CODES.includes(code)
+    const joinedProjectId = ALREADY_JOINED_CODES.includes(joinRequest.error)
       ? projects.find(({name}) => name === invite.projectName)?.projectId
       : undefined;
 
@@ -171,7 +169,10 @@ function JoinRequestStatus({
         onClose={onClose}
       />
     ) : (
-      <JoinFailure code={code} onClose={onClose} />
+      <JoinFailure
+        code={toJoinFailureCode(joinRequest.error)}
+        onClose={onClose}
+      />
     );
   }
 

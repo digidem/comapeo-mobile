@@ -14,10 +14,10 @@ function launchLink(): OpenedLink | null {
 
 export const DeepLinkListener = ({
   currentRouteName,
-  navigateToRequestToJoin,
+  navigateToReceivedLink,
 }: {
   currentRouteName: string | undefined;
-  navigateToRequestToJoin: (invite: ReceivedInviteLink) => void;
+  navigateToReceivedLink: (invite: ReceivedInviteLink) => void;
 }) => {
   const [link, setLink] = useState(launchLink);
   const openedLink = useRef<OpenedLink | null>(null);
@@ -47,8 +47,8 @@ export const DeepLinkListener = ({
     const invite = parseInviteLink(link.url);
     if (!invite) return;
 
-    navigateToRequestToJoin({...invite, url: link.url});
-  }, [link, currentRouteName, navigateToRequestToJoin]);
+    navigateToReceivedLink({...invite, url: link.url});
+  }, [link, currentRouteName, navigateToReceivedLink]);
 
   return null;
 };

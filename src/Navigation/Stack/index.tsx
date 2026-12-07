@@ -24,7 +24,10 @@ import {JoinProject} from '../../screens/Invites/JoinProject';
 import {InviteCanceled} from '../../screens/Invites/InviteCanceled';
 import {MetricsResetWarningBottomSheet} from '../../screens/ComapeoSettings/DataAndPrivacy/MetricsResetWarningBottomSheet';
 import {DeepLinkListener} from './DeepLinkListener';
-import type {ReceivedInviteLink} from '../../lib/inviteLinks';
+import {
+  isInviteLinkExpired,
+  type ReceivedInviteLink,
+} from '../../lib/inviteLinks';
 import type {ReceivedJoinRequest} from '../../hooks/useInviteLinks';
 import {CommonActions, StackActions} from '@react-navigation/native';
 import {RUBIK} from '../../lib/fonts';
@@ -54,6 +57,7 @@ function openSheetAction(
   name:
     | 'ErrorBottomSheet'
     | 'InviteReceived'
+    | 'JoinProject'
     | 'MapReceivedBottomSheet'
     | 'RequestToJoin'
     | 'ReviewJoinRequest',
@@ -148,9 +152,13 @@ export const RootStackNavigator = () => {
       {!isNotReadyForInvite && (
         <DeepLinkListener
           currentRouteName={state.routes[state.index]?.name}
-          navigateToRequestToJoin={invite =>
+          navigateToReceivedLink={invite =>
             navigation.dispatch(
-              openSheetAction({state, descriptors}, 'RequestToJoin', invite),
+              openSheetAction(
+                {state, descriptors},
+                isInviteLinkExpired(invite) ? 'JoinProject' : 'RequestToJoin',
+                invite,
+              ),
             )
           }
         />

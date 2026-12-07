@@ -5,6 +5,7 @@ import {useKeepAwake} from 'expo-keep-awake';
 import {usePreventBackNavigation} from '../../hooks/usePreventBackNavigation';
 
 import {useCancelJoinRequest, useSingleJoinRequest} from '@comapeo/core-react';
+import {UnknownInviteIDError} from '@comapeo/core/errors.js';
 import {
   getJoinFailureCopy,
   toJoinFailureCode,
@@ -32,7 +33,10 @@ import {
 import MaterialIcon from '@react-native-vector-icons/material-icons';
 import {StatusCircleIcon} from '../../sharedComponents/StatusCircleIcon';
 import SuccessCheck from '../../images/Success.svg';
-import type {ReceivedInviteLink} from '../../lib/inviteLinks';
+import {
+  isInviteLinkExpired,
+  type ReceivedInviteLink,
+} from '../../lib/inviteLinks';
 import type {NativeRootNavigationProps} from '../../sharedTypes/navigation';
 
 const SUCCESS_ICON_SIZE = 100;
@@ -85,6 +89,16 @@ export function JoinProject({
 
   usePreventBackNavigation();
   useKeepAwake();
+
+  // Because the coordinator only listens if they have an active link...
+  if (isInviteLinkExpired(invite)) {
+    return (
+      <JoinFailure
+        code={UnknownInviteIDError.code}
+        onClose={() => navigation.goBack()}
+      />
+    );
+  }
 
   return (
     <JoinRequestStatus invite={invite} onClose={() => navigation.goBack()} />

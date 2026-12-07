@@ -8,6 +8,7 @@ import {
 } from 'react-intl';
 import {useKeepAwake} from 'expo-keep-awake';
 import {usePreventBackNavigation} from '../../hooks/usePreventBackNavigation';
+import {useBottomPaddingWithSafeArea} from '../../hooks/useBottomPaddingWithSafeArea';
 
 import {
   useCancelJoinRequest,
@@ -311,9 +312,10 @@ function JoinProgress({
   onCancel: () => void;
 }) {
   const {formatMessage: t} = useIntl();
+  const paddingBottom = useBottomPaddingWithSafeArea();
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {paddingBottom}]}>
       <View style={styles.contentContainer}>
         <StatusCircleIcon
           icon={{name: 'manage-accounts', color: DARK_GREY}}

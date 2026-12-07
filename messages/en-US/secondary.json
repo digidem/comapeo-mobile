@@ -669,20 +669,11 @@
   "screens.InviteSuccess.youHaveJoined": {
     "message": "You have joined {projectName}"
   },
-  "screens.Invites.JoinProject.alreadyJoinedDescription": {
-    "message": "This device has already joined this project."
-  },
-  "screens.Invites.JoinProject.alreadyJoinedTitle": {
-    "message": "Already a member"
-  },
   "screens.Invites.JoinProject.beingReviewed": {
     "message": "Request being reviewed..."
   },
   "screens.Invites.JoinProject.cancel": {
     "message": "Cancel"
-  },
-  "screens.Invites.JoinProject.canceledTitle": {
-    "message": "Request Canceled"
   },
   "screens.Invites.JoinProject.close": {
     "message": "Close"

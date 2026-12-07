@@ -130,12 +130,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 20,
     flexGrow: 1,
-    justifyContent: 'center',
   },
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
     alignSelf: 'stretch',
     gap: 12,
     paddingVertical: 12,

@@ -1,13 +1,10 @@
 import {defineMessages, type MessageDescriptor} from 'react-intl';
 import {
-  AlreadyJoinedError,
   ConnectionLostError,
   InviteConnectionError,
   InviteDeniedByInviterError,
   InviteNotFoundError,
   InviteSendError,
-  JoinProjectCancelledError,
-  ProjectExistsError,
   UnknownInviteIDError,
 } from '@comapeo/core/errors.js';
 import {ExhaustivenessError} from '../../lib/ExhaustivenessError';
@@ -20,9 +17,6 @@ export const JOIN_FAILURE_CODES = [
   ConnectionLostError.code,
   InviteDeniedByInviterError.code,
   UnknownInviteIDError.code,
-  JoinProjectCancelledError.code,
-  AlreadyJoinedError.code,
-  ProjectExistsError.code,
   InviteNotFoundError.code,
   InviteSendError.code,
 ] as const;
@@ -63,18 +57,6 @@ const m = defineMessages({
   expiredDescription: {
     id: 'screens.Invites.JoinProject.expiredDescription',
     defaultMessage: 'Coordinate with team for a new Invite Link',
-  },
-  canceledTitle: {
-    id: 'screens.Invites.JoinProject.canceledTitle',
-    defaultMessage: 'Request Canceled',
-  },
-  alreadyJoinedTitle: {
-    id: 'screens.Invites.JoinProject.alreadyJoinedTitle',
-    defaultMessage: 'Already a member',
-  },
-  alreadyJoinedDescription: {
-    id: 'screens.Invites.JoinProject.alreadyJoinedDescription',
-    defaultMessage: 'This device has already joined this project.',
   },
   unknownTitle: {
     id: 'screens.Invites.JoinProject.unknownTitle',
@@ -117,16 +99,7 @@ export function getJoinFailureCopy(code: JoinFailureCode): JoinFailureCopy {
         description: m.expiredDescription,
         icon: {name: 'link', rotateDegrees: LINK_ICON_ROTATION},
       };
-    case JoinProjectCancelledError.code:
-      return {title: m.canceledTitle, icon: {name: 'send'}};
     // No design for the cases below yet, so these icons are guesses.
-    case AlreadyJoinedError.code:
-    case ProjectExistsError.code:
-      return {
-        title: m.alreadyJoinedTitle,
-        description: m.alreadyJoinedDescription,
-        icon: {name: 'group'},
-      };
     case InviteNotFoundError.code:
     case InviteSendError.code:
     case 'UNKNOWN':

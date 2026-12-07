@@ -4,8 +4,16 @@ import {defineMessages, FormattedMessage, useIntl} from 'react-intl';
 import {useKeepAwake} from 'expo-keep-awake';
 import {usePreventBackNavigation} from '../../hooks/usePreventBackNavigation';
 
-import {useCancelJoinRequest, useSingleJoinRequest} from '@comapeo/core-react';
-import {UnknownInviteIDError} from '@comapeo/core/errors.js';
+import {
+  useCancelJoinRequest,
+  useManyProjects,
+  useSingleJoinRequest,
+} from '@comapeo/core-react';
+import {
+  AlreadyJoinedError,
+  ProjectExistsError,
+  UnknownInviteIDError,
+} from '@comapeo/core/errors.js';
 import {
   getJoinFailureCopy,
   toJoinFailureCode,
@@ -40,6 +48,11 @@ import {
 import type {NativeRootNavigationProps} from '../../sharedTypes/navigation';
 
 const SUCCESS_ICON_SIZE = 100;
+
+const ALREADY_JOINED_CODES: string[] = [
+  AlreadyJoinedError.code,
+  ProjectExistsError.code,
+];
 
 const m = defineMessages({
   connecting: {
@@ -116,7 +129,7 @@ function JoinRequestStatus({
   const {data: joinRequest} = useSingleJoinRequest({
     inviteId: invite.inviteIdString,
   });
-  const {setActiveProjectId} = useActiveProjectIdActions();
+  const {data: projects} = useManyProjects();
   const cancelJoinRequest = useCancelJoinRequest();
 
   // Leaving the screen does not stop the join, so cancel it explicitly.
@@ -127,55 +140,34 @@ function JoinRequestStatus({
     );
 
   if (joinRequest.status === 'failed') {
-    return (
-      <JoinFailure
-        code={toJoinFailureCode(joinRequest.error)}
+    const code = toJoinFailureCode(joinRequest.error);
+
+    // A device that is already in a project sees the same confirmation a new joiner
+    // sees. The response carries no project id, so have to match on the link's name.
+    const joinedProjectId = ALREADY_JOINED_CODES.includes(code)
+      ? projects.find(({name}) => name === invite.projectName)?.projectId
+      : undefined;
+
+    return joinedProjectId ? (
+      <JoinSuccess
+        projectName={invite.projectName}
+        projectId={joinedProjectId}
         onClose={onClose}
       />
+    ) : (
+      <JoinFailure code={code} onClose={onClose} />
     );
   }
 
   if (joinRequest.status === 'completed') {
-    const {projectId} = joinRequest;
-
     return (
-      <ScreenContentWithButtonDockNoHeader
-        contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}
-        topButton={
-          <PrimaryButton
-            fullSize
-            text={t(m.viewProject)}
-            onPress={() => setActiveProjectId(projectId)}
-          />
-        }
-        bottomButton={
-          <SecondaryButton fullSize text={t(m.close)} onPress={onClose} />
-        }>
-        <IconTitleDescription
-          icon={
-            <SuccessCheck
-              width={SUCCESS_ICON_SIZE}
-              height={SUCCESS_ICON_SIZE}
-            />
-          }
-          title={t(m.joined)}
-          titleVariant="header1"
-          description={
-            <FormattedMessage
-              {...m.joinedProject}
-              values={{
-                projectName: invite.projectName,
-                bold: (chunks: ReactNode) => (
-                  <HeaderText variant="header5">{chunks}</HeaderText>
-                ),
-              }}
-            />
-          }
-        />
-      </ScreenContentWithButtonDockNoHeader>
+      <JoinSuccess
+        projectName={invite.projectName}
+        projectId={joinRequest.projectId}
+        onClose={onClose}
+      />
     );
   }
-
   const {status} = joinRequest;
   const isJoining = status === 'accepted';
   const progressTitle = isJoining
@@ -199,6 +191,53 @@ function JoinRequestStatus({
       isJoining={isJoining}
       onCancel={handleCancel}
     />
+  );
+}
+
+function JoinSuccess({
+  projectName,
+  projectId,
+  onClose,
+}: {
+  projectName: string;
+  projectId: string;
+  onClose: () => void;
+}) {
+  const {formatMessage: t} = useIntl();
+  const {setActiveProjectId} = useActiveProjectIdActions();
+
+  return (
+    <ScreenContentWithButtonDockNoHeader
+      contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}
+      topButton={
+        <PrimaryButton
+          fullSize
+          text={t(m.viewProject)}
+          onPress={() => setActiveProjectId(projectId)}
+        />
+      }
+      bottomButton={
+        <SecondaryButton fullSize text={t(m.close)} onPress={onClose} />
+      }>
+      <IconTitleDescription
+        icon={
+          <SuccessCheck width={SUCCESS_ICON_SIZE} height={SUCCESS_ICON_SIZE} />
+        }
+        title={t(m.joined)}
+        titleVariant="header1"
+        description={
+          <FormattedMessage
+            {...m.joinedProject}
+            values={{
+              projectName,
+              bold: (chunks: ReactNode) => (
+                <HeaderText variant="header5">{chunks}</HeaderText>
+              ),
+            }}
+          />
+        }
+      />
+    </ScreenContentWithButtonDockNoHeader>
   );
 }
 

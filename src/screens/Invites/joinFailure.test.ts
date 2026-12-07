@@ -30,7 +30,6 @@ describe('getJoinFailureCopy', () => {
 
   it.each([
     ['INVITE_DENIED_BY_INVITER_ERROR', 'send'],
-    ['JOIN_PROJECT_CANCELLED_ERROR', 'send'],
     ['UNKNOWN_INVITE_ID_ERROR', 'link'],
     ['INVITE_CONNECTION_ERROR', 'wifi'],
     ['CONNECTION_LOST_ERROR', 'wifi'],
@@ -56,11 +55,5 @@ describe('getJoinFailureCopy', () => {
         'Coordinate with team for a new Invite Link',
       );
     }
-  });
-
-  it('does not offer a new link for a cancellation the invitee made', () => {
-    expect(getJoinFailureCopy('JOIN_PROJECT_CANCELLED_ERROR').description).toBe(
-      undefined,
-    );
   });
 });

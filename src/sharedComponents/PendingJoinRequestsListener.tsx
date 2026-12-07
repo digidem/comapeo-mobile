@@ -1,5 +1,8 @@
 import {useEffect, useRef} from 'react';
-import {UnknownInviteIDRedeemAttemptError} from '@comapeo/core/errors.js';
+import {
+  AlreadyJoinedError,
+  UnknownInviteIDRedeemAttemptError,
+} from '@comapeo/core/errors.js';
 import {
   useJoinRequestFailed,
   useJoinRequestReceived,
@@ -10,6 +13,13 @@ import type {
   FailedJoinRequest,
   ReceivedJoinRequest,
 } from '../hooks/useInviteLinks';
+
+// core denies these and drops the connection, so the coordinator has
+// nothing to do and should not see an error.
+const AUTO_DENIED_CODES: string[] = [
+  UnknownInviteIDRedeemAttemptError.code,
+  AlreadyJoinedError.code,
+];
 
 export const PendingJoinRequestsListener = ({
   currentRouteName,
@@ -42,12 +52,7 @@ export const PendingJoinRequestsListener = ({
 
     shownFailure.current = failure;
 
-    // core already denied this device and dropped the connection, so the
-    // coordinator has nothing to do here and should not see an error.
-    if (
-      getEventErrorCode(failure.error) ===
-      UnknownInviteIDRedeemAttemptError.code
-    ) {
+    if (AUTO_DENIED_CODES.includes(getEventErrorCode(failure.error) ?? '')) {
       return;
     }
 

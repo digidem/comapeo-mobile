@@ -20,6 +20,7 @@ import {
 } from '@comapeo/core-react';
 import {
   getErrorCode,
+  InitialSyncFailedError,
   InviteNotYetRedeemedError,
   PeerDisconnectedSinceRedeemingInviteError,
 } from '@comapeo/core/errors.js';
@@ -33,6 +34,9 @@ import type {NativeRootNavigationProps} from '../../../sharedTypes/navigation';
 const DISCONNECTED_CODES: string[] = [
   InviteNotYetRedeemedError.code,
   PeerDisconnectedSinceRedeemingInviteError.code,
+  // core has a failed initial sync as a network error, and the invitee shows
+  // the same screen for it.
+  InitialSyncFailedError.code,
 ];
 
 const m = defineMessages({

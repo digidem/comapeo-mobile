@@ -669,6 +669,12 @@
   "screens.InviteSuccess.youHaveJoined": {
     "message": "You have joined {projectName}"
   },
+  "screens.Invites.JoinProject.alreadyJoined": {
+    "message": "Already Joined!"
+  },
+  "screens.Invites.JoinProject.alreadyJoinedProject": {
+    "message": "This device already joined project <bold>{projectName}</bold>"
+  },
   "screens.Invites.JoinProject.beingReviewed": {
     "message": "Request being reviewed..."
   },

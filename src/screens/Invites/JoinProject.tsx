@@ -1,6 +1,11 @@
 import {type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {defineMessages, FormattedMessage, useIntl} from 'react-intl';
+import {
+  defineMessages,
+  FormattedMessage,
+  useIntl,
+  type MessageDescriptor,
+} from 'react-intl';
 import {useKeepAwake} from 'expo-keep-awake';
 import {usePreventBackNavigation} from '../../hooks/usePreventBackNavigation';
 
@@ -84,6 +89,15 @@ const m = defineMessages({
     id: 'screens.Invites.JoinProject.joinedProject',
     defaultMessage: 'This device joined project <bold>{projectName}</bold>',
   },
+  alreadyJoined: {
+    id: 'screens.Invites.JoinProject.alreadyJoined',
+    defaultMessage: 'Already Joined!',
+  },
+  alreadyJoinedProject: {
+    id: 'screens.Invites.JoinProject.alreadyJoinedProject',
+    defaultMessage:
+      'This device already joined project <bold>{projectName}</bold>',
+  },
   viewProject: {
     id: 'screens.Invites.JoinProject.viewProject',
     defaultMessage: 'View Project',
@@ -150,6 +164,8 @@ function JoinRequestStatus({
 
     return joinedProjectId ? (
       <JoinSuccess
+        title={m.alreadyJoined}
+        description={m.alreadyJoinedProject}
         projectName={invite.projectName}
         projectId={joinedProjectId}
         onClose={onClose}
@@ -162,6 +178,8 @@ function JoinRequestStatus({
   if (joinRequest.status === 'completed') {
     return (
       <JoinSuccess
+        title={m.joined}
+        description={m.joinedProject}
         projectName={invite.projectName}
         projectId={joinRequest.projectId}
         onClose={onClose}
@@ -195,10 +213,14 @@ function JoinRequestStatus({
 }
 
 function JoinSuccess({
+  title,
+  description,
   projectName,
   projectId,
   onClose,
 }: {
+  title: MessageDescriptor;
+  description: MessageDescriptor;
   projectName: string;
   projectId: string;
   onClose: () => void;
@@ -223,11 +245,11 @@ function JoinSuccess({
         icon={
           <SuccessCheck width={SUCCESS_ICON_SIZE} height={SUCCESS_ICON_SIZE} />
         }
-        title={t(m.joined)}
+        title={t(title)}
         titleVariant="header1"
         description={
           <FormattedMessage
-            {...m.joinedProject}
+            {...description}
             values={{
               projectName,
               bold: (chunks: ReactNode) => (

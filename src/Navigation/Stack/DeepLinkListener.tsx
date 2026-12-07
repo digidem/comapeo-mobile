@@ -37,7 +37,11 @@ export const DeepLinkListener = ({
   useEffect(() => {
     if (!link || link === openedLink.current) return;
     if (!currentRouteName) return;
-    if (isInviteScreen(currentRouteName)) return;
+    // In the middle of invite already, so ignore this link rather than open it again.
+    if (isInviteScreen(currentRouteName)) {
+      openedLink.current = link;
+      return;
+    }
     if (isEditingScreen(currentRouteName)) return;
 
     openedLink.current = link;

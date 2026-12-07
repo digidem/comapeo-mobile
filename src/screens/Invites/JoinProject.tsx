@@ -90,7 +90,7 @@ const m = defineMessages({
     defaultMessage: 'This device joined project <bold>{projectName}</bold>',
   },
   alreadyJoined: {
-    id: 'screens.Invites.JoinProject.alreadyJoined',
+    id: '$1screens.Invites.JoinProject.alreadyJoined',
     defaultMessage: 'Already Joined!',
   },
   alreadyJoinedProject: {

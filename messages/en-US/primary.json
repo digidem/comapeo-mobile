@@ -446,6 +446,9 @@
   "$1screens.InviteSuccess.success": {
     "message": "Success"
   },
+  "$1screens.Invites.JoinProject.alreadyJoined": {
+    "message": "Already Joined!"
+  },
   "$1screens.LanguageSettings.currentLang": {
     "message": "Current Language"
   },

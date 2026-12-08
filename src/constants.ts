@@ -57,6 +57,7 @@ export const INVITE_SCREEN_NAME: (keyof AppStackParamsList)[] = [
   'ReviewJoinRequest',
   'JoinRequestAccepted',
   'JoinRequestDenied',
+  'JoinRequestConnectionLost',
   'InviteCanceled',
   'InviteSuccessfullyAccepted',
   'TrackRecordingActive',

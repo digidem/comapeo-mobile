@@ -118,7 +118,7 @@ export function JoinProject({
   usePreventBackNavigation();
   useKeepAwake();
 
-  // Because the coordinator only listens if they have an active link...
+  // Because the coordinator only listens if they have an active link, compute the expiration to create the correct error
   if (isInviteLinkExpired(invite)) {
     return (
       <JoinFailure

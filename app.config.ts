@@ -39,13 +39,13 @@ const ANDROID_APP_ID_BASE = 'com.comapeo';
 const IOS_APP_ID_BASE = 'app.comapeo';
 
 const appVariantAbbreviation = VARIANT_ABBREVIATION[appVariant];
-const APP_ID_SUFFIX = appVariantAbbreviation
-  ? `.${appVariantAbbreviation}`
-  : '';
 
-const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${APP_ID_SUFFIX}`;
+const appIdSuffix =
+  appVariant === 'production' ? '' : `.${appVariantAbbreviation}`;
 
-const IOS_APP_ID = `${IOS_APP_ID_BASE}${APP_ID_SUFFIX}`;
+const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${appIdSuffix}`;
+
+const IOS_APP_ID = `${IOS_APP_ID_BASE}${appIdSuffix}`;
 
 const config: ExpoConfig = {
   name: APP_NAME,
@@ -217,7 +217,6 @@ const config: ExpoConfig = {
       'android.permission.RECEIVE_BOOT_COMPLETED',
     ],
     package: ANDROID_APP_ID,
-    googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
   ios: {
     bundleIdentifier: IOS_APP_ID,

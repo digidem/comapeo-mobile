@@ -1,59 +1,27 @@
 import {execSync} from 'child_process';
 import type {ExpoConfig} from 'expo/config';
 import semverParse from 'semver/functions/parse';
+import {
+  AppVariant,
+  isAppVariant,
+  VARIANT_TO_APP_ID_SUFFIX,
+  VARIANT_TO_APP_NAME_SUFFIX,
+  VARIANT_TO_VERSION_PRE_RELEASE,
+} from './src/lib/appVariant';
 
-import {AppVariant} from './src/lib/appVariant';
+const appVariant = getAppVariant();
+
+const APP_NAME = `CoMapeo${VARIANT_TO_APP_NAME_SUFFIX[appVariant]}`;
+
+const VERSION = getVersionNameFromAppVariant({
+  commitShaShort: getCommitShaShort(),
+  appVariant,
+  versionBaseName: getVersionNameBase(),
+});
 
 const EAS_PROJECT_ID = '2d5b8137-12ec-45aa-9c23-56b6a1c522b7';
+
 const EAS_UPDATES_URL = 'https://u.expo.dev/' + EAS_PROJECT_ID;
-
-const VALID_APP_VARIANTS: AppVariant[] = [
-  'development',
-  'production',
-  'releaseCandidate',
-  'preRelease',
-];
-
-const APP_VARIANT = getAppVariant();
-const APP_VERSION = getAppVersion();
-
-// --- START: App name, ID, and versioning ---
-//
-// These constants define the suffixes used for the app name, the app ID (bundle
-// identifier/package name), and the version pre-release suffix based on the
-// APP_VARIANT.
-const ANDROID_APP_ID_BASE = 'com.comapeo';
-const IOS_APP_ID_BASE = 'app.comapeo';
-const APP_NAME_BASE = 'CoMapeo';
-
-const VARIANT_TO_APP_ID_SUFFIX: Record<AppVariant, string> = {
-  development: '.dev',
-  production: '',
-  releaseCandidate: '.rc',
-  preRelease: '.pre',
-};
-
-const VARIANT_TO_APP_NAME_SUFFIX: Record<AppVariant, string> = {
-  development: ' Dev',
-  production: '',
-  releaseCandidate: ' RC',
-  preRelease: ' Pre',
-};
-const VARIANT_TO_VERSION_PRE_RELEASE: Record<AppVariant, string> = {
-  development: '-dev',
-  production: '',
-  releaseCandidate: '-rc',
-  preRelease: '-pre',
-};
-const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[APP_VARIANT]}`;
-
-const IOS_APP_ID = `${IOS_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[APP_VARIANT]}`;
-
-const APP_NAME = `${APP_NAME_BASE}${VARIANT_TO_APP_NAME_SUFFIX[APP_VARIANT]}`;
-
-const VERSION_PRE_RELEASE_SUFFIX = `${VARIANT_TO_VERSION_PRE_RELEASE[APP_VARIANT]}`;
-
-// --- END: App name, ID, and versioning ---
 
 // Backend's default online map style (served when no offline map is
 // imported). Use the app's Mapbox outdoors style when a token is available,
@@ -63,33 +31,18 @@ const DEFAULT_ONLINE_STYLE_URL = process.env.MAPBOX_ACCESS_TOKEN
   : 'https://demotiles.maplibre.org/style.json';
 
 const SENTRY_ENVIRONMENT =
-  APP_VARIANT === 'releaseCandidate'
+  appVariant === 'releaseCandidate'
     ? 'qa'
-    : APP_VARIANT === 'production'
+    : appVariant === 'production'
       ? 'production'
       : 'development';
 
-// The @comapeo/core-react-native plugin reads process.env, so it has to be
-// built here rather than hardcoded. It bakes all of these into the native
-// build, so changing any requires a prebuild. The host wires Sentry up at
-// runtime via `initSentry` (see App.tsx), which reads this baked config.
-const COMAPEO_PLUGIN: [string, Record<string, unknown>] = [
-  '@comapeo/core-react-native',
-  {
-    defaultConfig:
-      require.resolve('@comapeo/default-categories/dist/comapeo-default-categories.comapeocat'),
-    defaultOnlineStyleUrl: DEFAULT_ONLINE_STYLE_URL,
-    sentry: {
-      dsn: 'https://e0e02907e05dc72a6da64c3483ed88a6@o4507148235702272.ingest.us.sentry.io/4507170965618688',
-      environment: SENTRY_ENVIRONMENT,
-      // Trace only outside production (matches the app's prior env-gated
-      // tracesSampleRate). The full runtime consent model migrates later.
-      tracesSampleRate: SENTRY_ENVIRONMENT === 'production' ? 0 : 1.0,
-      diagnosticsEnabledDefault: true,
-      applicationUsageDataDefault: SENTRY_ENVIRONMENT !== 'production',
-    },
-  },
-];
+const ANDROID_APP_ID_BASE = 'com.comapeo';
+const IOS_APP_ID_BASE = 'app.comapeo';
+
+const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[appVariant]}`;
+
+const IOS_APP_ID = `${IOS_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[appVariant]}`;
 
 const config: ExpoConfig = {
   name: APP_NAME,
@@ -99,7 +52,7 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   assetBundlePatterns: ['**/*'],
-  version: APP_VERSION || generateVersionName(),
+  version: VERSION,
   runtimeVersion: {
     policy: 'appVersion',
   },
@@ -116,13 +69,29 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
-    COMAPEO_PLUGIN,
     'expo-system-ui',
     'expo-localization',
     'expo-secure-store',
     'expo-document-picker',
     'react-native-vision-camera',
     ['@maplibre/maplibre-react-native'],
+    [
+      '@comapeo/core-react-native',
+      {
+        defaultConfig:
+          require.resolve('@comapeo/default-categories/dist/comapeo-default-categories.comapeocat'),
+        defaultOnlineStyleUrl: DEFAULT_ONLINE_STYLE_URL,
+        sentry: {
+          dsn: 'https://e0e02907e05dc72a6da64c3483ed88a6@o4507148235702272.ingest.us.sentry.io/4507170965618688',
+          environment: SENTRY_ENVIRONMENT,
+          // Trace only outside production (matches the app's prior env-gated
+          // tracesSampleRate). The full runtime consent model migrates later.
+          tracesSampleRate: SENTRY_ENVIRONMENT === 'production' ? 0 : 1.0,
+          diagnosticsEnabledDefault: true,
+          applicationUsageDataDefault: SENTRY_ENVIRONMENT !== 'production',
+        },
+      },
+    ],
     [
       'react-native-vision-camera',
       {
@@ -274,41 +243,44 @@ const config: ExpoConfig = {
   },
 };
 
-export default config;
-
-function getAppVariant(): AppVariant {
-  if (!process.env.APP_VARIANT && process.env.EAS_BUILD === 'true') {
+/**
+ * Expo sets APP_VARIANT to one of the valid app variants when building. If
+ * it's undefined, we default to 'development' - the norm for local dev.
+ */
+export function getAppVariant(): AppVariant {
+  const variant = process.env.APP_VARIANT;
+  if (variant === undefined) return 'development';
+  if (!isAppVariant(variant)) {
     throw new Error(
-      'APP_VARIANT is not set. Every EAS build profile in eas.json must set it explicitly.',
+      `Invalid APP_VARIANT: ${variant}. Must be one of: development, production, releaseCandidate, preRelease.`,
     );
   }
-  const variant = process.env.APP_VARIANT || 'development';
-  if (!(VALID_APP_VARIANTS as string[]).includes(variant)) {
-    throw new Error(
-      `Invalid APP_VARIANT: ${variant}. Must be one of: ${VALID_APP_VARIANTS.join(', ')}.`,
-    );
-  }
-  return variant as AppVariant;
+  return variant;
 }
 
-function getAppVersion(): string | undefined {
-  const version = process.env.APP_VERSION;
-  if (!version) return undefined;
-  const regex = /^\d+\.\d+(-(?:dev|rc|pre)(\.\d+)?)?$/;
-  if (!regex.test(version)) {
-    throw new Error(
-      `Invalid APP_VERSION: ${version}. Must be of the format <minor>.<patch>[-<pre-release>[.<pre-release-patch>]], where <pre-release> is one of: dev, rc, pre.`,
-    );
-  }
-  return version;
-}
-
-function generateVersionName() {
-  const commitShaShort = getCommitShaShort();
-  let versionName = `${getVersionNameBase()}${VERSION_PRE_RELEASE_SUFFIX}`;
+/**
+ * Builds the final version string: versionBaseName (package.json's
+ * minor.patch) plus the variant's pre-release tag (-dev/-rc/-pre, or none for
+ * production), plus a +<commit-sha> suffix for non-production builds so a
+ * dev/RC/pre-release build can be traced back to the commit it came from.
+ *
+ * Example: versionBaseName '6.0', appVariant 'development', commitShaShort
+ * '1234567' -> '6.0-dev+1234567'. Same inputs but appVariant 'production'
+ * -> '6.0' (no pre-release tag, no commit SHA).
+ */
+function getVersionNameFromAppVariant({
+  commitShaShort,
+  appVariant,
+  versionBaseName,
+}: {
+  commitShaShort: string | undefined;
+  appVariant: AppVariant;
+  versionBaseName: string;
+}): string {
+  let versionName = `${versionBaseName}${VARIANT_TO_VERSION_PRE_RELEASE[appVariant]}`;
 
   // Append commit SHA as version metadata only for non-production builds to help with debugging
-  if (commitShaShort && APP_VARIANT !== 'production') {
+  if (commitShaShort && appVariant !== 'production') {
     versionName += `+${commitShaShort}`;
   }
   return versionName;
@@ -338,3 +310,5 @@ function getCommitShaShort() {
     console.warn('Could not get commit SHA:', error);
   }
 }
+
+export default config;

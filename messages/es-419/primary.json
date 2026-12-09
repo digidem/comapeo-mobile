@@ -1,4 +1,7 @@
 {
+  "$1App.serviceNotification.title": {
+    "message": "Ejecutándose en segundo plano"
+  },
   "$1Modal.GPSEnable.button.default": {
     "message": "Iniciar Trayectos"
   },
@@ -808,6 +811,9 @@
   },
   "$1screens.ShareProjectStats.yesShare": {
     "message": "Sí, compartir estadísticas"
+  },
+  "$1screens.StayNotified.StayNotified": {
+    "message": "Mantener siempre la notificación"
   },
   "$1screens.Sync.NoWifiDisplay.buttonText": {
     "message": "Cerrar ajustes"

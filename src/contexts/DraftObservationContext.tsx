@@ -1,15 +1,25 @@
-import {type ReactNode, createContext, useContext, useEffect} from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react';
 
-import {useStore} from 'zustand';
+import {StoreApi, useStore} from 'zustand';
 import CheapRuler from 'cheap-ruler';
 import * as Location from 'expo-location';
+import {type LocationProviderStatus} from 'expo-location';
 import {AppState, type AppStateStatus} from 'react-native';
 import {
   DraftState,
   DraftObservationStore,
   convertPosition,
 } from './PersistedStores/DraftObservationStore.ts';
-import {useLocationContext} from './LocationContext.tsx';
+import {LocationState, useLocationContext} from './LocationContext.tsx';
+import {useLocationPermissionQuery} from '../hooks/useLocationPermissionTracker.ts';
+import {useGetProviderStatus} from '../hooks/useGetProviderStatus.ts';
 
 export function useDraftObservationState(): DraftState;
 export function useDraftObservationState<T>(
@@ -41,17 +51,31 @@ export const DraftObservationProvider = ({
   children,
   draftObservationStore,
 }: DraftObservationProviderProps) => {
-  const locationStore = useLocationContext();
+  const {store: locationStore} = useLocationContext();
+  const {
+    data: {granted},
+  } = useLocationPermissionQuery();
+  const {data: providerStatus} = useGetProviderStatus();
+
+  // Kept out of the effect below on purpose: it's a stable ref object, and
+  // onPositionUpdate reads .current fresh rather than capturing a value, so
+  // the location-watching effect doesn't need to re-run on every refetch.
+  const providerStatusRef = useRef(providerStatus);
+  useEffect(() => {
+    providerStatusRef.current = providerStatus;
+  }, [providerStatus]);
 
   useEffect(() => {
     const cleanup = createDraftObservationLocationUpdator({
       draftObservationStore,
       locationStore,
+      locationPermissionGranted: granted,
+      providerStatusRef,
     });
 
     return () => cleanup();
     // these stores are stable and will not cause re-renders
-  }, [draftObservationStore, locationStore]);
+  }, [draftObservationStore, locationStore, granted]);
 
   return (
     <DraftObservationContext value={draftObservationStore}>
@@ -93,9 +117,13 @@ const ACCURACY_MOVED_AWAY_FACTOR = 1.5;
 function createDraftObservationLocationUpdator({
   draftObservationStore,
   locationStore,
+  locationPermissionGranted,
+  providerStatusRef,
 }: {
   draftObservationStore: DraftObservationStore;
-  locationStore: ReturnType<typeof useLocationContext>;
+  locationStore: StoreApi<LocationState>;
+  locationPermissionGranted: boolean;
+  providerStatusRef: RefObject<LocationProviderStatus | undefined>;
 }) {
   let appState: AppStateStatus = AppState.currentState;
   let isNewlyCreatedDraftInStore = isNewlyCreatedDraft(
@@ -122,7 +150,7 @@ function createDraftObservationLocationUpdator({
     const shouldBeWatchingPosition =
       appState === 'active' &&
       isNewlyCreatedDraftInStore &&
-      locationStore.getState().locationPermission === 'granted';
+      locationPermissionGranted;
 
     if (shouldBeWatchingPosition && !locationStoreSubscriber) {
       locationStoreSubscriber = locationStore.subscribe(store => {
@@ -186,7 +214,7 @@ function createDraftObservationLocationUpdator({
     draftObservationStore.actions.updatePosition({
       manualLocation: false,
       position: location,
-      positionProvider: locationStore.getState().providerStatus,
+      positionProvider: providerStatusRef.current,
     });
   }
 

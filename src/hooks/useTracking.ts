@@ -8,7 +8,7 @@ import {
 import {LOCATION_TASK_NAME} from '../sharedTypes/location.ts';
 import {useNavigation} from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
-import {useLocationContext} from '../contexts/LocationContext';
+import {useNonReactiveLocationState} from '../contexts/LocationContext';
 import {toError} from '../utils/errors';
 import {
   dismissTrackingNotification,
@@ -21,8 +21,7 @@ export function useTracking() {
   const {formatMessage} = useIntl();
   const navigation = useNavigation();
   const isTracking = useTrackState(state => state.isTracking);
-  // TODO: Once use() is available, we can put this in the cancel tracking function
-  const locationContext = useLocationContext();
+  const {getNonReactiveLocation} = useNonReactiveLocationState();
 
   const startTracking = useCallback(() => {
     if (isTracking) {
@@ -68,9 +67,8 @@ export function useTracking() {
     Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME).catch(err => {
       Sentry.captureException(err);
     });
+    const currentLocation = getNonReactiveLocation();
     dismissTrackingNotification().catch(err => Sentry.captureException(err));
-
-    const currentLocation = locationContext.getState().location;
 
     if (currentLocation?.coords) {
       const {latitude, longitude, accuracy} = currentLocation.coords;
@@ -87,7 +85,7 @@ export function useTracking() {
     }
 
     setTracking(false);
-  }, [addNewLocations, setTracking, locationContext]);
+  }, [addNewLocations, setTracking, getNonReactiveLocation]);
 
   const cancelTracking = useCallback(() => {
     Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME).catch(err => {

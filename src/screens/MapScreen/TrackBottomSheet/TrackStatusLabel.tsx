@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingBottom: 10,
   },
   text: {
     flexShrink: 1,

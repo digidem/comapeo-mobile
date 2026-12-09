@@ -57,6 +57,11 @@ function useSavedLocationContext() {
   return value;
 }
 
+/**
+ * Returns the last saved location without re-rendering when it changes. The map
+ * reads it only when it first loads and to place the last known location dot,
+ * so it doesn't need updates.
+ */
 export function useNonReactiveSavedLocation() {
   const {instance} = useSavedLocationContext();
   return instance.getState();

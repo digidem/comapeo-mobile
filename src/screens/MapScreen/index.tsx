@@ -18,7 +18,8 @@ import ScaleBar from 'react-native-scale-bar';
 import {useHeaderHeight} from '@react-navigation/elements';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {TrackBottomSheet} from './TrackBottomSheet';
-import {StartStopTrack} from './TrackBottomSheet/StartStopTrack';
+import {StartTrack} from './TrackBottomSheet/StartTrack';
+import {StopTrack} from './TrackBottomSheet/StopTrack';
 import {TrackPermissionScreen} from './TrackBottomSheet/TrackPermissionScreen';
 import {TrackNotificationPermission} from './TrackBottomSheet/TrackNotificationPermission';
 import {WaitingForPosition} from './TrackBottomSheet/WaitingForPosition';
@@ -36,7 +37,6 @@ import AddButtonSVG from '../../images/AddButton.svg';
 import {AuthState, useAuthContext} from '../../contexts/AuthContext';
 import {useLocationState} from '../../contexts/LocationContext';
 import {getCoords} from '../../lib/coordinateFormat';
-import {getLocationStatus} from '../../lib/utils';
 import {useTracking} from '../../hooks/useTracking';
 import {UserTooltipMarker} from './CurrentTrack/UserTooltipMarker';
 import {useNonReactiveSavedLocation} from '../../contexts/SavedLocationContext';
@@ -124,11 +124,8 @@ export const MapScreen = ({
     isTracking ? store.location : store.throttledMapLocation,
   );
   const coords = location && getCoords(location);
-  const hasPosition = useLocationState(
-    state => getLocationStatus(state).status === 'good',
-  );
   const isWaitingForPosition =
-    !!trackBottomSheetOpen && !isTracking && !hasPosition;
+    !!trackBottomSheetOpen && !isTracking && !location;
   const [following, setFollowing] = useState(true);
   const appUsageStore = useAppUsageStatsStore();
   const cameraRef = useRef<CameraRef>(null);
@@ -380,9 +377,10 @@ export const MapScreen = ({
         {notificationPermission.granted && isWaitingForPosition && (
           <WaitingForPosition />
         )}
-        {notificationPermission.granted && !isWaitingForPosition && (
-          <StartStopTrack />
-        )}
+        {notificationPermission.granted &&
+          !isTracking &&
+          !isWaitingForPosition && <StartTrack />}
+        {notificationPermission.granted && isTracking && <StopTrack />}
       </TrackBottomSheet>
     </View>
   );

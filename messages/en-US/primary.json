@@ -191,14 +191,14 @@
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "No Track Recorded"
   },
-  "$1TrackBottomSheet.StartStopTrack.end": {
+  "$1TrackBottomSheet.StartTrack.start": {
+    "message": "Start"
+  },
+  "$1TrackBottomSheet.StopTrack.end": {
     "message": "End"
   },
-  "$1TrackBottomSheet.StartStopTrack.recording": {
+  "$1TrackBottomSheet.StopTrack.recording": {
     "message": "Recording…"
-  },
-  "$1TrackBottomSheet.StartStopTrack.start": {
-    "message": "Start"
   },
   "$1TrackBottomSheet.WaitingForPosition.waitingForPosition": {
     "message": "Waiting for position…"

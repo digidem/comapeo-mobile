@@ -37,6 +37,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     flex: 1,
+    gap: 16,
   },
   pill: {
     backgroundColor: VERY_LIGHT_GREY,

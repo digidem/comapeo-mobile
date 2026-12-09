@@ -14,7 +14,7 @@ import {IntlProvider} from 'react-intl';
 
 import {ErrorBottomSheet} from './ErrorBottomSheet';
 import type {AppStackParamsList} from '../sharedTypes/navigation';
-import type {AppVariant} from '../lib/appVariant';
+import type {AppVariant} from '../lib/appVariantSchema';
 
 jest.mock('../images/Error.svg', () => 'ErrorIcon');
 jest.mock('../images/chevrondown.svg', () => 'ChevronDown');

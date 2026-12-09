@@ -13,6 +13,7 @@ import {getCoords} from '../lib/coordinateFormat';
 import CheapRuler from 'cheap-ruler';
 import {useGetProviderStatus} from './useGetProviderStatus';
 import {useSavedLocationActions} from '../contexts/SavedLocationContext';
+import * as Sentry from '@sentry/react-native';
 
 const MIN_MS_BETWEEN_UPDATE = 1000;
 const MIN_METERS_BETWEEN_UPDATE = 5;
@@ -37,14 +38,11 @@ export function useWatchLocation() {
     let retryTimeoutId: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
-    if (!locationServicesEnabled) {
+    if (!locationServicesEnabled || !locationPermissionGranted) {
       const lastlocation = getNonReactiveLocation();
       if (lastlocation) setSavedLocation(lastlocation);
       setLocation(undefined);
       setThrottledMapLocation(undefined);
-      return;
-    }
-    if (!locationPermissionGranted) {
       return;
     }
 
@@ -93,7 +91,10 @@ export function useWatchLocation() {
             return;
           }
         },
-        retryAfterFailure,
+        err => {
+          Sentry.captureException(err);
+          retryAfterFailure();
+        },
       ).then(subscription => {
         if (cancelled) {
           subscription.remove();

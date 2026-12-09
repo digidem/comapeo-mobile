@@ -4,14 +4,12 @@ import semverParse from 'semver/functions/parse';
 import {
   AppVariant,
   isAppVariant,
-  VARIANT_TO_APP_ID_SUFFIX,
-  VARIANT_TO_APP_NAME_SUFFIX,
-  VARIANT_TO_VERSION_PRE_RELEASE,
-} from './src/lib/appVariant';
+  VARIANT_ABBREVIATION,
+} from './src/lib/appVariantSchema.ts';
 
 const appVariant = getAppVariant();
 
-const APP_NAME = `CoMapeo${VARIANT_TO_APP_NAME_SUFFIX[appVariant]}`;
+const APP_NAME = getAppName(appVariant);
 
 const VERSION = getVersionNameFromAppVariant({
   commitShaShort: getCommitShaShort(),
@@ -40,9 +38,14 @@ const SENTRY_ENVIRONMENT =
 const ANDROID_APP_ID_BASE = 'com.comapeo';
 const IOS_APP_ID_BASE = 'app.comapeo';
 
-const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[appVariant]}`;
+const appVariantAbbreviation = VARIANT_ABBREVIATION[appVariant];
+const APP_ID_SUFFIX = appVariantAbbreviation
+  ? `.${appVariantAbbreviation}`
+  : '';
 
-const IOS_APP_ID = `${IOS_APP_ID_BASE}${VARIANT_TO_APP_ID_SUFFIX[appVariant]}`;
+const ANDROID_APP_ID = `${ANDROID_APP_ID_BASE}${APP_ID_SUFFIX}`;
+
+const IOS_APP_ID = `${IOS_APP_ID_BASE}${APP_ID_SUFFIX}`;
 
 const config: ExpoConfig = {
   name: APP_NAME,
@@ -277,13 +280,30 @@ function getVersionNameFromAppVariant({
   appVariant: AppVariant;
   versionBaseName: string;
 }): string {
-  let versionName = `${versionBaseName}${VARIANT_TO_VERSION_PRE_RELEASE[appVariant]}`;
+  let versionName = `${versionBaseName}=${VARIANT_ABBREVIATION[appVariant]}`;
 
   // Append commit SHA as version metadata only for non-production builds to help with debugging
   if (commitShaShort && appVariant !== 'production') {
     versionName += `+${commitShaShort}`;
   }
   return versionName;
+}
+
+/**
+ * Name for the app as seen on the user's phone (with the app icon):
+ * "CoMapeo Dev", "CoMapeo RC", "CoMapeo Pre", or "CoMapeo" for production.
+ */
+function getAppName(appVariant: AppVariant): string {
+  switch (appVariant) {
+    case 'development':
+      return 'CoMapeo Dev';
+    case 'releaseCandidate':
+      return 'CoMapeo RC';
+    case 'preRelease':
+      return 'CoMapeo Pre';
+    case 'production':
+      return 'CoMapeo';
+  }
 }
 
 function getVersionNameBase() {

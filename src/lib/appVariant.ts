@@ -1,38 +1,17 @@
 import {applicationId} from 'expo-application';
-import * as v from 'valibot';
 
-const AppVariantSchema = v.picklist([
-  'development',
-  'production',
-  'releaseCandidate',
-  'preRelease',
-]);
+import type {AppVariant} from './appVariantSchema';
 
-export type AppVariant = v.InferOutput<typeof AppVariantSchema>;
+/**
+ * This file's AppVariant/isAppVariant/suffix constants live in
+ * ./appVariantSchema.ts rather than here, because app.config.ts needs them
+ * too and evaluates under plain Node (not Metro/the app runtime). This file
+ * imports expo-application above, a native-only module that can't load
+ * outside the app, so app.config.ts can't import from here without breaking
+ * `expo config`, `eas build`, and `eas env:list`. Keep the two files split.
+ */
 
-export function isAppVariant(value: string): value is AppVariant {
-  return v.is(AppVariantSchema, value);
-}
-
-export const VARIANT_TO_APP_ID_SUFFIX: Record<AppVariant, string> = {
-  development: '.dev',
-  production: '',
-  releaseCandidate: '.rc',
-  preRelease: '.pre',
-};
-
-export const VARIANT_TO_APP_NAME_SUFFIX: Record<AppVariant, string> = {
-  development: ' Dev',
-  production: '',
-  releaseCandidate: ' RC',
-  preRelease: ' Pre',
-};
-export const VARIANT_TO_VERSION_PRE_RELEASE: Record<AppVariant, string> = {
-  development: '-dev',
-  production: '',
-  releaseCandidate: '-rc',
-  preRelease: '-pre',
-};
+export type {AppVariant};
 
 export const APP_VARIANT: AppVariant = applicationId?.endsWith('.dev')
   ? 'development'

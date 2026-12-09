@@ -27,8 +27,8 @@ produces "CoMapeo RC" (`com.comapeo.rc`); other values are `development`
 APP_VARIANT=releaseCandidate npx expo prebuild --platform ios
 ```
 
-Add `--clean` if you've changed [`app.json`](../app.json) /
-[`app.config.js`](../app.config.js) or hand-edited the `ios/` directory. The
+Add `--clean` if you've changed [`app.config.ts`](../app.config.ts) or
+hand-edited the `ios/` directory. The
 config plugin bakes the default categories (`defaultConfig`) into the app during
 this step.
 

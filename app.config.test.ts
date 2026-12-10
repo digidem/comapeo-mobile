@@ -1,163 +1,77 @@
 import {jest} from '@jest/globals';
 
-// Mock child_process
-const mockExecSync = jest.fn();
 jest.mock('child_process', () => ({
-  execSync: mockExecSync,
+  execSync: jest.fn(() =>
+    Buffer.from('1234567890abcdef1234567890abcdef12345678\n'),
+  ),
 }));
 
-// Test data definitions
-const VALID_APP_VARIANTS = [
-  'development',
-  'production',
-  'releaseCandidate',
-  'preRelease',
-] as const;
+import {execSync} from 'child_process';
+import {
+  getAppVariant,
+  getAppName,
+  getVersionNameFromAppVariant,
+  getVersionNameBase,
+  getCommitShaShort,
+} from './app.config';
+import {
+  VARIANT_ABBREVIATION,
+  type AppVariant,
+} from './src/lib/appVariantSchema.ts';
 
-type AppVariant = (typeof VALID_APP_VARIANTS)[number];
+const mockExecSync = execSync as jest.Mock;
 
-// Test cases with inputs and expected outputs
-const TEST_CASES = [
-  // Development variants
-  {
-    pkgVersion: '1.0.0',
-    appVariant: 'development',
-    expectedName: 'CoMapeo Dev',
-    expectedPackage: 'com.comapeo.dev',
-    expectedVersion: '0.0-dev+1234567',
-  },
-  {
-    pkgVersion: '1.6.0',
-    appVariant: 'development',
-    expectedName: 'CoMapeo Dev',
-    expectedPackage: 'com.comapeo.dev',
-    expectedVersion: '6.0-dev+1234567',
-  },
-  {
-    pkgVersion: '2.1.3',
-    appVariant: 'development',
-    expectedName: 'CoMapeo Dev',
-    expectedPackage: 'com.comapeo.dev',
-    expectedVersion: '1.3-dev+1234567',
-  },
-  {
-    pkgVersion: '10.25.99',
-    appVariant: 'development',
-    expectedName: 'CoMapeo Dev',
-    expectedPackage: 'com.comapeo.dev',
-    expectedVersion: '25.99-dev+1234567',
-  },
-
-  // Production variants
-  {
-    pkgVersion: '1.0.0',
-    appVariant: 'production',
-    expectedName: 'CoMapeo',
-    expectedPackage: 'com.comapeo',
-    expectedVersion: '0.0',
-  },
-  {
-    pkgVersion: '1.6.0',
-    appVariant: 'production',
-    expectedName: 'CoMapeo',
-    expectedPackage: 'com.comapeo',
-    expectedVersion: '6.0',
-  },
-  {
-    pkgVersion: '2.1.3',
-    appVariant: 'production',
-    expectedName: 'CoMapeo',
-    expectedPackage: 'com.comapeo',
-    expectedVersion: '1.3',
-  },
-  {
-    pkgVersion: '10.25.99',
-    appVariant: 'production',
-    expectedName: 'CoMapeo',
-    expectedPackage: 'com.comapeo',
-    expectedVersion: '25.99',
-  },
-
-  // Release Candidate variants
-  {
-    pkgVersion: '1.0.0',
-    appVariant: 'releaseCandidate',
-    expectedName: 'CoMapeo RC',
-    expectedPackage: 'com.comapeo.rc',
-    expectedVersion: '0.0-rc+1234567',
-  },
-  {
-    pkgVersion: '1.6.0',
-    appVariant: 'releaseCandidate',
-    expectedName: 'CoMapeo RC',
-    expectedPackage: 'com.comapeo.rc',
-    expectedVersion: '6.0-rc+1234567',
-  },
-  {
-    pkgVersion: '2.1.3',
-    appVariant: 'releaseCandidate',
-    expectedName: 'CoMapeo RC',
-    expectedPackage: 'com.comapeo.rc',
-    expectedVersion: '1.3-rc+1234567',
-  },
-
-  // PreRelease variants
-  {
-    pkgVersion: '1.0.0',
-    appVariant: 'preRelease',
-    expectedName: 'CoMapeo Pre',
-    expectedPackage: 'com.comapeo.pre',
-    expectedVersion: '0.0-pre+1234567',
-  },
-  {
-    pkgVersion: '1.6.0',
-    appVariant: 'preRelease',
-    expectedName: 'CoMapeo Pre',
-    expectedPackage: 'com.comapeo.pre',
-    expectedVersion: '6.0-pre+1234567',
-  },
-  {
-    pkgVersion: '2.1.3',
-    appVariant: 'preRelease',
-    expectedName: 'CoMapeo Pre',
-    expectedPackage: 'com.comapeo.pre',
-    expectedVersion: '1.3-pre+1234567',
-  },
-
-  // Test with pre-release package versions (should still use same minor.patch)
-  {
-    pkgVersion: '1.6.0-pre',
-    appVariant: 'development',
-    expectedName: 'CoMapeo Dev',
-    expectedPackage: 'com.comapeo.dev',
-    expectedVersion: '6.0-dev+1234567',
-  },
-  {
-    pkgVersion: '1.6.0-dev',
-    appVariant: 'production',
-    expectedName: 'CoMapeo',
-    expectedPackage: 'com.comapeo',
-    expectedVersion: '6.0',
-  },
-  {
-    pkgVersion: '1.6.0-rc.1',
-    appVariant: 'releaseCandidate',
-    expectedName: 'CoMapeo RC',
-    expectedPackage: 'com.comapeo.rc',
-    expectedVersion: '6.0-rc+1234567',
-  },
-] as const;
-
-describe('app.config.js', () => {
+describe('getAppVariant', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
-    // Reset modules and environment
-    jest.resetModules();
-    jest.clearAllMocks();
     process.env = {...originalEnv};
+  });
 
-    // Mock git commit SHA
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('defaults to "development" when APP_VARIANT is unset', () => {
+    delete process.env.APP_VARIANT;
+    expect(getAppVariant()).toBe('development');
+  });
+
+  test.each(['development', 'production', 'releaseCandidate', 'preRelease'])(
+    'accepts %s as a valid APP_VARIANT',
+    variant => {
+      process.env.APP_VARIANT = variant;
+      expect(getAppVariant()).toBe(variant);
+    },
+  );
+
+  test('throws for an invalid APP_VARIANT', () => {
+    process.env.APP_VARIANT = 'bogus';
+    expect(() => getAppVariant()).toThrow(
+      'Invalid APP_VARIANT: bogus. Must be one of: development, production, releaseCandidate, preRelease.',
+    );
+  });
+});
+
+describe('getAppName', () => {
+  test.each([
+    ['development', 'CoMapeo Dev'],
+    ['releaseCandidate', 'CoMapeo RC'],
+    ['preRelease', 'CoMapeo Pre'],
+    ['production', 'CoMapeo'],
+  ] as const)('returns the display name for %s', (variant, expectedName) => {
+    expect(getAppName(variant)).toBe(expectedName);
+  });
+});
+
+describe('getVersionNameFromAppVariant', () => {
+  const originalEnv = process.env;
+  const versionBaseName = getVersionNameBase();
+
+  beforeEach(() => {
+    process.env = {...originalEnv};
+    delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    mockExecSync.mockClear();
     mockExecSync.mockReturnValue(
       Buffer.from('1234567890abcdef1234567890abcdef12345678\n'),
     );
@@ -167,232 +81,151 @@ describe('app.config.js', () => {
     process.env = originalEnv;
   });
 
-  // Helper function to get config with mocked package version
-  const getConfigWithPackageVersion = (packageVersion: string) => {
-    // Mock the package.json module before requiring app.config.js
-    jest.doMock('./package.json', () => ({
-      version: packageVersion,
-    }));
-
-    // Import the config function
-    const configModule = require('./app.config.js');
-    return configModule;
-  };
-
-  describe.each(TEST_CASES)(
-    'package.json: $pkgVersion, APP_VARIANT: $appVariant',
-    ({
-      pkgVersion,
-      appVariant,
-      expectedName,
-      expectedPackage,
-      expectedVersion,
-    }) => {
-      it('should generate correct configuration', () => {
-        // Set environment
-        process.env.APP_VARIANT = appVariant;
-        delete process.env.APP_VERSION; // Use generated version
-
-        // Get config function with mocked package.json
-        const configFunction = getConfigWithPackageVersion(pkgVersion);
-
-        // Call the config function
-        const inputConfig = {
-          name: 'TestApp',
-          version: '1.0.0',
-          extra: {},
-          ios: {},
-          android: {},
-        };
-
-        const result = configFunction({config: inputConfig});
-
-        // Assertions
-        expect(result.name).toBe(expectedName);
-        expect(result.android.package).toBe(expectedPackage);
-        expect(result.version).toBe(expectedVersion);
-
-        // Additional checks
-        expect(result.ios.bundleIdentifier).toBe(expectedPackage);
-        expect(result.extra.eas.projectId).toBe(
-          '2d5b8137-12ec-45aa-9c23-56b6a1c522b7',
-        );
-        expect(result.updates.url).toBe(
-          'https://u.expo.dev/2d5b8137-12ec-45aa-9c23-56b6a1c522b7',
-        );
-        expect(result.runtimeVersion.policy).toBe('appVersion');
-      });
-    },
-  );
-
-  describe('with custom APP_VERSION environment variable', () => {
-    const customVersionTestCases = [
-      {
-        appVersion: '1.0',
-        appVariant: 'development',
-        expectedName: 'CoMapeo Dev',
-        expectedPackage: 'com.comapeo.dev',
-      },
-      {
-        appVersion: '2.5-dev.1',
-        appVariant: 'development',
-        expectedName: 'CoMapeo Dev',
-        expectedPackage: 'com.comapeo.dev',
-      },
-      {
-        appVersion: '1.0-rc',
-        appVariant: 'releaseCandidate',
-        expectedName: 'CoMapeo RC',
-        expectedPackage: 'com.comapeo.rc',
-      },
-      {
-        appVersion: '3.1-pre.5',
-        appVariant: 'preRelease',
-        expectedName: 'CoMapeo Pre',
-        expectedPackage: 'com.comapeo.pre',
-      },
-    ];
-
-    it.each(customVersionTestCases)(
-      'should use APP_VERSION=$appVersion for $appVariant variant',
-      ({appVersion, appVariant, expectedName, expectedPackage}) => {
-        // Set environment
-        process.env.APP_VARIANT = appVariant;
-        process.env.APP_VERSION = appVersion;
-
-        // Get config function (package.json version shouldn't be used)
-        const configFunction = getConfigWithPackageVersion('1.0.0');
-
-        // Call the config function
-        const inputConfig = {
-          name: 'TestApp',
-          version: '1.0.0',
-          extra: {},
-          ios: {},
-          android: {},
-        };
-
-        const result = configFunction({config: inputConfig});
-
-        // Should use the custom APP_VERSION exactly
-        expect(result.version).toBe(appVersion);
-        expect(result.name).toBe(expectedName);
-        expect(result.android.package).toBe(expectedPackage);
-      },
+  test('appends the pre-release tag and commit SHA for development', () => {
+    expect(getVersionNameFromAppVariant('development')).toBe(
+      `${versionBaseName}-dev+1234567`,
     );
   });
 
-  describe('error handling', () => {
-    it('should throw error for invalid APP_VARIANT', () => {
-      process.env.APP_VARIANT = 'invalid';
+  test('appends the pre-release tag and commit SHA for releaseCandidate', () => {
+    expect(getVersionNameFromAppVariant('releaseCandidate')).toBe(
+      `${versionBaseName}-rc+1234567`,
+    );
+  });
 
-      expect(() => {
-        getConfigWithPackageVersion('1.0.0');
-      }).toThrow(
-        'Invalid APP_VARIANT: invalid. Must be one of: development, production, releaseCandidate, preRelease.',
+  test('appends the pre-release tag and commit SHA for preRelease', () => {
+    expect(getVersionNameFromAppVariant('preRelease')).toBe(
+      `${versionBaseName}-pre+1234567`,
+    );
+  });
+
+  test('omits the pre-release tag and commit SHA for production', () => {
+    expect(getVersionNameFromAppVariant('production')).toBe(versionBaseName);
+  });
+
+  test('omits the commit SHA suffix when none is available', () => {
+    mockExecSync.mockImplementationOnce(() => {
+      throw new Error('Not a git repository');
+    });
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(getVersionNameFromAppVariant('development')).toBe(
+      `${versionBaseName}-dev`,
+    );
+
+    warnSpy.mockRestore();
+  });
+});
+
+describe('getVersionNameBase', () => {
+  const loadWithPackageVersion = (pkgVersion: unknown) => {
+    jest.resetModules();
+    jest.doMock('./package.json', () => ({version: pkgVersion}));
+    const loadedModule: typeof import('./app.config') = require('./app.config');
+    return loadedModule.getVersionNameBase;
+  };
+
+  afterEach(() => {
+    jest.dontMock('./package.json');
+  });
+
+  test('returns minor.patch from a valid semver version', () => {
+    expect(loadWithPackageVersion('1.6.0')()).toBe('6.0');
+  });
+
+  test('ignores pre-release tags on the package.json version', () => {
+    expect(loadWithPackageVersion('1.6.0-rc.1')()).toBe('6.0');
+  });
+
+  test('throws for a non-string version', () => {
+    expect(() => loadWithPackageVersion(1.6)()).toThrow(
+      'Invalid package version in package.json',
+    );
+  });
+
+  test('throws for an unparseable version string', () => {
+    expect(() => loadWithPackageVersion('not-a-version')()).toThrow(
+      'Invalid package version format: not-a-version',
+    );
+  });
+});
+
+describe('resolved config (via expo CLI)', () => {
+  test.each<{envValue: AppVariant | undefined}>([
+    {envValue: 'development'},
+    {envValue: 'releaseCandidate'},
+    {envValue: 'preRelease'},
+    {envValue: 'production'},
+    {envValue: undefined},
+  ])(
+    'sets the correct android package and ios bundle identifier when APP_VARIANT=$envValue',
+    ({envValue}) => {
+      const {execSync: realExecSync} = jest.requireActual(
+        'child_process',
+      ) as typeof import('child_process');
+
+      // expo cli sets the value of APP_VARIANT to the type of build
+      const env = {...process.env};
+      if (envValue === undefined) {
+        delete env.APP_VARIANT;
+      } else {
+        env.APP_VARIANT = envValue;
+      }
+
+      const output = realExecSync('npx expo config --json', {
+        env,
+      }).toString();
+      const resolvedConfig = JSON.parse(output);
+
+      const abbreviation = VARIANT_ABBREVIATION[envValue ?? 'development'];
+      const idSuffix = abbreviation ? `.${abbreviation}` : '';
+
+      expect(resolvedConfig.android.package).toBe(`com.comapeo${idSuffix}`);
+      expect(resolvedConfig.ios.bundleIdentifier).toBe(
+        `app.comapeo${idSuffix}`,
       );
-    });
+    },
+    30000,
+  );
+});
 
-    it('should throw error for invalid APP_VERSION format', () => {
-      process.env.APP_VARIANT = 'development';
-      process.env.APP_VERSION = 'invalid-version';
+describe('getCommitShaShort', () => {
+  const originalEnv = process.env;
 
-      expect(() => {
-        getConfigWithPackageVersion('1.0.0');
-      }).toThrow(/Invalid APP_VERSION: invalid-version/);
-    });
-
-    it('should throw error for invalid package.json version', () => {
-      process.env.APP_VARIANT = 'development';
-      delete process.env.APP_VERSION;
-
-      const configFunction = getConfigWithPackageVersion('invalid');
-
-      expect(() => {
-        configFunction({
-          config: {
-            name: 'Test',
-            version: '1.0.0',
-            extra: {},
-            ios: {},
-            android: {},
-          },
-        });
-      }).toThrow('Invalid package version format: invalid');
-    });
-
-    it('should handle missing git repo gracefully', () => {
-      process.env.APP_VARIANT = 'development';
-      delete process.env.APP_VERSION;
-      delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
-
-      // Mock execSync to throw error (simulating no git repo)
-      mockExecSync.mockImplementation(() => {
-        throw new Error('Not a git repository');
-      });
-
-      const configFunction = getConfigWithPackageVersion('1.6.0');
-
-      const result = configFunction({
-        config: {
-          name: 'Test',
-          version: '1.0.0',
-          extra: {},
-          ios: {},
-          android: {},
-        },
-      });
-
-      // Should generate version without commit SHA
-      expect(result.version).toBe('6.0-dev');
-    });
+  beforeEach(() => {
+    process.env = {...originalEnv};
+    mockExecSync.mockClear();
   });
 
-  describe('production variant specifics', () => {
-    it('should not include commit SHA in production builds', () => {
-      process.env.APP_VARIANT = 'production';
-      delete process.env.APP_VERSION;
-
-      const configFunction = getConfigWithPackageVersion('1.6.0');
-
-      const result = configFunction({
-        config: {
-          name: 'Test',
-          version: '1.0.0',
-          extra: {},
-          ios: {},
-          android: {},
-        },
-      });
-
-      // Should not include commit SHA for production
-      expect(result.version).toBe('6.0');
-      expect(result.version).not.toContain('+');
-    });
+  afterEach(() => {
+    process.env = originalEnv;
   });
 
-  describe('EAS_BUILD_GIT_COMMIT_HASH environment variable', () => {
-    it('should use EAS_BUILD_GIT_COMMIT_HASH when available', () => {
-      process.env.APP_VARIANT = 'development';
-      process.env.EAS_BUILD_GIT_COMMIT_HASH =
-        'abcdef1234567890abcdef1234567890abcdef12';
-      delete process.env.APP_VERSION;
+  test('returns the first 7 characters of the git commit SHA', () => {
+    delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    mockExecSync.mockReturnValueOnce(
+      Buffer.from('abcdef1234567890abcdef1234567890abcdef12\n'),
+    );
+    expect(getCommitShaShort()).toBe('abcdef1');
+    expect(mockExecSync).toHaveBeenCalledWith('git rev-parse HEAD');
+  });
 
-      const configFunction = getConfigWithPackageVersion('1.6.0');
+  test('prefers EAS_BUILD_GIT_COMMIT_HASH over running git', () => {
+    process.env.EAS_BUILD_GIT_COMMIT_HASH =
+      '1111111222223333344444555556666677777888';
+    expect(getCommitShaShort()).toBe('1111111');
+    expect(mockExecSync).not.toHaveBeenCalled();
+  });
 
-      const result = configFunction({
-        config: {
-          name: 'Test',
-          version: '1.0.0',
-          extra: {},
-          ios: {},
-          android: {},
-        },
-      });
-
-      // Should use EAS commit hash instead of git command
-      expect(result.version).toBe('6.0-dev+abcdef1');
-      expect(mockExecSync).not.toHaveBeenCalled();
+  test('returns undefined when git is unavailable', () => {
+    delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    mockExecSync.mockImplementationOnce(() => {
+      throw new Error('Not a git repository');
     });
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(getCommitShaShort()).toBeUndefined();
+
+    warnSpy.mockRestore();
   });
 });

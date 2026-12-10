@@ -20,15 +20,15 @@ releases, use EAS instead (see [Releases.md](./Releases.md)).
 ## 1. Generate the native iOS project (prebuild)
 
 `APP_VARIANT` selects the variant (app name / bundle id). `releaseCandidate`
-produces "CoMapeo RC" (`com.comapeo.rc`); other values are `development`
+produces "CoMapeo RC" (`app.comapeo.rc`); other values are `development`
 (`.dev`), `preRelease` (`.pre`), and `production`.
 
 ```sh
 APP_VARIANT=releaseCandidate npx expo prebuild --platform ios
 ```
 
-Add `--clean` if you've changed [`app.json`](../app.json) /
-[`app.config.js`](../app.config.js) or hand-edited the `ios/` directory. The
+Add `--clean` if you've changed [`app.config.ts`](../app.config.ts) or
+hand-edited the `ios/` directory. The
 config plugin bakes the default categories (`defaultConfig`) into the app during
 this step.
 
@@ -91,7 +91,7 @@ xcrun devicectl device install app \
 ## 5. (Optional) Launch remotely
 
 ```sh
-xcrun devicectl device process launch --device <DEVICE_ID> com.comapeo.rc
+xcrun devicectl device process launch --device <DEVICE_ID> app.comapeo.rc
 ```
 
 ## Notes

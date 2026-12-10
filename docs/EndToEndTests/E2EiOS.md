@@ -39,7 +39,7 @@ npm run test:e2e:ios         # terminal 2
 
 - **App source change → rebuild.** The JS bundle is baked into the `.app`.
   Spec-only changes need no rebuild.
-- **Only run prebuild when you have to** (`app.config.js` or plugin changes).
+- **Only run prebuild when you have to** (`app.config.ts` or plugin changes).
   `npm run prebuild:ios:e2e` wipes `ios/` and forces a long full rebuild.
 - **A different simulator:** `IOS_SIM_NAME="iPhone 16" npm run build:ios:e2e`
 - **Two Appium servers can run at once** (`--port 4725`) if you want iOS and

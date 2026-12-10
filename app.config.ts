@@ -68,12 +68,6 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
-    'expo-system-ui',
-    'expo-localization',
-    'expo-secure-store',
-    'expo-document-picker',
-    'react-native-vision-camera',
-    ['@maplibre/maplibre-react-native'],
     [
       '@comapeo/core-react-native',
       {
@@ -91,6 +85,12 @@ const config: ExpoConfig = {
         },
       },
     ],
+    'expo-system-ui',
+    'expo-localization',
+    'expo-secure-store',
+    'expo-document-picker',
+    'react-native-vision-camera',
+    ['@maplibre/maplibre-react-native'],
     [
       'react-native-vision-camera',
       {

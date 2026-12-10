@@ -14,6 +14,10 @@ import {
   getVersionNameBase,
   getCommitShaShort,
 } from './app.config';
+import {
+  VARIANT_ABBREVIATION,
+  type AppVariant,
+} from './src/lib/appVariantSchema.ts';
 
 const mockExecSync = execSync as jest.Mock;
 
@@ -28,12 +32,12 @@ describe('getAppVariant', () => {
     process.env = originalEnv;
   });
 
-  it('defaults to "development" when APP_VARIANT is unset', () => {
+  test('defaults to "development" when APP_VARIANT is unset', () => {
     delete process.env.APP_VARIANT;
     expect(getAppVariant()).toBe('development');
   });
 
-  it.each(['development', 'production', 'releaseCandidate', 'preRelease'])(
+  test.each(['development', 'production', 'releaseCandidate', 'preRelease'])(
     'accepts %s as a valid APP_VARIANT',
     variant => {
       process.env.APP_VARIANT = variant;
@@ -41,7 +45,7 @@ describe('getAppVariant', () => {
     },
   );
 
-  it('throws for an invalid APP_VARIANT', () => {
+  test('throws for an invalid APP_VARIANT', () => {
     process.env.APP_VARIANT = 'bogus';
     expect(() => getAppVariant()).toThrow(
       'Invalid APP_VARIANT: bogus. Must be one of: development, production, releaseCandidate, preRelease.',
@@ -50,7 +54,7 @@ describe('getAppVariant', () => {
 });
 
 describe('getAppName', () => {
-  it.each([
+  test.each([
     ['development', 'CoMapeo Dev'],
     ['releaseCandidate', 'CoMapeo RC'],
     ['preRelease', 'CoMapeo Pre'],
@@ -77,29 +81,29 @@ describe('getVersionNameFromAppVariant', () => {
     process.env = originalEnv;
   });
 
-  it('appends the pre-release tag and commit SHA for development', () => {
+  test('appends the pre-release tag and commit SHA for development', () => {
     expect(getVersionNameFromAppVariant('development')).toBe(
       `${versionBaseName}-dev+1234567`,
     );
   });
 
-  it('appends the pre-release tag and commit SHA for releaseCandidate', () => {
+  test('appends the pre-release tag and commit SHA for releaseCandidate', () => {
     expect(getVersionNameFromAppVariant('releaseCandidate')).toBe(
       `${versionBaseName}-rc+1234567`,
     );
   });
 
-  it('appends the pre-release tag and commit SHA for preRelease', () => {
+  test('appends the pre-release tag and commit SHA for preRelease', () => {
     expect(getVersionNameFromAppVariant('preRelease')).toBe(
       `${versionBaseName}-pre+1234567`,
     );
   });
 
-  it('omits the pre-release tag and commit SHA for production', () => {
+  test('omits the pre-release tag and commit SHA for production', () => {
     expect(getVersionNameFromAppVariant('production')).toBe(versionBaseName);
   });
 
-  it('omits the commit SHA suffix when none is available', () => {
+  test('omits the commit SHA suffix when none is available', () => {
     mockExecSync.mockImplementationOnce(() => {
       throw new Error('Not a git repository');
     });
@@ -125,25 +129,64 @@ describe('getVersionNameBase', () => {
     jest.dontMock('./package.json');
   });
 
-  it('returns minor.patch from a valid semver version', () => {
+  test('returns minor.patch from a valid semver version', () => {
     expect(loadWithPackageVersion('1.6.0')()).toBe('6.0');
   });
 
-  it('ignores pre-release tags on the package.json version', () => {
+  test('ignores pre-release tags on the package.json version', () => {
     expect(loadWithPackageVersion('1.6.0-rc.1')()).toBe('6.0');
   });
 
-  it('throws for a non-string version', () => {
+  test('throws for a non-string version', () => {
     expect(() => loadWithPackageVersion(1.6)()).toThrow(
       'Invalid package version in package.json',
     );
   });
 
-  it('throws for an unparseable version string', () => {
+  test('throws for an unparseable version string', () => {
     expect(() => loadWithPackageVersion('not-a-version')()).toThrow(
       'Invalid package version format: not-a-version',
     );
   });
+});
+
+describe('resolved config (via expo CLI)', () => {
+  test.each<{envValue: AppVariant | undefined}>([
+    {envValue: 'development'},
+    {envValue: 'releaseCandidate'},
+    {envValue: 'preRelease'},
+    {envValue: 'production'},
+    {envValue: undefined},
+  ])(
+    'sets the correct android package and ios bundle identifier when APP_VARIANT=$envValue',
+    ({envValue}) => {
+      const {execSync: realExecSync} = jest.requireActual(
+        'child_process',
+      ) as typeof import('child_process');
+
+      // expo cli sets the value of APP_VARIANT to the type of build
+      const env = {...process.env};
+      if (envValue === undefined) {
+        delete env.APP_VARIANT;
+      } else {
+        env.APP_VARIANT = envValue;
+      }
+
+      const output = realExecSync('npx expo config --json', {
+        env,
+      }).toString();
+      const resolvedConfig = JSON.parse(output);
+
+      const abbreviation = VARIANT_ABBREVIATION[envValue ?? 'development'];
+      const idSuffix = abbreviation ? `.${abbreviation}` : '';
+
+      expect(resolvedConfig.android.package).toBe(`com.comapeo${idSuffix}`);
+      expect(resolvedConfig.ios.bundleIdentifier).toBe(
+        `app.comapeo${idSuffix}`,
+      );
+    },
+    30000,
+  );
 });
 
 describe('getCommitShaShort', () => {
@@ -158,7 +201,7 @@ describe('getCommitShaShort', () => {
     process.env = originalEnv;
   });
 
-  it('returns the first 7 characters of the git commit SHA', () => {
+  test('returns the first 7 characters of the git commit SHA', () => {
     delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
     mockExecSync.mockReturnValueOnce(
       Buffer.from('abcdef1234567890abcdef1234567890abcdef12\n'),
@@ -167,14 +210,14 @@ describe('getCommitShaShort', () => {
     expect(mockExecSync).toHaveBeenCalledWith('git rev-parse HEAD');
   });
 
-  it('prefers EAS_BUILD_GIT_COMMIT_HASH over running git', () => {
+  test('prefers EAS_BUILD_GIT_COMMIT_HASH over running git', () => {
     process.env.EAS_BUILD_GIT_COMMIT_HASH =
       '1111111222223333344444555556666677777888';
     expect(getCommitShaShort()).toBe('1111111');
     expect(mockExecSync).not.toHaveBeenCalled();
   });
 
-  it('returns undefined when git is unavailable', () => {
+  test('returns undefined when git is unavailable', () => {
     delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
     mockExecSync.mockImplementationOnce(() => {
       throw new Error('Not a git repository');

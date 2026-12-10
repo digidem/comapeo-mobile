@@ -21,7 +21,7 @@ export const ScreenContentWithButtonDockNoHeader = ({
 }: ScreenContentWithDockedButtonSharedProps & {
   contentContainerStyle?: Omit<
     ScreenContentWithDockedButtonSharedProps['contentContainerStyle'],
-    'topPadding'
+    'paddingTop'
   >;
 }) => {
   const {top} = useSafeAreaInsets();

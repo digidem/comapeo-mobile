@@ -11,11 +11,7 @@ const appVariant = getAppVariant();
 
 const APP_NAME = getAppName(appVariant);
 
-const VERSION = getVersionNameFromAppVariant({
-  commitShaShort: getCommitShaShort(),
-  appVariant,
-  versionBaseName: getVersionNameBase(),
-});
+const VERSION = getVersionNameFromAppVariant(appVariant);
 
 const EAS_PROJECT_ID = '2d5b8137-12ec-45aa-9c23-56b6a1c522b7';
 
@@ -226,6 +222,8 @@ const config: ExpoConfig = {
     },
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      NSPhotoLibraryUsageDescription:
+        'CoMapeo reads location and timestamp metadata (EXIF data) from photos taken within the app to attach to your observations.',
       NSLocalNetworkUsageDescription:
         'CoMapeo uses the local network to discover and sync with nearby devices in your project.',
       NSBonjourServices: ['_comapeo._tcp'],
@@ -270,15 +268,9 @@ export function getAppVariant(): AppVariant {
  * '1234567' -> '6.0-dev+1234567'. Same inputs but appVariant 'production'
  * -> '6.0' (no pre-release tag, no commit SHA).
  */
-export function getVersionNameFromAppVariant({
-  commitShaShort,
-  appVariant,
-  versionBaseName,
-}: {
-  commitShaShort: string | undefined;
-  appVariant: AppVariant;
-  versionBaseName: string;
-}): string {
+export function getVersionNameFromAppVariant(appVariant: AppVariant): string {
+  const commitShaShort = getCommitShaShort();
+  const versionBaseName = getVersionNameBase();
   const preReleaseTag = VARIANT_ABBREVIATION[appVariant];
   let versionName = preReleaseTag
     ? `${versionBaseName}-${preReleaseTag}`

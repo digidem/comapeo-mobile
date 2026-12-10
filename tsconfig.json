@@ -10,7 +10,7 @@
       "*": ["./node_modules/@digidem/types/vendor/*/index.d.ts"]
     }
   },
-  "include": ["src/**/*", "app.config.ts"],
+  "include": ["src/**/*", "app.config.ts", "app.config.test.ts"],
   "exclude": [
     "node_modules",
     "metro.config.js",

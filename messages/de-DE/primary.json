@@ -1,10 +1,4 @@
 {
-  "$1Modal.GPSEnable.button.default": {
-    "message": "Tracks starten"
-  },
-  "$1Modal.GPSEnable.button.stop": {
-    "message": "Tracks stoppen"
-  },
   "$1Navigation.Menu.Settings": {
     "message": "CoMapeo Einstellungen"
   },
@@ -118,20 +112,8 @@
   "$1Screens.Settings.AppSettings.title": {
     "message": "CoMapeo Einstellungen"
   },
-  "$1TrackBottomSheet.DidNotMove.delete": {
-    "message": "Tracks beenden"
-  },
-  "$1TrackBottomSheet.DidNotMove.didNotMove": {
-    "message": "Du hast dich nicht über einen Meter bewegt."
-  },
-  "$1TrackBottomSheet.DidNotMove.keepRecording": {
-    "message": "Aufnahme fortsetzen"
-  },
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "Kein Track aufgenommen"
-  },
-  "$1TrackBottomSheet.StartStopTrack.trackingRequirement": {
-    "message": "Bewege einen Meter um die Strecke zu sehen."
   },
   "$1allProjects.close": {
     "message": "Schließen"

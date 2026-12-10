@@ -127,6 +127,8 @@ export const MapScreen = ({
   );
   const coords = location && getCoords(location);
   const {data: providerStatus} = useGetProviderStatus();
+  // Pull out the boolean, not the raw location, so MapScreen re-renders only
+  // when the status changes and not on every GPS fix
   const hasPosition = useLocationState(
     state =>
       getLocationStatus({location: state.location, providerStatus}).status ===

@@ -2,12 +2,6 @@
   "$1App.serviceNotification.title": {
     "message": "Ejecutándose en segundo plano"
   },
-  "$1Modal.GPSEnable.button.default": {
-    "message": "Iniciar Trayectos"
-  },
-  "$1Modal.GPSEnable.button.stop": {
-    "message": "Detener Trayectos"
-  },
   "$1Navigation.Menu.Settings": {
     "message": "Ajustes de CoMapeo"
   },
@@ -191,20 +185,8 @@
   "$1Screens.Settings.AppSettings.unitSystem": {
     "message": "Sistema de unidades"
   },
-  "$1TrackBottomSheet.DidNotMove.delete": {
-    "message": "Salir de trayectos"
-  },
-  "$1TrackBottomSheet.DidNotMove.didNotMove": {
-    "message": "No has pasado más de un metro."
-  },
-  "$1TrackBottomSheet.DidNotMove.keepRecording": {
-    "message": "Continuar la grabación"
-  },
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "No hay Trayecto grabado"
-  },
-  "$1TrackBottomSheet.StartStopTrack.trackingRequirement": {
-    "message": "Muévete un metro para ver el trayecto."
   },
   "$1allProjects.close": {
     "message": "Cerrar"

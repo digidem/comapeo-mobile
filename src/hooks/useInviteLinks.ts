@@ -8,9 +8,11 @@ export type ReceivedJoinRequest = {
   deviceName: string;
 };
 
-export function useJoinRequestReceived(): ReceivedJoinRequest | null {
+// Several people can redeem a link at once, so we queue up the requests in the order
+// they arrive instead of overwriting each other.
+export function useJoinRequestsReceived(): ReceivedJoinRequest[] {
   const clientApi = useClientApi();
-  const [request, setRequest] = useState<ReceivedJoinRequest | null>(null);
+  const [requests, setRequests] = useState<ReceivedJoinRequest[]>([]);
 
   useEffect(() => {
     function onJoinRequest(
@@ -19,7 +21,10 @@ export function useJoinRequestReceived(): ReceivedJoinRequest | null {
       inviteId: string,
       deviceName: string,
     ) {
-      setRequest({projectId, deviceId, inviteId, deviceName});
+      setRequests(current => [
+        ...current,
+        {projectId, deviceId, inviteId, deviceName},
+      ]);
     }
 
     clientApi.on('invite-link-join-request', onJoinRequest);
@@ -28,7 +33,7 @@ export function useJoinRequestReceived(): ReceivedJoinRequest | null {
     };
   }, [clientApi]);
 
-  return request;
+  return requests;
 }
 
 export type FailedJoinRequest = {

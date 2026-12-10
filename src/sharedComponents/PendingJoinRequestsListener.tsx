@@ -5,7 +5,7 @@ import {
 } from '@comapeo/core/errors.js';
 import {
   useJoinRequestFailed,
-  useJoinRequestReceived,
+  useJoinRequestsReceived,
 } from '../hooks/useInviteLinks';
 import {isEditingScreen, isInviteScreen} from '../lib/screenNameChecks';
 import {getEventErrorCode} from '../utils/errors';
@@ -30,20 +30,21 @@ export const PendingJoinRequestsListener = ({
   navigateToJoinRequestScreen: (request: ReceivedJoinRequest) => void;
   navigateToJoinRequestError: (error: Error) => void;
 }) => {
-  const joinRequest = useJoinRequestReceived();
+  const joinRequests = useJoinRequestsReceived();
   const failure = useJoinRequestFailed();
-  const openedRequest = useRef<ReceivedJoinRequest | null>(null);
+  const openedCount = useRef(0);
   const shownFailure = useRef<FailedJoinRequest | null>(null);
 
   useEffect(() => {
-    if (!joinRequest || joinRequest === openedRequest.current) return;
+    const joinRequest = joinRequests[openedCount.current];
+    if (!joinRequest) return;
     if (!currentRouteName) return;
     if (isInviteScreen(currentRouteName)) return;
     if (isEditingScreen(currentRouteName)) return;
 
-    openedRequest.current = joinRequest;
+    openedCount.current += 1;
     navigateToJoinRequestScreen(joinRequest);
-  }, [joinRequest, currentRouteName, navigateToJoinRequestScreen]);
+  }, [joinRequests, currentRouteName, navigateToJoinRequestScreen]);
 
   useEffect(() => {
     if (!failure || failure === shownFailure.current) return;

@@ -1,10 +1,4 @@
 {
-  "$1Modal.GPSEnable.button.default": {
-    "message": "Démarrer les pistes"
-  },
-  "$1Modal.GPSEnable.button.stop": {
-    "message": "Arrêter les pistes"
-  },
   "$1Navigation.Menu.Settings": {
     "message": "Paramètres de CoMapeo"
   },
@@ -118,20 +112,8 @@
   "$1Screens.Settings.AppSettings.title": {
     "message": "Paramètres de CoMapeo"
   },
-  "$1TrackBottomSheet.DidNotMove.delete": {
-    "message": "Sortir des pistes"
-  },
-  "$1TrackBottomSheet.DidNotMove.didNotMove": {
-    "message": "Vous n'avez pas bougé plus d'un mètre."
-  },
-  "$1TrackBottomSheet.DidNotMove.keepRecording": {
-    "message": "Continuer l'enregistrement"
-  },
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "Aucune piste enregistrée"
-  },
-  "$1TrackBottomSheet.StartStopTrack.trackingRequirement": {
-    "message": "Déplacez un mètre pour voir la piste."
   },
   "$1allProjects.close": {
     "message": "Fermer"

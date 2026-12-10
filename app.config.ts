@@ -270,7 +270,7 @@ export function getAppVariant(): AppVariant {
  * '1234567' -> '6.0-dev+1234567'. Same inputs but appVariant 'production'
  * -> '6.0' (no pre-release tag, no commit SHA).
  */
-function getVersionNameFromAppVariant({
+export function getVersionNameFromAppVariant({
   commitShaShort,
   appVariant,
   versionBaseName,
@@ -279,7 +279,10 @@ function getVersionNameFromAppVariant({
   appVariant: AppVariant;
   versionBaseName: string;
 }): string {
-  let versionName = `${versionBaseName}=${VARIANT_ABBREVIATION[appVariant]}`;
+  const preReleaseTag = VARIANT_ABBREVIATION[appVariant];
+  let versionName = preReleaseTag
+    ? `${versionBaseName}-${preReleaseTag}`
+    : versionBaseName;
 
   // Append commit SHA as version metadata only for non-production builds to help with debugging
   if (commitShaShort && appVariant !== 'production') {
@@ -292,7 +295,7 @@ function getVersionNameFromAppVariant({
  * Name for the app as seen on the user's phone (with the app icon):
  * "CoMapeo Dev", "CoMapeo RC", "CoMapeo Pre", or "CoMapeo" for production.
  */
-function getAppName(appVariant: AppVariant): string {
+export function getAppName(appVariant: AppVariant): string {
   switch (appVariant) {
     case 'development':
       return 'CoMapeo Dev';
@@ -305,7 +308,7 @@ function getAppName(appVariant: AppVariant): string {
   }
 }
 
-function getVersionNameBase() {
+export function getVersionNameBase() {
   const pkgVersion: unknown = require('./package.json').version;
   if (typeof pkgVersion !== 'string') {
     throw new Error('Invalid package version in package.json');
@@ -317,7 +320,7 @@ function getVersionNameBase() {
   return `${parsedVersion.minor}.${parsedVersion.patch}`;
 }
 
-function getCommitShaShort() {
+export function getCommitShaShort() {
   try {
     // SHA of commit this version was built from
     const commitSha =

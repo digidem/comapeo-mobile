@@ -20,7 +20,7 @@ releases, use EAS instead (see [Releases.md](./Releases.md)).
 ## 1. Generate the native iOS project (prebuild)
 
 `APP_VARIANT` selects the variant (app name / bundle id). `releaseCandidate`
-produces "CoMapeo RC" (`com.comapeo.rc`); other values are `development`
+produces "CoMapeo RC" (`app.comapeo.rc`); other values are `development`
 (`.dev`), `preRelease` (`.pre`), and `production`.
 
 ```sh
@@ -91,7 +91,7 @@ xcrun devicectl device install app \
 ## 5. (Optional) Launch remotely
 
 ```sh
-xcrun devicectl device process launch --device <DEVICE_ID> com.comapeo.rc
+xcrun devicectl device process launch --device <DEVICE_ID> app.comapeo.rc
 ```
 
 ## Notes

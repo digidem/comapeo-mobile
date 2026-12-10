@@ -7,21 +7,15 @@ CLOSED_ISSUES_FILE="release-notes/closed-issues-v$MINOR_VERSION.md"
 
 mkdir -p release-notes
 
-# Branch name we're looking for
-RC_BRANCH="rc/v$MINOR_VERSION.0"
-
-# Get PR number from that branch
-PR_NUMBER=$(gh pr list --head "$RC_BRANCH" --json number --jq '.[0].number')
-
 if [ -z "$PR_NUMBER" ]; then
-  echo "❌ No PR found for branch: $RC_BRANCH"
-  exit 0
+  echo "❌ PR_NUMBER is not set"
+  exit 1
 fi
 
-echo "✅ Found PR: #$PR_NUMBER"
+echo "✅ Using PR: #$PR_NUMBER"
 
 # Get PR details including comments
-PR_DATA=$(gh pr view "$PR_NUMBER" --comments --json createdAt,comments)
+PR_DATA=$(gh pr view "$PR_NUMBER" --json createdAt,comments)
 
 # Extract commit headlines (aka message headers)
 COMMIT_HEADERS=$(gh pr view "$PR_NUMBER" --json commits --jq '.commits[]

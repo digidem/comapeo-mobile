@@ -11,7 +11,7 @@
         "node": "24.13.0"
       },
       "ios": {
-        "image": "latest",
+        "image": "macos-tahoe-26.5-xcode-26.6",
         "node": "24.13.0"
       }
     },

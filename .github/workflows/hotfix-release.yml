@@ -11,7 +11,7 @@
 #
 # - Creates a new release candidate branch from the target release branch (e.g. `release/v4.x`) named `rc/v${release_version}.${hotfix_version}`.
 # - Creates a new pull request from `rc/v${release_version}.${hotfix_version}` to `release/v${release_version}.x`.
-#   A release candidate build will be triggered by the creation of the PR (see `./build-rc.yml`).
+#   No build starts when the PR opens. Cherry-pick the fixes, then comment `/build-rc` (see `./build-rc.yml`).
 name: Start Hotfix Release
 
 on:
@@ -118,6 +118,4 @@ jobs:
 
             :test_tube: Create a new Release Candidate build by commenting on this PR with the `${{ vars.BUILD_COMMENT_TRIGGER || '/build-rc' }}` command.
 
-            :construction: An initial Release Candidate build will be triggered shortly, and the build URL will be posted here.
-
-            :rocket: Merging this PR will trigger a release build.
+            :rocket: Merging this PR does not release anything. To release, run the `Release Android` and `Release iOS` workflows from `${{ env.RELEASE_BRANCH }}`.

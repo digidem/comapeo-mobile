@@ -1,17 +1,20 @@
 # Summary:
 #
-# Builds a release candidate on Expo App Services.
+# Builds an Android and an iOS release candidate on Expo App Services.
 #
 # Triggers:
 #
-# - Opening a PR that targets a base branch that matches `release/**`
+# - Opening a scheduled release PR (`rc/v*.0`) that targets a base branch that matches `release/**`.
+#   Hotfix PRs don't build when they open, because nothing has been cherry-picked yet.
 # - Commenting on a PR that targets a base branch that matches `release/**` with the command specified
 #   as a repository variable called `BUILD_COMMENT_TRIGGER` (or `/build-rc` if not specified).
 #
 # Effects:
 #
-# - Triggers a Release Candidate build on EAS
-# - Creates a comment on the Release Candidate PR with a link to the EAS build process.
+# - Triggers Android and iOS (ad hoc) Release Candidate builds on EAS
+# - Creates a comment on the Release Candidate PR with links to both EAS builds.
+# - When triggered by a comment, adds the PRs cherry-picked since the last build to the release notes
+#   on the RC branch, so merging the RC PR brings them into the release branch.
 name: Build Release Candidate
 
 on:
@@ -38,11 +41,13 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' || endsWith(github.head_ref, '.0') }}
     env:
       # When this is run from a comment, we need to manually pass the build sha
       BUILD_SHA: ${{ inputs.build_sha || github.sha }}
     outputs:
-      eas_build_url: ${{ steps.build.outputs.eas_build_url }}
+      android_build_url: ${{ steps.build.outputs.android_build_url }}
+      ios_build_url: ${{ steps.build.outputs.ios_build_url }}
       build_sha: ${{ env.BUILD_SHA }}
       # RCs are built from the potential merge commit of the PR, but we
       # reference the PR head commit in the comment so we know which commits are
@@ -50,44 +55,10 @@ jobs:
       pr_head_sha: ${{ inputs.pr_head_sha || github.event.pull_request.head.sha }}
 
     steps:
-      - name: Create GitHub App Token
-        uses: actions/create-github-app-token@v1
-        id: app-token
-        with:
-          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: ${{ env.BUILD_SHA }}
-          fetch-depth: 0
-
-      - name: Parse version
-        id: version
-        uses: ./.github/parse-version
-
-      - name: Generate cherry pick release notes
-        if: ${{ github.event_name == 'workflow_call' }}
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          RELEASE_BRANCH: rc/v${{ steps.version.outputs.releaseMinor }}.0
-        run: |
-          ./scripts/generate-cherry-pick-release-notes.sh
-
-          # Format the release notes
-          npx prettier --write release-notes/**/*.md
-
-          git config --global user.name 'awana-release-bot[bot]'
-          git config --global user.email '${{ vars.RELEASE_BOT_USER_ID }}+awana-release-bot[bot]@users.noreply.github.com'
-
-          # Fetch and checkout the branch
-          git fetch origin $RELEASE_BRANCH
-          git checkout $RELEASE_BRANCH
-
-          git add release-notes/
-          git commit -m "docs: add cherry pick commits to release notes"
-          git push origin $RELEASE_BRANCH
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -109,14 +80,17 @@ jobs:
         env:
           EAS_PROJECT_URL: ${{ vars.EAS_PROJECT_URL }}
         run: |
-          build_id=$( eas build --platform android --profile release-candidate --json --non-interactive --no-wait | jq '.[0].id' --raw-output )
-          if [ -z "$build_id" ]; then
-            echo "Unable to get build ID"
+          builds=$( eas build --platform all --profile release-candidate --json --non-interactive --no-wait )
+          android_id=$( echo "$builds" | jq -r '.[] | select(.platform == "ANDROID") | .id' )
+          ios_id=$( echo "$builds" | jq -r '.[] | select(.platform == "IOS") | .id' )
+          if [ -z "$android_id" ] || [ -z "$ios_id" ]; then
+            echo "Unable to get build IDs"
             exit 1
           fi
-          echo "Build ID: $build_id"
-          eas_build_url="$EAS_PROJECT_URL/builds/$build_id"
-          echo "eas_build_url=$eas_build_url" >> $GITHUB_OUTPUT
+          echo "Android build ID: $android_id"
+          echo "iOS build ID: $ios_id"
+          echo "android_build_url=$EAS_PROJECT_URL/builds/$android_id" >> $GITHUB_OUTPUT
+          echo "ios_build_url=$EAS_PROJECT_URL/builds/$ios_id" >> $GITHUB_OUTPUT
 
   comment:
     name: Comment
@@ -136,7 +110,61 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
           COMMENT_BODY: |
-            :construction: Release candidate build based on ${{ needs.build.outputs.build_sha }} (potential merge of ${{ needs.build.outputs.pr_head_sha }}): ${{ needs.build.outputs.eas_build_url }}
+            :construction: Release candidate builds based on ${{ needs.build.outputs.build_sha }} (potential merge of ${{ needs.build.outputs.pr_head_sha }}):
+
+            - Android: ${{ needs.build.outputs.android_build_url }}
+            - iOS: ${{ needs.build.outputs.ios_build_url }}
 
         run: |
           gh pr comment $PR_NUMBER --body "$COMMENT_BODY" --repo "$GITHUB_REPOSITORY"
+
+  release-notes:
+    name: Add cherry-picks to release notes
+    runs-on: ubuntu-latest
+    # A called workflow sees the caller's event, so a comment-triggered run is `issue_comment`, never `workflow_call`.
+    if: ${{ github.event_name != 'pull_request' }}
+
+    steps:
+      - name: Create GitHub App Token
+        uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+      - name: Get RC branch
+        id: rc
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          branch=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName --jq .headRefName)
+          echo "branch=$branch" >> $GITHUB_OUTPUT
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.rc.outputs.branch }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Generate cherry pick release notes
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          RC_BRANCH: ${{ steps.rc.outputs.branch }}
+        run: |
+          ./scripts/generate-cherry-pick-release-notes.sh
+
+          # Format the release notes
+          npx prettier --write release-notes/**/*.md
+
+          git add release-notes/
+          if git diff --cached --quiet; then
+            echo "No cherry-picked PRs since the last build."
+            exit 0
+          fi
+
+          git config --global user.name 'awana-release-bot[bot]'
+          git config --global user.email '${{ vars.RELEASE_BOT_USER_ID }}+awana-release-bot[bot]@users.noreply.github.com'
+          git commit -m "docs: add cherry pick commits to release notes"
+          git push origin "$RC_BRANCH"

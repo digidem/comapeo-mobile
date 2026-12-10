@@ -11,6 +11,7 @@ import {
   getAppVariant,
   getAppName,
   getVersionNameFromAppVariant,
+  getVersionNameBase,
   getCommitShaShort,
 } from './app.config';
 
@@ -60,54 +61,55 @@ describe('getAppName', () => {
 });
 
 describe('getVersionNameFromAppVariant', () => {
+  const originalEnv = process.env;
+  const versionBaseName = getVersionNameBase();
+
+  beforeEach(() => {
+    process.env = {...originalEnv};
+    delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    mockExecSync.mockClear();
+    mockExecSync.mockReturnValue(
+      Buffer.from('1234567890abcdef1234567890abcdef12345678\n'),
+    );
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
   it('appends the pre-release tag and commit SHA for development', () => {
-    expect(
-      getVersionNameFromAppVariant({
-        commitShaShort: '1234567',
-        appVariant: 'development',
-        versionBaseName: '6.0',
-      }),
-    ).toBe('6.0-dev+1234567');
+    expect(getVersionNameFromAppVariant('development')).toBe(
+      `${versionBaseName}-dev+1234567`,
+    );
   });
 
   it('appends the pre-release tag and commit SHA for releaseCandidate', () => {
-    expect(
-      getVersionNameFromAppVariant({
-        commitShaShort: '1234567',
-        appVariant: 'releaseCandidate',
-        versionBaseName: '6.0',
-      }),
-    ).toBe('6.0-rc+1234567');
+    expect(getVersionNameFromAppVariant('releaseCandidate')).toBe(
+      `${versionBaseName}-rc+1234567`,
+    );
   });
 
   it('appends the pre-release tag and commit SHA for preRelease', () => {
-    expect(
-      getVersionNameFromAppVariant({
-        commitShaShort: '1234567',
-        appVariant: 'preRelease',
-        versionBaseName: '6.0',
-      }),
-    ).toBe('6.0-pre+1234567');
+    expect(getVersionNameFromAppVariant('preRelease')).toBe(
+      `${versionBaseName}-pre+1234567`,
+    );
   });
 
   it('omits the pre-release tag and commit SHA for production', () => {
-    expect(
-      getVersionNameFromAppVariant({
-        commitShaShort: '1234567',
-        appVariant: 'production',
-        versionBaseName: '6.0',
-      }),
-    ).toBe('6.0');
+    expect(getVersionNameFromAppVariant('production')).toBe(versionBaseName);
   });
 
   it('omits the commit SHA suffix when none is available', () => {
-    expect(
-      getVersionNameFromAppVariant({
-        commitShaShort: undefined,
-        appVariant: 'development',
-        versionBaseName: '6.0',
-      }),
-    ).toBe('6.0-dev');
+    mockExecSync.mockImplementationOnce(() => {
+      throw new Error('Not a git repository');
+    });
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(getVersionNameFromAppVariant('development')).toBe(
+      `${versionBaseName}-dev`,
+    );
+
+    warnSpy.mockRestore();
   });
 });
 

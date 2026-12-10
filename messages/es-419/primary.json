@@ -1,4 +1,7 @@
 {
+  "$1App.serviceNotification.title": {
+    "message": "Ejecutándose en segundo plano"
+  },
   "$1Modal.GPSEnable.button.default": {
     "message": "Iniciar Trayectos"
   },

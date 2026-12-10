@@ -283,6 +283,15 @@
   "lib.intl.calendarMonth.september": {
     "message": "Septiembre"
   },
+  "lib.trackingNotification.description": {
+    "message": "CoMapeo está usando la ubicación para registrar el progreso en tiempo real en Trayectos. Los datos permanecen sólo en este dispositivo y podrían afectar su almacenamiento. Para detener la grabación, abre CoMapeo, pulsa Trayectos y luego Finalizar."
+  },
+  "lib.trackingNotification.subtitle": {
+    "message": "Ver progreso de Trayectos en tiempo real."
+  },
+  "lib.trackingNotification.title": {
+    "message": "Trayectos de CoMapeo grabándose"
+  },
   "projectInfoCard.coordinator": {
     "message": "Eres Coordinador de este proyecto."
   },
@@ -790,11 +799,29 @@
   "screens.ManualGpsScreen.zoneNumber": {
     "message": "Número de zona"
   },
+  "screens.MapScreen.TrackBottomSheet.locationAndNotificationsRequired": {
+    "message": "Ubicación y notificaciones necesarias para usarse."
+  },
   "screens.MapScreen.TrackBottomSheet.locationRequired": {
     "message": "Ubicación necesaria para usar."
   },
+  "screens.MapScreen.TrackBottomSheet.notificationsRequired": {
+    "message": "Se requieren notificaciones para usarse"
+  },
   "screens.MapScreen.locationPermissionDescription": {
     "message": "Ubicación necesaria para usar."
+  },
+  "screens.MetricsResetWarning.desc": {
+    "message": "Esto sólo se aplicará cuando CoMapeo se reinicie."
+  },
+  "screens.MetricsResetWarning.done": {
+    "message": "Listo"
+  },
+  "screens.MetricsResetWarning.sharingOff": {
+    "message": "Compartir se apagará."
+  },
+  "screens.MetricsResetWarning.sharingOn": {
+    "message": "Compartir se activará."
   },
   "screens.ObscurePasscode.description": {
     "message": "La Contraseña Oscura es una funcionalidad de seguridad que te permite abrir CoMapeo en un modo que oculta toda tu información. Al introducir la Constraseña Oscura en la pantalla de inicio, se mostrará una versión vacía de CoMapeo que te permite crear observaciones de demostración que no se guardan en la base de datos de CoMapeo."
@@ -1311,6 +1338,21 @@
   },
   "screens.ShareProjectStats.infoAnonymized": {
     "message": "La información compartida será completamente anónima"
+  },
+  "screens.StayNotified.NotNow": {
+    "message": "Ahora no"
+  },
+  "screens.StayNotified.allow": {
+    "message": "Permitir"
+  },
+  "screens.StayNotified.allowTheFollowing": {
+    "message": "Las notificaciones permiten a CoMapeo hacer lo siguiente:"
+  },
+  "screens.StayNotified.realTimeCommunicate": {
+    "message": "Comunica sobre actualizaciones de actividad en tiempo real."
+  },
+  "screens.StayNotified.workInBackground": {
+    "message": "Trabaja en segundo plano para asegurar que la ubicación se mantenga actual y precisa."
   },
   "screens.Sync.NoWifiDisplay.description": {
     "message": "Comprueba la configuración y la conectividad del dispositivo."

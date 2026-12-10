@@ -1,10 +1,4 @@
 {
-  "$1Modal.GPSEnable.button.default": {
-    "message": "Start tracks"
-  },
-  "$1Modal.GPSEnable.button.stop": {
-    "message": "Stop tracks"
-  },
   "$1Navigation.Menu.Settings": {
     "message": "CoMapeo instellingen"
   },
@@ -115,20 +109,8 @@
   "$1Screens.Settings.AppSettings.title": {
     "message": "CoMapeo instellingen"
   },
-  "$1TrackBottomSheet.DidNotMove.delete": {
-    "message": "Tracks afsluiten"
-  },
-  "$1TrackBottomSheet.DidNotMove.didNotMove": {
-    "message": "Je bent niet verder gegaan dan één meter."
-  },
-  "$1TrackBottomSheet.DidNotMove.keepRecording": {
-    "message": "Doorgaan met opnemen"
-  },
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "Geen nummer opgenomen"
-  },
-  "$1TrackBottomSheet.StartStopTrack.trackingRequirement": {
-    "message": "Verplaats één meter om het nummer te zien."
   },
   "$1allProjects.close": {
     "message": "Afsluiten"

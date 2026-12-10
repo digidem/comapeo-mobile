@@ -1,10 +1,4 @@
 {
-  "$1Modal.GPSEnable.button.default": {
-    "message": "トラックの開始"
-  },
-  "$1Modal.GPSEnable.button.stop": {
-    "message": "トラックを停止"
-  },
   "$1Navigation.Menu.Settings": {
     "message": "CoMapeoの設定"
   },
@@ -115,20 +109,8 @@
   "$1Screens.Settings.AppSettings.title": {
     "message": "CoMapeoの設定"
   },
-  "$1TrackBottomSheet.DidNotMove.delete": {
-    "message": "トラックを終了"
-  },
-  "$1TrackBottomSheet.DidNotMove.didNotMove": {
-    "message": "あなたは１メートルを越えて動かなかった。"
-  },
-  "$1TrackBottomSheet.DidNotMove.keepRecording": {
-    "message": "録画を続ける"
-  },
   "$1TrackBottomSheet.DidNotMove.noTrackRecorded": {
     "message": "トラックは記録されていません"
-  },
-  "$1TrackBottomSheet.StartStopTrack.trackingRequirement": {
-    "message": "トラックを見るために１メートル移動します。"
   },
   "$1allProjects.close": {
     "message": "閉じる"

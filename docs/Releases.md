@@ -93,7 +93,7 @@ Each request also adds the PRs cherry-picked since the last request to the relea
 
 Merging an RC pull request does not release anything. To release, run these workflows from the [repo's actions page](https://github.com/digidem/comapeo-mobile/actions), choosing the release branch (e.g. `release/v2.x`) in the `Use workflow from` dropdown. They can be run more than once for the same version; each run makes a new build.
 
-- `Release Android`: builds an `aab`, creates the `v<version>` tag if it doesn't exist yet, and creates or updates the GitHub Release with the release notes and the `apk`. The `apk` comes from the same `aab`. If it can't be downloaded, the GitHub Release is created without it and the run fails, so you get GitHub's failed-workflow email; re-run the failed job to attach it. If `Submit to the Google Play Store` is checked, it also submits the `aab` to the Play Store production track.
+- `Release Android`: builds an `aab`, creates the `v<version>` tag if it doesn't exist yet, and creates or updates the GitHub Release with the release notes and the `apk`. A hotfix release shows only the PRs cherry-picked since the previous release. The `apk` comes from the same `aab`. If it can't be downloaded, the GitHub Release is created without it and the run fails, so you get GitHub's failed-workflow email; re-run the failed job to attach it. If `Submit to the Google Play Store` is checked, it also submits the `aab` to the Play Store production track.
 
 - `Release iOS`: builds for the App Store and, if `Upload to App Store Connect` is checked, uploads the build. Then, in App Store Connect, add the release notes ("What's New") and submit the build for review by hand.
 

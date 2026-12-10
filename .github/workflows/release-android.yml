@@ -194,11 +194,20 @@ jobs:
           VERSION: ${{ steps.eas_version.outputs.version }}
         run: |
           MINOR_VERSION=$(echo "$VERSION" | cut -d. -f1)
+          PATCH_VERSION=$(echo "$VERSION" | cut -d. -f2)
           NOTES_FILE="release-notes/closed-prs-v${MINOR_VERSION}.md"
           if [ -f "$NOTES_FILE" ]; then
             {
               echo "body<<RELEASE_NOTES_EOF"
-              cat "$NOTES_FILE"
+              if [ "$PATCH_VERSION" = "0" ]; then
+                cat "$NOTES_FILE"
+              else
+                # Hotfixes share the minor version's notes file, so show only what was added
+                # to it since the previous release.
+                PREVIOUS_TAG="v${MINOR_VERSION}.$((PATCH_VERSION - 1))"
+                PREVIOUS_LINES=$(git show "$PREVIOUS_TAG:$NOTES_FILE" | wc -l)
+                tail -n +$((PREVIOUS_LINES + 1)) "$NOTES_FILE"
+              fi
               echo "RELEASE_NOTES_EOF"
             } >> $GITHUB_OUTPUT
           else

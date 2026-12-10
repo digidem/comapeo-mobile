@@ -14,7 +14,7 @@ import {
 } from './DraftObservationContext';
 import {type LocationState} from './LocationContext';
 import type {Preset} from '@comapeo/schema';
-import {PermissionStatus, type LocationObject} from 'expo-location';
+import {type LocationObject} from 'expo-location';
 
 // Mock the LocationContext module to provide a test location store
 jest.mock('./LocationContext', () => {
@@ -27,23 +27,54 @@ jest.mock('./LocationContext', () => {
 
 import {useLocationContext} from './LocationContext';
 
-const mockUseLocationContext = useLocationContext as jest.MockedFunction<
-  typeof useLocationContext
->;
+// DraftObservationProvider reads permission/provider status from these
+// query hooks rather than from the location store.
+jest.mock('../hooks/useLocationPermissionTracker', () => ({
+  useLocationPermissionQuery: () => ({
+    data: {granted: false, canAskAgain: true},
+  }),
+}));
 
-function createMockLocationStore() {
-  return createStore<LocationState>()(() => ({
-    location: undefined,
-    throttledMapLocation: undefined,
-    locationPermission: PermissionStatus.DENIED,
-    providerStatus: {
+jest.mock('../hooks/useGetProviderStatus', () => ({
+  useGetProviderStatus: () => ({
+    data: {
       locationServicesEnabled: false,
       backgroundModeEnabled: false,
       gpsAvailable: false,
       networkAvailable: false,
       passiveAvailable: false,
     },
+  }),
+}));
+
+const mockUseLocationContext = useLocationContext as jest.MockedFunction<
+  typeof useLocationContext
+>;
+
+function createMockLocationStore() {
+  const store = createStore<LocationState>()(() => ({
+    location: undefined,
+    throttledMapLocation: undefined,
   }));
+
+  return {
+    store,
+    actions: {
+      setLocation: (location: LocationObject | undefined) => {
+        store.setState({location});
+      },
+      setThrottledMapLocation: (
+        throttledMapLocation: LocationObject | undefined,
+      ) => {
+        store.setState({throttledMapLocation});
+      },
+    },
+    nonReactiveState: {
+      getNonReactiveLocation: () => store.getState().location,
+      getNonReactiveThrottledMapLocation: () =>
+        store.getState().throttledMapLocation,
+    },
+  };
 }
 
 function createWrapper(store: DraftObservationStore) {

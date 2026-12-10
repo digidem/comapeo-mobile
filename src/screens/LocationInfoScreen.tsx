@@ -21,6 +21,7 @@ import {
   metersOrConversion,
   metersPerSecondOrConversion,
 } from '../lib/unitConversion';
+import {useGetProviderStatus} from '../hooks/useGetProviderStatus';
 
 const m = defineMessages({
   gpsHeader: {
@@ -82,7 +83,7 @@ const InfoRow = ({label, value}: {label: string; value: string}) => (
 export const LocationInfoScreen = () => {
   const location = useLocationState(store => store.location);
   const lastKnownLocationQuery = useLastKnownLocation();
-  const provider = useLocationState(store => store.providerStatus);
+  const {data: provider} = useGetProviderStatus();
   const coordinateFormat = useCoordinateFormat();
   const unitSystem = useUnitSystem();
   const {formatMessage: t} = useIntl();

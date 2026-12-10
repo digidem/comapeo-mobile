@@ -17,14 +17,10 @@ const m = defineMessages({
   },
 });
 
-// The hiker fills only part of its viewBox's width, so it needs a bigger box to match the look design specified
+// The hiker drawing fills only part of its viewBox, so it needs a bigger box to match the design
 const ICON_SIZE = 100;
 
-/**
- * For when location was denied and there is no map for the sheet to sit on.
- * The map screen calculates the permission and passes it down, so the two screens
- * can't disagree about it.
- */
+// Shown instead of the map when location is denied
 export const TrackPermissionScreen = ({
   description,
   canAskAgain,

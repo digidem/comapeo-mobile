@@ -8,6 +8,20 @@ A patch that edits an **Expo** module's Android sources only takes effect if tha
 Maven AARs, so otherwise the patch applies cleanly, the build succeeds, and the patched code never reaches the APK.
 Confirm with a `Task :<module>:compileDebugKotlin` line in the Gradle log.
 
+## @maplibre/maplibre-react-native
+
+### [Defer disposing the map view](./@maplibre+maplibre-react-native+11.4.1+002+defer-dispose.patch)
+
+`MLRNMapViewManager.onDropViewInstance` called `mapView.dispose()` straight away. On the New Architecture the view
+can be dropped from inside MapLibre's "frame finished" callback; the map is destroyed in that callback and MapLibre
+then carries on using it, a native SIGSEGV in `Map::Impl::onUpdate`
+([maplibre-native#4710](https://github.com/maplibre/maplibre-native/issues/4710)). The dispose is now posted to the
+next main-looper message, after the callback has returned. `view.post` would not work: the view is already detached,
+so its queue never runs. `MapShadowNode.disposeNativeMapView` is left alone: it only runs on the old architecture,
+which React Native 0.85 no longer has.
+
+Remove once maplibre-native fixes #4710 and the fix reaches a maplibre-react-native release.
+
 ## expo-file-system
 
 ### [Cache the SAF content length](./expo-file-system+56.0.8+001+cache-saf-content-length.patch)

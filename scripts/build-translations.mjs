@@ -42,13 +42,18 @@ in order to allow users to select '${languageCode}' in CoMapeo`);
 
     const baseInputPath = path.join(directory.parentPath, directory.name);
 
-    const compiled = await compile(
-      [
-        path.join(baseInputPath, 'primary.json'),
-        path.join(baseInputPath, 'secondary.json'),
-      ],
-      {ast: true, format: 'crowdin'},
-    );
+    const inputFiles = [
+      path.join(baseInputPath, 'primary.json'),
+      path.join(baseInputPath, 'secondary.json'),
+    ];
+    // Crowdin only creates calendar.json for languages phones don't cover.
+    const calendarFile = path.join(baseInputPath, 'calendar.json');
+    if (fs.existsSync(calendarFile)) inputFiles.push(calendarFile);
+
+    const compiled = await compile(inputFiles, {
+      ast: true,
+      format: 'crowdin',
+    });
 
     const parsed = JSON.parse(compiled);
 

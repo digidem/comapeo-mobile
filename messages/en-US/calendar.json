@@ -1,0 +1,106 @@
+{
+  "lib.intl.calendarDay.friday": {
+    "message": "Friday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.monday": {
+    "message": "Monday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.saturday": {
+    "message": "Saturday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.sunday": {
+    "message": "Sunday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.thursday": {
+    "message": "Thursday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.tuesday": {
+    "message": "Tuesday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDay.wednesday": {
+    "message": "Wednesday",
+    "description": "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.friday": {
+    "message": "Fri",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.monday": {
+    "message": "Mon",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.saturday": {
+    "message": "Sat",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.sunday": {
+    "message": "Sun",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.thursday": {
+    "message": "Thu",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.tuesday": {
+    "message": "Tue",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarDayShort.wednesday": {
+    "message": "Wed",
+    "description": "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language."
+  },
+  "lib.intl.calendarMonth.april": {
+    "message": "April",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.august": {
+    "message": "August",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.december": {
+    "message": "December",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.february": {
+    "message": "February",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.january": {
+    "message": "January",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.july": {
+    "message": "July",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.june": {
+    "message": "June",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.march": {
+    "message": "March",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.may": {
+    "message": "May",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.november": {
+    "message": "November",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.october": {
+    "message": "October",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  },
+  "lib.intl.calendarMonth.september": {
+    "message": "September",
+    "description": "Month name in the date picker calendar. Only needed if phones don't show month names in your language."
+  }
+}

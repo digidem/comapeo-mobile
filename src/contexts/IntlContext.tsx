@@ -16,7 +16,7 @@ import {
 import {FullScreenCenteredLoader} from '../sharedComponents/FullScreenCenteredLoader';
 import {useLanguageQueries} from '../hooks/useLanguageQueries';
 import {RUBIK} from '../lib/fonts';
-import {withThaiCalendar} from '../lib/intlLocale';
+import {chooseFormattingLocale, withThaiCalendar} from '../lib/intlLocale';
 
 export const formats: CustomFormats = {
   date: {
@@ -46,6 +46,11 @@ export const IntlProvider = ({children}: {children: ReactNode}) => {
       .filter((tag): tag is AvailableLanguageTag => tag !== undefined);
     return Array.from(new Set([languageTag, ...usableSystemLanguageTags]));
   }, [languageTag, systemLocales]);
+
+  const formattingLocale = useMemo(
+    () => withThaiCalendar(chooseFormattingLocale(languageCodes)),
+    [languageCodes],
+  );
 
   const messages = useLanguageQueries(languageCodes);
 
@@ -88,7 +93,7 @@ export const IntlProvider = ({children}: {children: ReactNode}) => {
 
   return (
     <ReactIntlProvider
-      locale={withThaiCalendar(languageTag)}
+      locale={formattingLocale}
       messages={messagesToUse}
       formats={formats}
       onError={onError}

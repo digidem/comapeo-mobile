@@ -1,6 +1,6 @@
 import {createIntl} from 'react-intl';
 
-import {withThaiCalendar} from './intlLocale';
+import {chooseFormattingLocale, withThaiCalendar} from './intlLocale';
 
 describe('withThaiCalendar()', () => {
   test('adds the Buddhist calendar to th', () => {
@@ -53,4 +53,40 @@ describe('createIntl() with th-u-ca-buddhist', () => {
       thai.formatters.getDateTimeFormat(thai.locale).resolvedOptions().locale,
     ).toBe('th-u-ca-buddhist');
   });
+});
+
+describe('chooseFormattingLocale()', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test.each([
+    [['nl', 'en'], 'nl'],
+    [['tri', 'nl'], 'nl'],
+    [['api', 'pt'], 'pt'],
+    [['api', 'mcf', 'es'], 'es'],
+  ])('%j formats in %s', (chain, expected) => {
+    expect(chooseFormattingLocale(chain)).toBe(expected);
+  });
+
+  test.each([[['tri']], [['api', 'mcf']], [[]]])(
+    '%j, with nothing supported, formats in en',
+    chain => {
+      expect(chooseFormattingLocale(chain)).toBe('en');
+    },
+  );
+
+  test('app tri with the phone in th gives the Buddhist calendar', () => {
+    expect(withThaiCalendar(chooseFormattingLocale(['tri', 'th']))).toBe(
+      'th-u-ca-buddhist',
+    );
+  });
+
+  test.each(['DateTimeFormat', 'RelativeTimeFormat'] as const)(
+    'skips a language that %s does not support',
+    api => {
+      jest.spyOn(Intl[api], 'supportedLocalesOf').mockReturnValueOnce([]);
+      expect(chooseFormattingLocale(['de', 'nl'])).toBe('nl');
+    },
+  );
 });

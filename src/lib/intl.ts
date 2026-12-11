@@ -2,12 +2,15 @@
 
 // Mapping of language tag to corresponding native and english names
 import LANGUAGES from '../languages.json';
+import * as Sentry from '@sentry/react-native';
 import {LocaleConfig} from 'react-native-calendars';
 import {
   createIntl,
   createIntlCache,
   defineMessages,
-  IntlCache,
+  MissingDataError,
+  type FormatDateOptions,
+  type MessageDescriptor,
   type MessageFormatElement,
 } from 'react-intl';
 import {
@@ -112,88 +115,180 @@ function extractLanguageCode(languageTag: string): string {
   return languageTag.split('-')[0]!;
 }
 
-// `react-intl` has the translations of these be default, but not for all supported languages
-// (e.g. Indigenous languages), and silently falls back to English names for
-// them. These let translators supply translations through crowdin.
+// Phones don't have month and weekday names for every app language (e.g.
+// Indigenous languages), so translators can supply them through Crowdin.
 const calendarMonths = defineMessages({
   january: {
     id: 'lib.intl.calendarMonth.january',
     defaultMessage: 'January',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
   },
   february: {
     id: 'lib.intl.calendarMonth.february',
     defaultMessage: 'February',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
   },
-  march: {id: 'lib.intl.calendarMonth.march', defaultMessage: 'March'},
-  april: {id: 'lib.intl.calendarMonth.april', defaultMessage: 'April'},
-  may: {id: 'lib.intl.calendarMonth.may', defaultMessage: 'May'},
-  june: {id: 'lib.intl.calendarMonth.june', defaultMessage: 'June'},
-  july: {id: 'lib.intl.calendarMonth.july', defaultMessage: 'July'},
-  august: {id: 'lib.intl.calendarMonth.august', defaultMessage: 'August'},
+  march: {
+    id: 'lib.intl.calendarMonth.march',
+    defaultMessage: 'March',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
+  april: {
+    id: 'lib.intl.calendarMonth.april',
+    defaultMessage: 'April',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
+  may: {
+    id: 'lib.intl.calendarMonth.may',
+    defaultMessage: 'May',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
+  june: {
+    id: 'lib.intl.calendarMonth.june',
+    defaultMessage: 'June',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
+  july: {
+    id: 'lib.intl.calendarMonth.july',
+    defaultMessage: 'July',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
+  august: {
+    id: 'lib.intl.calendarMonth.august',
+    defaultMessage: 'August',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
   september: {
     id: 'lib.intl.calendarMonth.september',
     defaultMessage: 'September',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
   },
-  october: {id: 'lib.intl.calendarMonth.october', defaultMessage: 'October'},
+  october: {
+    id: 'lib.intl.calendarMonth.october',
+    defaultMessage: 'October',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
+  },
   november: {
     id: 'lib.intl.calendarMonth.november',
     defaultMessage: 'November',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
   },
   december: {
     id: 'lib.intl.calendarMonth.december',
     defaultMessage: 'December',
+    description:
+      "Month name in the date picker calendar. Only needed if phones don't show month names in your language.",
   },
 });
 
 const calendarDaysShort = defineMessages({
-  sunday: {id: 'lib.intl.calendarDayShort.sunday', defaultMessage: 'Sun'},
-  monday: {id: 'lib.intl.calendarDayShort.monday', defaultMessage: 'Mon'},
-  tuesday: {id: 'lib.intl.calendarDayShort.tuesday', defaultMessage: 'Tue'},
+  sunday: {
+    id: 'lib.intl.calendarDayShort.sunday',
+    defaultMessage: 'Sun',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
+  monday: {
+    id: 'lib.intl.calendarDayShort.monday',
+    defaultMessage: 'Mon',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
+  tuesday: {
+    id: 'lib.intl.calendarDayShort.tuesday',
+    defaultMessage: 'Tue',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
   wednesday: {
     id: 'lib.intl.calendarDayShort.wednesday',
     defaultMessage: 'Wed',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
   thursday: {
     id: 'lib.intl.calendarDayShort.thursday',
     defaultMessage: 'Thu',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
-  friday: {id: 'lib.intl.calendarDayShort.friday', defaultMessage: 'Fri'},
+  friday: {
+    id: 'lib.intl.calendarDayShort.friday',
+    defaultMessage: 'Fri',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
   saturday: {
     id: 'lib.intl.calendarDayShort.saturday',
     defaultMessage: 'Sat',
+    description:
+      "Short weekday name in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
 });
 
 const calendarDaysLong = defineMessages({
   // react-native-calendars also needs full day names: it builds each day
   // cell's accessibility label from a format string that includes `dddd`.
-  sunday: {id: 'lib.intl.calendarDay.sunday', defaultMessage: 'Sunday'},
-  monday: {id: 'lib.intl.calendarDay.monday', defaultMessage: 'Monday'},
+  sunday: {
+    id: 'lib.intl.calendarDay.sunday',
+    defaultMessage: 'Sunday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
+  monday: {
+    id: 'lib.intl.calendarDay.monday',
+    defaultMessage: 'Monday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
   tuesday: {
     id: 'lib.intl.calendarDay.tuesday',
     defaultMessage: 'Tuesday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
   wednesday: {
     id: 'lib.intl.calendarDay.wednesday',
     defaultMessage: 'Wednesday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
   thursday: {
     id: 'lib.intl.calendarDay.thursday',
     defaultMessage: 'Thursday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
-  friday: {id: 'lib.intl.calendarDay.friday', defaultMessage: 'Friday'},
+  friday: {
+    id: 'lib.intl.calendarDay.friday',
+    defaultMessage: 'Friday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
+  },
   saturday: {
     id: 'lib.intl.calendarDay.saturday',
     defaultMessage: 'Saturday',
+    description:
+      "Full weekday name, read by screen readers in the date picker calendar. Only needed if phones don't show weekday names in your language.",
   },
 });
 
-type Month = keyof typeof calendarMonths;
-type DayOfWeekShort = keyof typeof calendarDaysShort;
-type DayOfWeek = keyof typeof calendarDaysLong;
+type TranslatedMessages = Partial<
+  Record<AvailableLanguageTag, Record<string, MessageFormatElement[]>>
+>;
 
 /**
- *
  * Should be run in a useEffect in order to update on language change
  */
 export function configureCalendarLocale({
@@ -203,117 +298,63 @@ export function configureCalendarLocale({
   translatedMessages: TranslatedMessages;
   languageCodes: AvailableLanguageTag[];
 }) {
-  const cache = createIntlCache();
-  LocaleConfig.locales[languageCodes.join(', ')] = {
-    monthNames: (Object.keys(calendarMonths) as Array<Month>).map(month =>
-      getMonth({month, translatedMessages, cache}),
-    ),
-    dayNamesShort: (
-      Object.keys(calendarDaysShort) as Array<DayOfWeekShort>
-    ).map(day => getShortDay({dayofWeek: day, translatedMessages, cache})),
-    dayNames: (Object.keys(calendarDaysLong) as Array<DayOfWeek>).map(day =>
-      getLongDay({dayofWeek: day, translatedMessages, cache}),
-    ),
-  };
+  LocaleConfig.locales[languageCodes.join(', ')] =
+    getCalendarNames(translatedMessages);
   LocaleConfig.defaultLocale = languageCodes.join(', ');
 }
-type TranslatedMessages = Partial<
-  Record<AvailableLanguageTag, Record<string, MessageFormatElement[]>>
->;
 
 /**
- * `getMonth()`, `getShortDay()`, and `getLongDay` creates translations and fallbacks
- * First, it tries to find translations in crowdin for the all available language tags
- * If none of those are available, it uses the translation in react-intl (most dates are already translated by react intl)
- * And then falls back to english if no translations are available
- *
- * We dont just use the translations available by react-intl because it does not support a few of the languages we support
+ * For each name, the first language in `translatedMessages` (in priority
+ * order) gives it: from the phone's Intl if that supports the language,
+ * otherwise from its Crowdin translation if it has one. English is last.
  */
-
-function getMonth({
-  month,
-  translatedMessages,
-  cache,
-}: {
-  month: Month;
-  translatedMessages: TranslatedMessages;
-  cache: IntlCache;
-}): string {
-  for (const [langCode, messages] of Object.entries(translatedMessages)) {
-    const translatedMonth = messages[calendarMonths[month].id];
-
-    const intl = createIntl({locale: langCode, messages}, cache);
-    if (translatedMonth) {
-      return intl.formatMessage(calendarMonths[month]);
-    }
-
-    if (Intl.DateTimeFormat.supportedLocalesOf(langCode).length > 0) {
-      const monthIndex = Object.keys(calendarMonths).indexOf(month);
-      return intl.formatDate(new Date(2024, monthIndex, 1), {
-        month: 'long',
-      });
-    }
-  }
+export function getCalendarNames(translatedMessages: TranslatedMessages): {
+  monthNames: string[];
+  dayNamesShort: string[];
+  dayNames: string[];
+} {
+  const cache = createIntlCache();
+  const languages = Object.entries(translatedMessages).map(
+    ([locale, messages]) => ({
+      messages,
+      intlSupported: Intl.DateTimeFormat.supportedLocalesOf(locale).length > 0,
+      intl: createIntl({locale, messages, onError: onCalendarIntlError}, cache),
+    }),
+  );
   const englishIntl = createIntl({locale: 'en'}, cache);
 
-  return englishIntl.formatMessage(calendarMonths[month]);
+  function resolve(
+    message: MessageDescriptor & {id: string},
+    date: Date,
+    options: FormatDateOptions,
+  ): string {
+    for (const {messages, intlSupported, intl} of languages) {
+      if (intlSupported) return intl.formatDate(date, options);
+      if (messages[message.id]) return intl.formatMessage(message);
+    }
+    return englishIntl.formatMessage(message);
+  }
+
+  // Midday so that no time-zone handling can move the date to another day.
+  // 7 January 2024 is a Sunday.
+  const weekday = (i: number) => new Date(2024, 0, 7 + i, 12);
+
+  return {
+    monthNames: Object.values(calendarMonths).map((message, i) =>
+      resolve(message, new Date(2024, i, 15, 12), {month: 'long'}),
+    ),
+    dayNamesShort: Object.values(calendarDaysShort).map((message, i) =>
+      resolve(message, weekday(i), {weekday: 'short'}),
+    ),
+    dayNames: Object.values(calendarDaysLong).map((message, i) =>
+      resolve(message, weekday(i), {weekday: 'long'}),
+    ),
+  };
 }
 
-function getShortDay({
-  dayofWeek,
-  translatedMessages,
-  cache,
-}: {
-  dayofWeek: DayOfWeekShort;
-  translatedMessages: TranslatedMessages;
-  cache: IntlCache;
-}): string {
-  for (const [langCode, messages] of Object.entries(translatedMessages)) {
-    const translatedDay = messages[calendarDaysShort[dayofWeek].id];
-    const intl = createIntl({locale: langCode, messages}, cache);
-    if (translatedDay) {
-      return intl.formatMessage(calendarDaysShort[dayofWeek]);
-    }
-
-    if (Intl.DateTimeFormat.supportedLocalesOf(langCode).length > 0) {
-      const dayIndex = Object.keys(calendarDaysShort).indexOf(dayofWeek);
-      // Jan 7, 2024 is a known sunday
-      return intl.formatDate(new Date(2024, 0, 7 + dayIndex), {
-        weekday: 'short',
-      });
-    }
-  }
-  const englishIntl = createIntl({locale: 'en'}, cache);
-
-  return englishIntl.formatMessage(calendarDaysShort[dayofWeek]);
-}
-
-function getLongDay({
-  dayofWeek,
-  translatedMessages,
-  cache,
-}: {
-  dayofWeek: DayOfWeek;
-  translatedMessages: TranslatedMessages;
-  cache: IntlCache;
-}): string {
-  for (const [langCode, messages] of Object.entries(translatedMessages)) {
-    const translatedDay = messages[calendarDaysLong[dayofWeek].id];
-
-    const intl = createIntl({locale: langCode, messages}, cache);
-    if (translatedDay) {
-      return intl.formatMessage(calendarDaysLong[dayofWeek]);
-    }
-
-    if (Intl.DateTimeFormat.supportedLocalesOf(langCode).length > 0) {
-      const dayIndex = Object.keys(calendarDaysLong).indexOf(dayofWeek);
-      // Jan 7, 2024 is a known sunday
-      return intl.formatDate(new Date(2024, 0, 7 + dayIndex), {
-        weekday: 'long',
-      });
-    }
-  }
-  const englishIntl = createIntl({locale: 'en'}, cache);
-
-  return englishIntl.formatMessage(calendarDaysLong[dayofWeek]);
+function onCalendarIntlError(error: Error) {
+  // Expected for languages Intl doesn't support: only their Crowdin strings are used.
+  if (error instanceof MissingDataError) return;
+  if (__DEV__) console.error(error);
+  Sentry.captureException(error);
 }

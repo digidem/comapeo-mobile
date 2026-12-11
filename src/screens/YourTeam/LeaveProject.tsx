@@ -1,5 +1,4 @@
 import {StyleSheet, View} from 'react-native';
-import {CommonActions} from '@react-navigation/native';
 import {defineMessages, useIntl} from 'react-intl';
 import {NativeRootNavigationProps} from '../../sharedTypes/navigation';
 import {
@@ -16,6 +15,7 @@ import {useProjectSettings} from '../../hooks/server/projects';
 import {useActiveProjectIdActions} from '../../contexts/ActiveProjectIdStoreContext';
 import * as Sentry from '@sentry/react-native';
 import {toError} from '../../utils/errors';
+import {resetAboveHome} from '../../lib/resetAboveHome';
 import {ScreenContentWithButtonDockNoHeader} from '../../sharedComponents/ScreenContentWithButtonDock/ScreenContentWithButtonDockNoHeader.tsx';
 
 const m = defineMessages({
@@ -70,18 +70,15 @@ export const LeaveProject = ({
             }
             // Reset (rather than replace) so that no screen with queries
             // scoped to the left project stays mounted — refetching them
-            // errors because leaving closes the project's data stores.
+            // errors because leaving closes the project's data stores. Home
+            // can stay: it reads the project from context.
             navigation.dispatch(
-              CommonActions.reset({
-                index: 1,
-                routes: [
-                  {name: 'Home'},
-                  {
-                    name: 'LeftProjectConfirmation',
-                    params: {projectName: projectSettings.name ?? ''},
-                  },
-                ],
-              }),
+              resetAboveHome([
+                {
+                  name: 'LeftProjectConfirmation',
+                  params: {projectName: projectSettings.name ?? ''},
+                },
+              ]),
             );
           } catch (err) {
             Sentry.captureException(err);

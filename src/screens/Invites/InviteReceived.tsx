@@ -20,6 +20,7 @@ import {useTracking} from '../../hooks/useTracking';
 import GraphIcon from '../../images/Graph.svg';
 import CollaborateIcon from '../../images/ProjectParticipant.svg';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import {resetAboveHome} from '../../lib/resetAboveHome';
 
 const m = defineMessages({
   join: {
@@ -112,16 +113,14 @@ export const InviteReceived = ({
           }
 
           // otherwise reset the navigation so that the stale project is no longer showing.
-          navigation.reset({
-            index: 1,
-            routes: [
-              {name: 'Home'},
+          navigation.dispatch(
+            resetAboveHome([
               {
                 name: 'InviteSuccessfullyAccepted',
                 params: {projectName: invite.projectName, projectId},
               },
-            ],
-          });
+            ]),
+          );
         },
         onError: err => {
           Sentry.captureException(err);

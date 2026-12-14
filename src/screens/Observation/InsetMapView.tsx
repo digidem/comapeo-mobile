@@ -29,7 +29,7 @@ export const InsetMapView = ({lon, lat, accuracy, color}: MapProps) => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents="none">
       <Map
         style={styles.map}
         touchZoom={false}

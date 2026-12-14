@@ -20,7 +20,7 @@ export const PresetHeader = ({
         testID={`OBS.${preset?.name}-view-icon`}
         color={preset?.color}
       />
-      <HeaderText variant="header5" numberOfLines={1}>
+      <HeaderText variant="header5" numberOfLines={1} style={styles.name}>
         <FormattedPresetName preset={preset} />
       </HeaderText>
     </View>
@@ -33,5 +33,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     paddingVertical: 10,
+  },
+  name: {
+    flexShrink: 1,
   },
 });

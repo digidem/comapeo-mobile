@@ -82,6 +82,7 @@ import {AudioAskPermissionBottomSheet} from '../../screens/Audio/AudioAskPermiss
 import {AudioRecording} from '../../screens/Audio/AudioRecording/index.tsx';
 import {RemovedFromProjectBottomSheet} from '../../screens/RemovedFromProjectBottomSheet.tsx';
 import {ObservationMetadata} from '../../screens/ObservationMetadata.tsx';
+import {ObservationMapPreview} from '../../screens/ObservationMapPreview.tsx';
 import {BackgroundMapErrorBottomSheet} from '../../screens/BackgroundMaps/ErrorBottomSheet.tsx';
 import {EditProjectDetails} from '../../screens/ProjectSettings/EditProjectDetails.tsx';
 import {AllProjects} from '../../screens/AllProjects.tsx';
@@ -478,6 +479,11 @@ export const createAppScreens = ({
         name="ObservationMetadata"
         component={ObservationMetadata}
         options={{headerTitle: intl(ObservationMetadata.navTitle)}}
+      />
+      <RootStack.Screen
+        name="ObservationMapPreview"
+        component={ObservationMapPreview}
+        options={{headerTitle: intl(ObservationMapPreview.navTitle)}}
       />
       <RootStack.Screen
         name="EditProjectDetails"

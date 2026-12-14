@@ -123,7 +123,11 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
           </View>
         </TouchableOpacity>
 
-        <View>
+        <TouchableOpacity
+          disabled={!hasLocation}
+          onPress={() => {
+            navigation.navigate('ObservationMapPreview', {observationId});
+          }}>
           {hasLocation && (
             <InsetMapView
               accuracy={metadata?.position?.coords.accuracy}
@@ -142,7 +146,7 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
               <BodyText style={styles.notes}>{observation.tags.notes}</BodyText>
             ) : null}
           </View>
-        </View>
+        </TouchableOpacity>
 
         <Suspense fallback={<FullScreenCenteredLoader />}>
           <TrackAccordian observationId={observationId} />

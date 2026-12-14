@@ -26,7 +26,7 @@ export type InviteProps = {
 };
 
 export type HomeTabsParamsList = {
-  Map: undefined | {trackingOpen: boolean};
+  Map: undefined | {trackingOpen?: boolean; centerOn?: [number, number]};
   Camera: undefined;
   ObservationsList: undefined;
 };
@@ -160,6 +160,7 @@ export type RootStackParamsList = {
   InviteCanceled: {projectName: string};
   RemovedFromProjectBottomSheet: undefined;
   ObservationMetadata: {observationId: string};
+  ObservationMapPreview: {observationId: string};
   ErrorBottomSheet: {error: Error};
   BackgroundMapErrorBottomSheet: {title: string; description: string};
   AllProjects: undefined;

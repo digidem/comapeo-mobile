@@ -44,6 +44,17 @@ part of its SDK 58 "Strict TypeScript API" cleanup. With `ViewProperties` unreso
 lost every prop it only had via that extends clause, including `style` — so passing `style` to `<Bar>` or `<Circle>`
 became a type error. Type-only patch: aliases the import to `ViewProps`, the current equivalent. No runtime change.
 
+## react-native-reanimated
+
+### [Don't call `setCSSEventHandler` under Jest](./react-native-reanimated+4.7.1.patch)
+
+`initializeReanimatedModule` (new in 4.7, called eagerly at module load) unconditionally calls `setCSSEventHandler`.
+Under Jest there's no native module, so it resolves to `JSReanimated`, the JS-only fallback — which doesn't implement
+`setCSSEventHandler` and throws `[Reanimated] 'setCSSEventHandler' is not available in JSReanimated`, crashing every
+test file that imports reanimated (even via its own official `react-native-reanimated/mock`, which still pulls in
+real `./index`). Skips the call when `IS_JEST`, the same guard the library already uses elsewhere for this exact
+situation (see `mappers.ts`, `mutables.ts`).
+
 ## react-native-vision-camera
 
 ### [Fix camera device list startup race](./react-native-vision-camera+4.7.3+001+fix-camera-devices-startup-race.patch)

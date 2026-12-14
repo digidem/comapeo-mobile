@@ -25,7 +25,7 @@
     "upgrade-deps:all": "npm-check --update --save-exact",
     "upgrade-deps:production": "npm-check --update --save-exact --production",
     "upgrade-deps:dev": "npm-check --update --save-exact --dev-only",
-    "test:jest": "dotenv -- jest",
+    "test:jest": "EXPO_PUBLIC_USE_RN_FETCH=true dotenv -- jest",
     "test:e2e:nobuild": "wdio run ./wdio.local.config.js",
     "test:e2e:build": "npm run build:android:e2e && npm run test:e2e:nobuild",
     "prebuild:ios:e2e": "APP_VARIANT=releaseCandidate npx expo prebuild --platform ios --clean",

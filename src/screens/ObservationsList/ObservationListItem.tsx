@@ -1,5 +1,6 @@
 import {Suspense, memo} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import MaterialIcon from '@react-native-vector-icons/material-icons';
 
 import {PresetCircleIcon} from '../../sharedComponents/icons/PresetIcon';
 import {Attachment, ViewStyleProp} from '../../sharedTypes';
@@ -11,11 +12,15 @@ import {
 import {PhotoAttachmentView} from '../../sharedComponents/PhotoAttachmentView.tsx';
 import {isSavedPhoto} from '../../lib/attachmentTypeChecks.ts';
 import {matchPreset} from '../../lib/utils';
-import {sharedStyles} from './SharedStyle.ts';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
 import {LoadingIndicator} from '../../sharedComponents/LoadingIndicator';
 import {usePresetsQuery} from '../../hooks/server/presets.ts';
+import {
+  COMAPEO_BLUE,
+  NEW_DARK_GREY,
+  VERY_LIGHT_GREY,
+} from '../../lib/styles.ts';
 
 interface ObservationListItemProps {
   style?: ViewStyleProp;
@@ -23,10 +28,12 @@ interface ObservationListItemProps {
   testID: string;
   onPress: (id: string) => void;
   showSyncedIndicator?: boolean;
+  trackColor?: string;
 }
 
 type PhotoAttachment = Omit<Attachment, 'type'> & {type: 'photo'};
 
+const photoSize = 50;
 const photoOverlap = 10;
 
 export const ObservationListItem = memo<ObservationListItemProps>(
@@ -39,12 +46,13 @@ function ObservationListItemNotMemoized({
   testID,
   onPress,
   showSyncedIndicator,
+  trackColor,
 }: ObservationListItemProps) {
   return (
     <TouchableOpacity
       onPress={() => onPress(observation.docId)}
       testID={testID}
-      style={{flex: 1, minHeight: 80}}>
+      style={{flex: 1, minHeight: 90}}>
       <Suspense
         fallback={
           <View style={[styles.container, style]}>
@@ -54,6 +62,7 @@ function ObservationListItemNotMemoized({
         <ObservationListItemInner
           observation={observation}
           showSyncedIndicator={showSyncedIndicator}
+          trackColor={trackColor}
           style={style}
         />
       </Suspense>
@@ -65,53 +74,61 @@ function ObservationListItemInner({
   style,
   observation,
   showSyncedIndicator,
+  trackColor,
 }: {
   style?: ViewStyleProp;
   observation: Observation;
   showSyncedIndicator?: boolean;
+  trackColor?: string;
 }) {
   const {data: allPresets} = usePresetsQuery();
   const preset = matchPreset(observation.tags, allPresets);
   const photos = observation.attachments.filter(isSavedPhoto);
 
   return (
-    <View
-      style={[
-        styles.container,
-        style,
-        showSyncedIndicator && sharedStyles.synced,
-      ]}>
-      <View style={styles.text}>
-        <HeaderText variant="header4">
-          <FormattedPresetName preset={preset} />
-        </HeaderText>
-        <BodyText>
-          <FormattedObservationDate
-            createdDate={observation.createdAt}
-            variant="relative"
-          />
-        </BodyText>
-      </View>
-      {photos.length ? (
-        <View style={styles.photoContainer}>
-          <PhotoStack photos={photos} />
-          <View style={styles.smallIconContainer}>
-            <PresetCircleIcon
-              iconId={preset?.iconRef?.docId}
-              testID={`OBS.${preset?.name}-list-icon`}
-              size="small"
-              color={preset?.color}
-            />
+    <View style={[styles.container, style]}>
+      <View
+        style={[
+          styles.content,
+          trackColor && [styles.trackRule, {borderLeftColor: trackColor}],
+        ]}>
+        <View style={styles.text}>
+          <HeaderText variant="header5" style={styles.title}>
+            <FormattedPresetName preset={preset} />
+          </HeaderText>
+          <View style={styles.timeRow}>
+            {showSyncedIndicator && (
+              <MaterialIcon name="group" size={16} color={COMAPEO_BLUE} />
+            )}
+            <BodyText variant="tinyMeta" style={styles.time}>
+              <FormattedObservationDate
+                createdDate={observation.createdAt}
+                variant="time"
+              />
+            </BodyText>
           </View>
         </View>
-      ) : (
-        <PresetCircleIcon
-          iconId={preset?.iconRef?.docId}
-          size="medium"
-          testID={`OBS.${preset?.name}-list-icon`}
-          color={preset?.color}
-        />
-      )}
+        {photos.length ? (
+          <View style={styles.photoContainer}>
+            <PhotoStack photos={photos} />
+            <View style={styles.smallIconContainer}>
+              <PresetCircleIcon
+                iconId={preset?.iconRef?.docId}
+                testID={`OBS.${preset?.name}-list-icon`}
+                size="small"
+                color={preset?.color}
+              />
+            </View>
+          </View>
+        ) : (
+          <PresetCircleIcon
+            iconId={preset?.iconRef?.docId}
+            size="medium"
+            testID={`OBS.${preset?.name}-list-icon`}
+            color={preset?.color}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -120,8 +137,8 @@ function PhotoStack({photos}: {photos: PhotoAttachment[]}) {
   return (
     <View
       style={{
-        width: 60 + (photos.length - 1) * photoOverlap,
-        height: 60,
+        width: photoSize + (photos.length - 1) * photoOverlap,
+        height: photoSize,
       }}>
       {photos.map((photo, idx) => (
         <PhotoAttachmentView
@@ -138,22 +155,41 @@ function PhotoStack({photos}: {photos: PhotoAttachment[]}) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
     backgroundColor: 'white',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    borderBottomColor: '#EAEAEA',
+    justifyContent: 'center',
+    borderBottomColor: VERY_LIGHT_GREY,
     borderBottomWidth: 1,
     width: '100%',
-    paddingHorizontal: 20,
+    padding: 20,
     flex: 1,
-    minHeight: 80,
+    minHeight: 90,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  trackRule: {
+    borderLeftWidth: 5,
+    paddingLeft: 15,
   },
   text: {
     flex: 1,
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'flex-start',
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  title: {
+    lineHeight: 26,
+  },
+  time: {
+    color: NEW_DARK_GREY,
+    lineHeight: 19,
   },
   photoContainer: {
     position: 'relative',
@@ -163,12 +199,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     overflow: 'hidden',
     position: 'absolute',
-    width: 60,
-    height: 60,
+    width: photoSize,
+    height: photoSize,
     top: 0,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: 'white',
     borderStyle: 'solid',
   },
-  smallIconContainer: {position: 'absolute', right: -3, bottom: -3},
+  smallIconContainer: {position: 'absolute', right: -5, bottom: -2},
 });

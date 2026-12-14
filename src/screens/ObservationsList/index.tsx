@@ -1,18 +1,21 @@
-import {type FC, useCallback, useMemo, useRef, useState} from 'react';
-import {View, FlatList, StyleSheet} from 'react-native';
-import {Observation, Track} from '@comapeo/schema';
-import {MessageDescriptor, defineMessages} from 'react-intl';
+import {type FC, useCallback, useRef, useState} from 'react';
+import {View, SectionList, StyleSheet} from 'react-native';
+import {Track} from '@comapeo/schema';
+import {FormattedDate, MessageDescriptor, defineMessages} from 'react-intl';
 import {useFocusEffect} from '@react-navigation/native';
 import {useOwnDeviceInfo} from '@comapeo/core-react';
 import {ObservationListItem} from './ObservationListItem';
 import {ObservationEmptyView} from './ObservationsEmptyView';
 import {NativeHomeTabsNavigationProps} from '../../sharedTypes/navigation';
-import {WHITE} from '../../lib/styles';
+import {DARK_GREY, VERY_LIGHT_GREY, WHITE} from '../../lib/styles';
 import {TrackListItem} from './TrackListItem';
 import {useObservations} from '../../hooks/server/observations';
 import {useTracks} from '../../hooks/server/track';
 import {useAuthContext} from '../../contexts/AuthContext';
 import {ObservationFilterToggle} from './ObservationFilterToggle';
+import {usePresetsQuery} from '../../hooks/server/presets';
+import {buildListSections, type ListRow} from './buildListSections';
+import {BodyText} from '../../sharedComponents/Text/BodyText';
 
 const m = defineMessages({
   observationListTitle: {
@@ -24,7 +27,10 @@ const m = defineMessages({
 
 const ONE_HOUR = 60 * 60 * 1000;
 
-const keyExtractor = (item: Observation | Track) => item.docId;
+const keyExtractor = (row: ListRow) =>
+  row.type === 'track'
+    ? row.track.docId
+    : `${row.track?.docId}/${row.observation.docId}`;
 
 export const ObservationsList: FC<
   NativeHomeTabsNavigationProps<'ObservationsList'>
@@ -56,20 +62,19 @@ export const ObservationsList: FC<
     lastInteractionRef.current = mode === 'mine' ? Date.now() : null;
   }
 
-  const filteredData = useMemo(() => {
-    const allData = [...observations, ...tracks];
+  const {data: presets} = usePresetsQuery();
 
-    if (filterMode === 'all') {
-      return allData.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-    }
+  const isShown = (item: {createdBy?: string}) =>
+    filterMode === 'all' || item.createdBy === deviceInfo.deviceId;
 
-    const myDeviceId = deviceInfo?.deviceId;
-    const filtered = allData.filter(
-      item => 'createdBy' in item && item.createdBy === myDeviceId,
-    );
+  const sections = buildListSections(
+    observations.filter(isShown),
+    tracks.filter(isShown),
+  );
 
-    return filtered.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-  }, [observations, tracks, filterMode, deviceInfo?.deviceId]);
+  // Default to grey for a track without a category
+  const getTrackColor = (track: Track) =>
+    presets.find(p => p.docId === track.presetRef?.docId)?.color ?? DARK_GREY;
 
   if ((!observations.length && !tracks.length) || authState === 'obscured') {
     return <ObservationEmptyView />;
@@ -82,26 +87,43 @@ export const ObservationsList: FC<
         onFilterModeChange={handleFilterModeChange}
       />
       {/* re: https://github.com/digidem/comapeo-mobile/issues/586  */}
-      <FlatList
+      <SectionList
+        sections={sections}
         keyExtractor={keyExtractor}
         style={styles.container}
+        stickySectionHeadersEnabled={false}
         windowSize={3}
         removeClippedSubviews
-        renderItem={({item, index}) => {
-          const isMine = deviceInfo.deviceId === item.createdBy;
-
-          switch (item.schemaName) {
+        renderSectionHeader={({section}) => (
+          <View style={styles.dateHeader}>
+            <BodyText
+              variant="tinyMeta"
+              weight={500}
+              style={styles.dateHeaderText}>
+              <FormattedDate
+                value={new Date(section.date)}
+                month="short"
+                day="2-digit"
+                year="numeric"
+              />
+            </BodyText>
+          </View>
+        )}
+        renderItem={({item: row}) => {
+          switch (row.type) {
             case 'observation':
               return (
                 <ObservationListItem
-                  key={item.docId}
-                  testID={`observationListItem:${index}`}
-                  observation={item}
-                  showSyncedIndicator={!isMine}
+                  testID={`observationListItem:${row.observation.docId}`}
+                  observation={row.observation}
+                  showSyncedIndicator={
+                    deviceInfo.deviceId !== row.observation.createdBy
+                  }
+                  trackColor={row.track && getTrackColor(row.track)}
                   style={styles.listItem}
                   onPress={() =>
                     navigation.navigate('Observation', {
-                      observationId: item.docId,
+                      observationId: row.observation.docId,
                     })
                   }
                 />
@@ -109,19 +131,16 @@ export const ObservationsList: FC<
             case 'track':
               return (
                 <TrackListItem
-                  key={item.docId}
-                  testID={`trackListItem:${index}`}
-                  track={item}
+                  testID={`trackListItem:${row.track.docId}`}
+                  track={row.track}
                   style={styles.listItem}
                   onPress={() => {
-                    navigation.navigate('Track', {trackId: item.docId});
+                    navigation.navigate('Track', {trackId: row.track.docId});
                   }}
-                  showSyncedIndicator={!isMine}
                 />
               );
           }
         }}
-        data={filteredData}
       />
     </View>
   );
@@ -135,6 +154,17 @@ const styles = StyleSheet.create({
     backgroundColor: WHITE,
   },
   listItem: {
-    minHeight: 80,
+    minHeight: 90,
+  },
+  dateHeader: {
+    alignItems: 'center',
+    paddingTop: 20,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: VERY_LIGHT_GREY,
+  },
+  dateHeaderText: {
+    textTransform: 'uppercase',
+    letterSpacing: 0.36,
   },
 });

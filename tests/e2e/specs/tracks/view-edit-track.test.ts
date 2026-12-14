@@ -56,7 +56,7 @@ describe('Tracks - View and Edit Saved Track', () => {
     await trackAccordian.click();
 
     await expect(
-      $(byTextMatches('(second|minute|hour)s? ago')),
+      $(byTextMatches('[0-9]{2}:[0-9]{2}:[0-9]{2}')),
     ).toBeDisplayed();
 
     const backBtn = await $(byResourceId('MAIN.header-back-btn'));

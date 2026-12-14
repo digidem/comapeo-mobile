@@ -847,13 +847,29 @@
   "screens.ObscurePasscode.whatIsObscure": {
     "message": "What is Obscure Passcode?"
   },
+  "screens.Observation.ObservationView.notSpecified": {
+    "message": "Not specified",
+    "description": "Placeholder text for fields on an observation which are not answered"
+  },
   "screens.Observation.ObservationView.observation": {
     "message": "Observation",
     "description": "Default name of observation with no matching preset"
   },
+  "screens.Observation.audio": {
+    "message": "Audio",
+    "description": "Label above the audio recordings of an observation"
+  },
+  "screens.Observation.details": {
+    "message": "Details",
+    "description": "Label above the answered questions of an observation"
+  },
   "screens.Observation.fallbackPresetName": {
     "message": "Observation",
     "description": "Fallback name used when category name cannot be determined for observation"
+  },
+  "screens.Observation.photos": {
+    "message": "Photos",
+    "description": "Label above the photos of an observation"
   },
   "screens.ObservationCategoryChooser.title": {
     "message": "Choose a category"

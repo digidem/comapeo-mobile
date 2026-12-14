@@ -20,10 +20,7 @@ export const PresetHeader = ({
         testID={`OBS.${preset?.name}-view-icon`}
         color={preset?.color}
       />
-      <HeaderText
-        variant="header3"
-        style={styles.categoryLabel}
-        numberOfLines={1}>
+      <HeaderText variant="header5" numberOfLines={1}>
         <FormattedPresetName preset={preset} />
       </HeaderText>
     </View>
@@ -34,8 +31,7 @@ const styles = StyleSheet.create({
   categoryIconContainer: {
     alignItems: 'center',
     flexDirection: 'row',
-  },
-  categoryLabel: {
-    marginLeft: 10,
+    gap: 10,
+    paddingVertical: 10,
   },
 });

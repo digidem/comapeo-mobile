@@ -83,12 +83,11 @@ These tests deal with all issues related to Observations.
 
 ## Viewing Observation Metadata
 
-- This tests the ability to open and view the metadata associated with an Observation via two different entry points.
+- This tests the ability to open and view the metadata associated with an Observation from the date bar, its only entry point.
 
 ### Test Objectives
 
 - Verifies that tapping the **date bar** on the Observation view screen opens the Observation Metadata screen.
-- Verifies that tapping the **GPS bubble** on the embedded map also opens the Metadata screen.
 - Confirms that metadata fields are displayed (if available):
 - Confirms that a **Share** button is present.
 - Confirms that the **back button** on the Metadata screen returns to the previous screen.

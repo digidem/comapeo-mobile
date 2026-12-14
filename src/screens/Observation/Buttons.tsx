@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Field} from '@comapeo/schema';
-import {DARK_GREY} from '../../lib/styles';
+import {BLUE_GREY, DARK_GREY, WHITE} from '../../lib/styles';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {defineMessages, useIntl} from 'react-intl';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes';
@@ -258,38 +258,45 @@ type ButtonProps = {
 };
 
 const Button = ({onPress, isLoading, iconName, title}: ButtonProps) => (
-  <TouchableOpacity onPress={onPress} style={{flex: 1}} disabled={isLoading}>
-    <View style={styles.button}>
+  <TouchableOpacity
+    onPress={onPress}
+    style={styles.button}
+    disabled={isLoading}>
+    <View style={styles.circle}>
       {isLoading ? (
-        <LoadingIndicator />
+        <LoadingIndicator size="small" />
       ) : (
-        <MaterialIcons
-          size={30}
-          name={iconName}
-          color={DARK_GREY}
-          style={styles.buttonIcon}
-        />
+        <MaterialIcons size={18} name={iconName} color={DARK_GREY} />
       )}
-      <BodyText variant="smallMeta" style={styles.buttonText}>
-        {title}
-      </BodyText>
     </View>
+    <BodyText variant="tinyMeta">{title}</BodyText>
   </TouchableOpacity>
 );
 
 const styles = StyleSheet.create({
   button: {
+    width: 100,
     alignItems: 'center',
+    gap: 4,
   },
-  buttonIcon: {},
-  buttonText: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 5,
+  circle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: BLUE_GREY,
+    backgroundColor: WHITE,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonContainer: {
-    paddingTop: 20,
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
+    gap: 10,
+    paddingTop: 12,
+    paddingBottom: 10,
+    backgroundColor: WHITE,
+    borderTopWidth: 1,
+    borderTopColor: BLUE_GREY,
   },
 });

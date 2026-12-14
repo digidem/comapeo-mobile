@@ -208,6 +208,7 @@
   },
   "overrides": {
     "axios": "1.15.0",
+    "b4a": "1.6.7",
     "basic-ftp": "5.2.0",
     "require-addon": "1.1.0",
     "shell-quote": "1.10.0",

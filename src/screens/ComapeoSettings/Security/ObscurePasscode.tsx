@@ -7,7 +7,10 @@ import {OBSCURE_PASSCODE} from '../../../constants';
 import {LIGHT_GREY} from '../../../lib/styles';
 import {HeaderText} from '../../../sharedComponents/Text/HeaderText';
 import {BodyText} from '../../../sharedComponents/Text/BodyText';
-import {ScrollView, TouchableOpacity} from 'react-native-gesture-handler';
+import {
+  LegacyScrollView as ScrollView,
+  TouchableOpacity,
+} from 'react-native-gesture-handler';
 import {
   useSecurityActions,
   useSecurityState,

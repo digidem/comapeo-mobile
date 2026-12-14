@@ -24,7 +24,7 @@ import {
 } from '../../utils/trackMetrics';
 import {Divider} from '../../sharedComponents/Divider';
 import {TrackStats} from '../../sharedComponents/TrackStats';
-import {ScrollView} from 'react-native-gesture-handler';
+import {LegacyScrollView as ScrollView} from 'react-native-gesture-handler';
 import SaveCheck from '../../images/CheckMark.svg';
 import {HeaderRightContainerButton} from '../../sharedComponents/HeaderRightContainer';
 

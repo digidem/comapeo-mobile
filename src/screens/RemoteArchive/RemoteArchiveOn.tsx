@@ -1,6 +1,6 @@
 import {FormattedDate, defineMessages, useIntl} from 'react-intl';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
-import {ScrollView} from 'react-native-gesture-handler';
+import {LegacyScrollView as ScrollView} from 'react-native-gesture-handler';
 
 import {LIGHT_GREY, MAGENTA, MEDIUM_GREY} from '../../lib/styles';
 import {BodyText} from '../../sharedComponents/Text/BodyText';

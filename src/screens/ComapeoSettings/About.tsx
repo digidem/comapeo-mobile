@@ -1,4 +1,4 @@
-import {ScrollView} from 'react-native-gesture-handler';
+import {LegacyScrollView as ScrollView} from 'react-native-gesture-handler';
 import {View, StyleSheet, Linking} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 

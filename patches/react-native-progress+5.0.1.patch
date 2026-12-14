@@ -1,0 +1,12 @@
+diff --git a/node_modules/react-native-progress/index.d.ts b/node_modules/react-native-progress/index.d.ts
+index 76a62c0..d429f28 100644
+--- a/node_modules/react-native-progress/index.d.ts
++++ b/node_modules/react-native-progress/index.d.ts
+@@ -1,6 +1,6 @@
+ declare module 'react-native-progress' {
+   import React from 'react';
+-  import { TextStyle, ViewProperties } from 'react-native';
++  import { TextStyle, ViewProps as ViewProperties } from 'react-native';
+ 
+   /**
+    * Properties for all `Progress` components.

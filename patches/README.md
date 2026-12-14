@@ -35,6 +35,15 @@ Fixes a bug in the `MaskSymbol` component where the mask (`*`) briefly un-hides 
 
 See: [Reviewer context](https://github.com/digidem/comapeo-mobile/pull/1225).
 
+## react-native-progress
+
+### [Fix `Bar`/`Circle` style prop types](./react-native-progress+5.0.1.patch)
+
+The bundled `index.d.ts` types `DefaultPropTypes` as extending `ViewProperties`, a `react-native` alias removed as
+part of its SDK 58 "Strict TypeScript API" cleanup. With `ViewProperties` unresolvable, `DefaultPropTypes` silently
+lost every prop it only had via that extends clause, including `style` — so passing `style` to `<Bar>` or `<Circle>`
+became a type error. Type-only patch: aliases the import to `ViewProps`, the current equivalent. No runtime change.
+
 ## react-native-vision-camera
 
 ### [Fix camera device list startup race](./react-native-vision-camera+4.7.3+001+fix-camera-devices-startup-race.patch)

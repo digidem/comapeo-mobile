@@ -1,11 +1,6 @@
 import {useRef, useState} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
-import {
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {type ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useWindowDimensions} from 'react-native';
 import {LoadingIndicator} from '../sharedComponents/LoadingIndicator';

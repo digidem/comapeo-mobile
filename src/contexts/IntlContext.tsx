@@ -16,6 +16,7 @@ import {
 import {FullScreenCenteredLoader} from '../sharedComponents/FullScreenCenteredLoader';
 import {useLanguageQueries} from '../hooks/useLanguageQueries';
 import {RUBIK} from '../lib/fonts';
+import {withThaiCalendar} from '../lib/intlLocale';
 
 export const formats: CustomFormats = {
   date: {
@@ -87,7 +88,7 @@ export const IntlProvider = ({children}: {children: ReactNode}) => {
 
   return (
     <ReactIntlProvider
-      locale={languageTag}
+      locale={withThaiCalendar(languageTag)}
       messages={messagesToUse}
       formats={formats}
       onError={onError}

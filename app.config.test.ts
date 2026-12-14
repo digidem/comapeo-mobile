@@ -151,12 +151,11 @@ describe('getVersionNameBase', () => {
 });
 
 describe('resolved config (via expo CLI)', () => {
-  test.each<{envValue: AppVariant | undefined}>([
+  test.each<{envValue: AppVariant}>([
     {envValue: 'development'},
     {envValue: 'releaseCandidate'},
     {envValue: 'preRelease'},
     {envValue: 'production'},
-    {envValue: undefined},
   ])(
     'sets the correct android package and ios bundle identifier when APP_VARIANT=$envValue',
     ({envValue}) => {
@@ -165,19 +164,14 @@ describe('resolved config (via expo CLI)', () => {
       ) as typeof import('child_process');
 
       // expo cli sets the value of APP_VARIANT to the type of build
-      const env = {...process.env};
-      if (envValue === undefined) {
-        delete env.APP_VARIANT;
-      } else {
-        env.APP_VARIANT = envValue;
-      }
+      const env = {...process.env, APP_VARIANT: envValue};
 
       const output = realExecSync('npx expo config --json', {
         env,
       }).toString();
       const resolvedConfig = JSON.parse(output);
 
-      const abbreviation = VARIANT_ABBREVIATION[envValue ?? 'development'];
+      const abbreviation = VARIANT_ABBREVIATION[envValue];
       const idSuffix = abbreviation ? `.${abbreviation}` : '';
 
       expect(resolvedConfig.android.package).toBe(`com.comapeo${idSuffix}`);

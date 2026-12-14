@@ -6,3 +6,26 @@ files:
   - source: /messages/en-US/secondary.json
     dest: /mobile/secondary.json
     translation: /messages/%locale%/secondary.json
+
+  - source: /messages/en-US/calendar.json
+    dest: /mobile/calendar.json
+    translation: /messages/%locale%/calendar.json
+    # Crowdin language IDs of languages whose month and weekday names phones already have
+    excluded_target_languages:
+      - de
+      - es-419
+      - fr
+      - gu-IN
+      - id
+      - ja
+      - km
+      - mn
+      - my
+      - ne-NP
+      - nl
+      - pt-BR
+      - si-LK
+      - sw-KE
+      - ta
+      - th
+      - vi

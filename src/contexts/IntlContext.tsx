@@ -67,10 +67,7 @@ export const IntlProvider = ({children}: {children: ReactNode}) => {
   useEffect(() => {
     if (!isPending) {
       configureCalendarLocale(
-        // Don't use the `messagesToUse`.
-        // This function need to know if the `day` and `month` translations are not avaialble
-        // If the `day` and `month` translations are not avaialble, it will pull the `day` and `month` translations directly from intl
-        // `messagesToUse` will always have the english fallback and this function won't know that the translations are not availble
+        // Not `messagesToUse`: it merges all languages, and the calendar needs to know which language each Crowdin string came from.
         {
           translatedMessages: Object.fromEntries(
             languageCodes.map((code, i) => [code, messages[i]?.data ?? {}]),

@@ -10,22 +10,21 @@ Confirm with a `Task :<module>:compileDebugKotlin` line in the Gradle log.
 
 ## expo-file-system
 
-### [Cache the SAF content length](./expo-file-system+56.0.8+001+cache-saf-content-length.patch)
+### Cache the SAF content length — fixed upstream, patch removed
 
-`CountingSink.write` called `RequestBody.contentLength()` on every 8 KiB segment. For a `content://` URI from the
-document picker that resolves to `SAFDocumentFile.length()` — a `ContentResolver` query over binder — so a 294 MB
-upload made ~36,000 cross-process round-trips. Importing a custom map ran at 1.8 MB/s and looked like a hang on
-low-end phones. The length is now resolved once, both in `CountingRequestBody` and in the `UnifiedFileInterface`
-request body. The same import drops to ~3.1 s (~96 MB/s). Android only; iOS uploads via
-`URLSession.uploadTask(fromFile:)`.
+`CountingSink.write` used to call `RequestBody.contentLength()` on every 8 KiB segment. For a `content://` URI from
+the document picker that resolves to `SAFDocumentFile.length()` — a `ContentResolver` query over binder — so a 294 MB
+upload made ~36,000 cross-process round-trips. Our patch resolved the length once instead. Upstream landed an
+equivalent fix (lazily-cached `resolvedLength`, now preferring `openFileDescriptor("r").statSize`) by expo-file-system
+58.0.18, so as of the SDK 58 upgrade this patch is gone — `patch-package` failed to apply it against the new file
+shape, and comparing the two confirmed the behavior is already there.
 
-### [Read uploads in 64 KiB chunks](./expo-file-system+56.0.8+002+buffer-upload-reads.patch)
+### [Read uploads in 64 KiB chunks](./expo-file-system+58.0.16+001+buffer-upload-reads.patch)
 
 `sink.writeAll(input.source())` makes okio pull one 8 KiB segment per read from the source file descriptor. Reading
 64 KiB at a time cuts read syscalls eightfold on the content-provider fd. Worth ~13% of app-process CPU during an
-import; it does not move wall-clock on an emulator that is not CPU-bound, but should on a constrained phone.
-
-Both fixes are unreleased upstream as of expo-file-system 57.0.1.
+import; it does not move wall-clock on an emulator that is not CPU-bound, but should on a constrained phone. Still
+not present upstream as of expo-file-system 58.0.18; re-ported onto the new file shape for the SDK 58 upgrade.
 
 ## react-native-confirmation-code-field
 

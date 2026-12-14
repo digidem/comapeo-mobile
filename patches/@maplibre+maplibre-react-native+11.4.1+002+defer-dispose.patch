@@ -1,0 +1,39 @@
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+index 2179f0b..1ad6990 100644
+--- a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+@@ -1,5 +1,7 @@
+ package org.maplibre.reactnative.components.mapview
+ 
++import android.os.Handler
++import android.os.Looper
+ import android.util.Log
+ import android.view.View
+ import com.facebook.react.bridge.Dynamic
+@@ -78,13 +80,25 @@ open class MLRNMapViewManager(
+             mViews.remove(reactTag)
+         }
+ 
+-        mapView.dispose()
++        // Fabric can drop the view inside MapLibre's frame-finished callback, which then reads the freed
++        // map (maplibre-native#4710). view.post would never run: the view is already detached.
++        disposeOnNextLoop(mapView)
+ 
+         super.onDropViewInstance(mapView)
+     }
+ 
+     fun getByReactTag(reactTag: Int): MLRNMapView? = mViews[reactTag]
+ 
++    private fun disposeOnNextLoop(mapView: MLRNMapView) {
++        Handler(Looper.getMainLooper()).post {
++            try {
++                mapView.dispose()
++            } catch (ex: Exception) {
++                Log.e(LOG_TAG, "dispose() exception destroying map view", ex)
++            }
++        }
++    }
++
+     //region React Props
+ 
+     @ReactProp(name = "mapStyle")

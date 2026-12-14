@@ -55,14 +55,10 @@ function build() {
  * @returns {Array<string>}
  */
 function getPolyfillableLocales() {
-  const comapeoSupportedLocales = Object.keys(messages).filter(locale => {
-    const hasAtLeastOneTranslatedString =
-      Object.keys(messages[locale]).length > 0;
-
-    const hasTranslatedLanguageName = !!languages[locale];
-
-    return hasAtLeastOneTranslatedString && hasTranslatedLanguageName;
-  });
+  // Languages with no strings yet (gu) still need plural and relative-time data.
+  const comapeoSupportedLocales = Object.keys(messages).filter(
+    locale => !!languages[locale],
+  );
 
   const localesToPolyfill = [];
 

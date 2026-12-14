@@ -42,4 +42,8 @@ describe('@formatjs polyfills with th-u-ca-buddhist', () => {
       expect(withCalendar.format(value, unit)).toBe(plain.format(value, unit));
     }
   });
+
+  test('Intl.RelativeTimeFormat reports no support for a tag without data', () => {
+    expect(Intl.RelativeTimeFormat.supportedLocalesOf('tri')).toEqual([]);
+  });
 });

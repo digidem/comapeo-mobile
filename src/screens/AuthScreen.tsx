@@ -1,6 +1,11 @@
 import {useRef, useState} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useWindowDimensions} from 'react-native';
 import {LoadingIndicator} from '../sharedComponents/LoadingIndicator';
@@ -38,7 +43,7 @@ export const AuthScreen = () => {
   const {authenticate} = useAuthContext();
   const lockUntil = useSecurityState(store => store.lockUntil);
   const [inputtedPass, setInputtedPass] = useState('');
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const lockedOutMinutes = usePasscodeLockout({
     lockUntil,
     clearError: () => setError(false),

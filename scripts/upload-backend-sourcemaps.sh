@@ -3,7 +3,7 @@
 # Uploads the @comapeo/core-react-native Node backend bundle's sourcemaps to
 # Sentry so backend (Node) stack traces symbolicate. The host app's own JS
 # sourcemaps and native dSYMs/symbols are handled separately by the
-# @sentry/react-native/expo plugin (see app.json); this covers the third,
+# @sentry/react-native/expo plugin (see app.config.ts); this covers the third,
 # embedded-Node runtime that plugin does not see.
 #
 # The backend bundle + maps ship inside the installed package, so this only

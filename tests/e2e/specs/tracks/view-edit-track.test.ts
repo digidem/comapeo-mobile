@@ -13,11 +13,7 @@ describe('Tracks - View and Edit Saved Track', () => {
   });
 
   it('shows the saved track with expected observations', async () => {
-    await expect($(byText('3'))).toBeDisplayed();
-
-    const observationAccordion = await $(byText('Observations'));
-    await expect(observationAccordion).toBeDisplayed();
-    await observationAccordion.click();
+    await expect($(byTextMatches('Observations'))).toBeDisplayed();
 
     const clay = await $(byTextMatches('Clay'));
     const gatheringSite = await $(byTextMatches('Gathering Site'));

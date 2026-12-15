@@ -68,22 +68,24 @@ const TrackObservationItemNotMemoized = ({
           <TrackIcon />
         )}
         <View style={styles.details}>
-          <HeaderText variant="header5" numberOfLines={1} style={styles.name}>
+          <HeaderText variant="header5" style={styles.name}>
             {matchedPreset ? matchedPreset.name : formatMessage(m.track)}
           </HeaderText>
-          <BodyText variant="tinyMeta" style={styles.meta}>
-            <FormattedObservationDate
-              createdDate={track.createdAt}
-              variant="time"
-            />
-          </BodyText>
-          <View style={styles.divider} />
-          <BodyText variant="tinyMeta" style={styles.meta}>
-            {millisecondsToHHMMSS(durationMs)}
-          </BodyText>
-          <BodyText variant="tinyMeta" style={styles.meta}>
-            {displayDistance.toFixed(1)} {distanceUnit}
-          </BodyText>
+          <View style={styles.metaRow}>
+            <BodyText variant="tinyMeta" style={styles.meta}>
+              <FormattedObservationDate
+                createdDate={track.createdAt}
+                variant="time"
+              />
+            </BodyText>
+            <View style={styles.divider} />
+            <BodyText variant="tinyMeta" style={styles.meta}>
+              {millisecondsToHHMMSS(durationMs)}
+            </BodyText>
+            <BodyText variant="tinyMeta" style={styles.meta}>
+              {displayDistance.toFixed(1)} {distanceUnit}
+            </BodyText>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -104,20 +106,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     width: '100%',
     paddingHorizontal: 10,
+    paddingVertical: 20,
     flex: 1,
-    minHeight: 90,
   },
   details: {
     flex: 1,
+  },
+  name: {
+    lineHeight: 26,
+  },
+  metaRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 10,
   },
-  name: {
-    flexShrink: 1,
-  },
   meta: {
     color: NEW_DARK_GREY,
+    lineHeight: 19,
   },
   divider: {
     width: 1,
@@ -126,6 +132,5 @@ const styles = StyleSheet.create({
   },
   touchable: {
     flex: 1,
-    minHeight: 90,
   },
 });

@@ -871,6 +871,10 @@
     "message": "Photos",
     "description": "Label above the photos of an observation"
   },
+  "screens.Observation.track": {
+    "message": "Track",
+    "description": "Label above the track an observation was made on"
+  },
   "screens.ObservationCategoryChooser.title": {
     "message": "Choose a category"
   },
@@ -1428,8 +1432,9 @@
   "screens.Sync.remoteArchiveConnected": {
     "message": "Remote Archive connected"
   },
-  "screens.Track.tracks": {
-    "message": "Tracks"
+  "screens.Track.fallbackCategoryName": {
+    "message": "Track",
+    "description": "Name shown for a track that has no category"
   },
   "screens.TrackEdit.title": {
     "message": "Edit Track",

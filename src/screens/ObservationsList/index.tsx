@@ -116,6 +116,7 @@ export const ObservationsList: FC<
                 <ObservationListItem
                   testID={`observationListItem:${row.observation.docId}`}
                   observation={row.observation}
+                  dateVariant="time"
                   showSyncedIndicator={
                     deviceInfo.deviceId !== row.observation.createdBy
                   }

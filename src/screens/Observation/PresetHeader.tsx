@@ -20,7 +20,7 @@ export const PresetHeader = ({
         testID={`OBS.${preset?.name}-view-icon`}
         color={preset?.color}
       />
-      <HeaderText variant="header5" numberOfLines={1} style={styles.name}>
+      <HeaderText variant="header5" style={styles.name}>
         <FormattedPresetName preset={preset} />
       </HeaderText>
     </View>

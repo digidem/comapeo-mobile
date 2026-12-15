@@ -513,9 +513,6 @@
     "message": "Share",
     "description": "Button to share an observation"
   },
-  "$1screens.Observation.TrackList.track": {
-    "message": "Track"
-  },
   "$1screens.Observation.comapeoAlert": {
     "message": "CoMapeo data sent from *{projectName}*"
   },
@@ -837,9 +834,6 @@
   },
   "$1screens.Sync.headerTitle": {
     "message": "Exchange"
-  },
-  "$1screens.Track.ObservationList.observation": {
-    "message": "Observation"
   },
   "$1screens.Track.ObservationList.observations": {
     "message": "Observations"

@@ -100,7 +100,7 @@ function TrackMapLayer({
   );
 }
 
-const MAP_HEIGHT = 250;
+const MAP_HEIGHT = 210;
 // Minimum bound size to ensure sufficient map detail
 const MIN_BOUND_SIZE = 0.0003;
 

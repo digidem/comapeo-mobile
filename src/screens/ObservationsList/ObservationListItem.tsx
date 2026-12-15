@@ -27,6 +27,7 @@ interface ObservationListItemProps {
   observation: Observation;
   testID: string;
   onPress: (id: string) => void;
+  dateVariant: 'time' | 'long';
   showSyncedIndicator?: boolean;
   trackColor?: string;
 }
@@ -45,6 +46,7 @@ function ObservationListItemNotMemoized({
   observation,
   testID,
   onPress,
+  dateVariant,
   showSyncedIndicator,
   trackColor,
 }: ObservationListItemProps) {
@@ -61,6 +63,7 @@ function ObservationListItemNotMemoized({
         }>
         <ObservationListItemInner
           observation={observation}
+          dateVariant={dateVariant}
           showSyncedIndicator={showSyncedIndicator}
           trackColor={trackColor}
           style={style}
@@ -73,11 +76,13 @@ function ObservationListItemNotMemoized({
 function ObservationListItemInner({
   style,
   observation,
+  dateVariant,
   showSyncedIndicator,
   trackColor,
 }: {
   style?: ViewStyleProp;
   observation: Observation;
+  dateVariant: 'time' | 'long';
   showSyncedIndicator?: boolean;
   trackColor?: string;
 }) {
@@ -103,7 +108,7 @@ function ObservationListItemInner({
             <BodyText variant="tinyMeta" style={styles.time}>
               <FormattedObservationDate
                 createdDate={observation.createdAt}
-                variant="time"
+                variant={dateVariant}
               />
             </BodyText>
           </View>

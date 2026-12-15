@@ -1,4 +1,4 @@
-import {Suspense, useEffect} from 'react';
+import {Suspense, useEffect, type ReactNode} from 'react';
 
 import {View, ScrollView, StyleSheet, TouchableOpacity} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
@@ -17,11 +17,13 @@ import {
   isSavedPhoto,
   isAudioAttachment,
 } from '../../lib/attachmentTypeChecks.ts';
-import {TrackAccordian} from './TrackAccordian.tsx';
+import {TrackListItem} from '../ObservationsList/TrackListItem.tsx';
+import {useTracks} from '../../hooks/server/track.ts';
+import {findAssociatedTrack} from './findAssociatedTrack.ts';
 import {Divider} from '../../sharedComponents/Divider.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
 import VerifiedBadge from '../../images/verifiedBadge.svg';
-import {FullScreenCenteredLoader} from '../../sharedComponents/FullScreenCenteredLoader.tsx';
+import TracksIcon from '../../images/Tracks.svg';
 import {useObservationWithPreset} from '../../hooks/useObservationWithPreset';
 import {useFieldsQuery} from '../../hooks/server/fields';
 import {Field} from '@comapeo/schema';
@@ -48,6 +50,11 @@ const m = defineMessages({
     defaultMessage: 'Audio',
     description: 'Label above the audio recordings of an observation',
   },
+  track: {
+    id: 'screens.Observation.track',
+    defaultMessage: 'Track',
+    description: 'Label above the track an observation was made on',
+  },
   details: {
     id: 'screens.Observation.details',
     defaultMessage: 'Details',
@@ -65,6 +72,8 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
   const {createDraft} = useDraftObservationActions();
 
   const {data: fieldsData} = useFieldsQuery();
+  const {data: tracks} = useTracks();
+  const track = findAssociatedTrack({tracks, observationId});
   const {lat, lon, metadata} = observation;
   const paddingBottom = useBottomPaddingWithSafeArea();
 
@@ -148,15 +157,40 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
           </View>
         </TouchableOpacity>
 
-        <Suspense fallback={<FullScreenCenteredLoader />}>
-          <TrackAccordian observationId={observationId} />
-        </Suspense>
+        {track && (
+          <>
+            <Divider />
+            <View style={styles.listSection}>
+              <SectionLabel
+                icon={<TracksIcon width={24} height={24} fill={DARK_GREY} />}
+                label={t(m.track)}
+              />
+              <TrackListItem
+                track={track}
+                testID={`trackListItem:${track.docId}`}
+                style={styles.trackItem}
+                onPress={() => {
+                  navigation.push('Track', {trackId: track.docId});
+                }}
+              />
+            </View>
+          </>
+        )}
 
         {photos.length > 0 && (
           <>
             <Divider />
             <View style={styles.photoSection}>
-              <SectionLabel icon="photo-camera" label={t(m.photos)} />
+              <SectionLabel
+                icon={
+                  <MaterialIcons
+                    name="photo-camera"
+                    size={24}
+                    color={DARK_GREY}
+                  />
+                }
+                label={t(m.photos)}
+              />
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -183,7 +217,10 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
           <>
             <Divider />
             <View style={styles.listSection}>
-              <SectionLabel icon="mic" label={t(m.audio)} />
+              <SectionLabel
+                icon={<MaterialIcons name="mic" size={24} color={DARK_GREY} />}
+                label={t(m.audio)}
+              />
               {audios.map(audio => (
                 <Suspense
                   key={audio.driveDiscoveryId + audio.hash + audio.type}
@@ -202,7 +239,16 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
           <>
             <Divider />
             <View style={styles.listSection}>
-              <SectionLabel icon="format-list-bulleted" label={t(m.details)} />
+              <SectionLabel
+                icon={
+                  <MaterialIcons
+                    name="format-list-bulleted"
+                    size={24}
+                    color={DARK_GREY}
+                  />
+                }
+                label={t(m.details)}
+              />
               <FieldDetails tags={observation.tags} fields={fields} />
             </View>
           </>
@@ -215,16 +261,10 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
   );
 };
 
-function SectionLabel({
-  icon,
-  label,
-}: {
-  icon: 'photo-camera' | 'mic' | 'format-list-bulleted';
-  label: string;
-}) {
+function SectionLabel({icon, label}: {icon: ReactNode; label: string}) {
   return (
     <View style={styles.sectionLabel}>
-      <MaterialIcons name={icon} size={24} color={DARK_GREY} />
+      {icon}
       <BodyText variant="tinyMeta" weight={500} style={styles.sectionLabelText}>
         {label}
       </BodyText>
@@ -288,6 +328,11 @@ const styles = StyleSheet.create({
   },
   listSection: {
     gap: 15,
+  },
+  trackItem: {
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderBottomWidth: 0,
   },
   sectionLabel: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Field} from '@comapeo/schema';
-import {BLUE_GREY, DARK_GREY, WHITE} from '../../lib/styles';
+import {BLUE_GREY, DARK_GREY} from '../../lib/styles';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {defineMessages, useIntl} from 'react-intl';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes';
@@ -285,7 +285,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BLUE_GREY,
-    backgroundColor: WHITE,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -295,7 +294,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: WHITE,
     borderTopWidth: 1,
     borderTopColor: BLUE_GREY,
   },

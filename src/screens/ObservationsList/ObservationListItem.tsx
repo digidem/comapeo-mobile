@@ -28,7 +28,7 @@ interface ObservationListItemProps {
   testID: string;
   onPress: (id: string) => void;
   dateVariant: 'time' | 'long';
-  showSyncedIndicator?: boolean;
+  isFromOtherDevice?: boolean;
   trackColor?: string;
 }
 
@@ -47,7 +47,7 @@ function ObservationListItemNotMemoized({
   testID,
   onPress,
   dateVariant,
-  showSyncedIndicator,
+  isFromOtherDevice,
   trackColor,
 }: ObservationListItemProps) {
   return (
@@ -64,7 +64,7 @@ function ObservationListItemNotMemoized({
         <ObservationListItemInner
           observation={observation}
           dateVariant={dateVariant}
-          showSyncedIndicator={showSyncedIndicator}
+          isFromOtherDevice={isFromOtherDevice}
           trackColor={trackColor}
           style={style}
         />
@@ -77,13 +77,13 @@ function ObservationListItemInner({
   style,
   observation,
   dateVariant,
-  showSyncedIndicator,
+  isFromOtherDevice,
   trackColor,
 }: {
   style?: ViewStyleProp;
   observation: Observation;
   dateVariant: 'time' | 'long';
-  showSyncedIndicator?: boolean;
+  isFromOtherDevice?: boolean;
   trackColor?: string;
 }) {
   const {data: allPresets} = usePresetsQuery();
@@ -102,7 +102,7 @@ function ObservationListItemInner({
             <FormattedPresetName preset={preset} />
           </HeaderText>
           <View style={styles.timeRow}>
-            {showSyncedIndicator && (
+            {isFromOtherDevice && (
               <MaterialIcon name="group" size={16} color={COMAPEO_BLUE} />
             )}
             <BodyText variant="tinyMeta" style={styles.time}>

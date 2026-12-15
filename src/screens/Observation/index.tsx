@@ -1,9 +1,9 @@
-import {Suspense, useEffect, type ReactNode} from 'react';
+import {Suspense, useEffect} from 'react';
 
 import {View, ScrollView, StyleSheet, TouchableOpacity} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import {WHITE, DARK_GREY, BLUE_GREY, NEW_DARK_GREY} from '../../lib/styles';
+import {DARK_GREY, BLUE_GREY, NEW_DARK_GREY} from '../../lib/styles';
 
 import {FormattedObservationDate} from '../../sharedComponents/FormattedData';
 import {PresetHeader} from './PresetHeader';
@@ -22,6 +22,8 @@ import {useTracks} from '../../hooks/server/track.ts';
 import {findAssociatedTrack} from './findAssociatedTrack.ts';
 import {Divider} from '../../sharedComponents/Divider.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {LabelText} from '../../sharedComponents/Text/LabelText.tsx';
+import {SectionLabel} from '../../sharedComponents/SectionLabel.tsx';
 import VerifiedBadge from '../../images/verifiedBadge.svg';
 import TracksIcon from '../../images/Tracks.svg';
 import {useObservationWithPreset} from '../../hooks/useObservationWithPreset';
@@ -123,12 +125,12 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
           style={styles.dateRow}>
           <VerifiedBadge />
           <View style={styles.dateUnderline}>
-            <BodyText variant="tinyMeta" weight={500} style={styles.dateText}>
+            <LabelText>
               <FormattedObservationDate
                 createdDate={observation.createdAt}
                 variant="long"
               />
-            </BodyText>
+            </LabelText>
           </View>
         </TouchableOpacity>
 
@@ -162,9 +164,9 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
             <Divider />
             <View style={styles.listSection}>
               <SectionLabel
-                icon={<TracksIcon width={24} height={24} fill={DARK_GREY} />}
-                label={t(m.track)}
-              />
+                icon={<TracksIcon width={24} height={24} fill={DARK_GREY} />}>
+                {t(m.track)}
+              </SectionLabel>
               <TrackListItem
                 track={track}
                 testID={`trackListItem:${track.docId}`}
@@ -188,9 +190,9 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
                     size={24}
                     color={DARK_GREY}
                   />
-                }
-                label={t(m.photos)}
-              />
+                }>
+                {t(m.photos)}
+              </SectionLabel>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -218,9 +220,9 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
             <Divider />
             <View style={styles.listSection}>
               <SectionLabel
-                icon={<MaterialIcons name="mic" size={24} color={DARK_GREY} />}
-                label={t(m.audio)}
-              />
+                icon={<MaterialIcons name="mic" size={24} color={DARK_GREY} />}>
+                {t(m.audio)}
+              </SectionLabel>
               {audios.map(audio => (
                 <Suspense
                   key={audio.driveDiscoveryId + audio.hash + audio.type}
@@ -246,9 +248,9 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
                     size={24}
                     color={DARK_GREY}
                   />
-                }
-                label={t(m.details)}
-              />
+                }>
+                {t(m.details)}
+              </SectionLabel>
               <FieldDetails tags={observation.tags} fields={fields} />
             </View>
           </>
@@ -261,23 +263,11 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
   );
 };
 
-function SectionLabel({icon, label}: {icon: ReactNode; label: string}) {
-  return (
-    <View style={styles.sectionLabel}>
-      {icon}
-      <BodyText variant="tinyMeta" weight={500} style={styles.sectionLabelText}>
-        {label}
-      </BodyText>
-    </View>
-  );
-}
-
 ObservationScreen.navTitle = m.title;
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: WHITE,
   },
   content: {
     padding: 20,
@@ -293,10 +283,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderStyle: 'dashed',
     borderColor: NEW_DARK_GREY,
-  },
-  dateText: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.36,
   },
   presetCard: {
     borderWidth: 1,
@@ -333,14 +319,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: 0,
     borderBottomWidth: 0,
-  },
-  sectionLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  sectionLabelText: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.36,
   },
 });

@@ -9,16 +9,9 @@ import {kmOrConversion} from '../lib/unitConversion';
 type TrackStatsProps = {
   distance: number;
   durationMs: number;
-  backgroundColor?: string;
-  center?: boolean;
 };
 
-export const TrackStats = ({
-  distance,
-  durationMs,
-  backgroundColor,
-  center = false,
-}: TrackStatsProps) => {
+export const TrackStats = ({distance, durationMs}: TrackStatsProps) => {
   const unitSystem = useUnitSystem();
   const totalTime = millisecondsToHHMMSS(durationMs);
   const {value: displayDistance, unit: distanceUnit} = kmOrConversion(
@@ -27,12 +20,7 @@ export const TrackStats = ({
   );
 
   return (
-    <View
-      style={[
-        styles.container,
-        center && {justifyContent: 'center'},
-        backgroundColor && {backgroundColor},
-      ]}>
+    <View style={styles.container}>
       <View style={styles.timeBlock}>
         <SimpleTrackIcon width={9} height={12} />
         <BodyText variant="tinyMeta">{totalTime}</BodyText>

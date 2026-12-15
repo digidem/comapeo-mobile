@@ -15,7 +15,7 @@ import {useAuthContext} from '../../contexts/AuthContext';
 import {ObservationFilterToggle} from './ObservationFilterToggle';
 import {usePresetsQuery} from '../../hooks/server/presets';
 import {buildListSections, type ListRow} from './buildListSections';
-import {BodyText} from '../../sharedComponents/Text/BodyText';
+import {LabelText} from '../../sharedComponents/Text/LabelText';
 
 const m = defineMessages({
   observationListTitle: {
@@ -28,9 +28,7 @@ const m = defineMessages({
 const ONE_HOUR = 60 * 60 * 1000;
 
 const keyExtractor = (row: ListRow) =>
-  row.type === 'track'
-    ? row.track.docId
-    : `${row.track?.docId}/${row.observation.docId}`;
+  row.type === 'track' ? row.track.docId : row.observation.docId;
 
 export const ObservationsList: FC<
   NativeHomeTabsNavigationProps<'ObservationsList'>
@@ -64,15 +62,14 @@ export const ObservationsList: FC<
 
   const {data: presets} = usePresetsQuery();
 
-  const isShown = (item: {createdBy?: string}) =>
+  const isMineOrAll = (item: {createdBy?: string}) =>
     filterMode === 'all' || item.createdBy === deviceInfo.deviceId;
 
   const sections = buildListSections(
-    observations.filter(isShown),
-    tracks.filter(isShown),
+    observations.filter(isMineOrAll),
+    tracks.filter(isMineOrAll),
   );
 
-  // Default to grey for a track without a category
   const getTrackColor = (track: Track) =>
     presets.find(p => p.docId === track.presetRef?.docId)?.color ?? DARK_GREY;
 
@@ -96,17 +93,14 @@ export const ObservationsList: FC<
         removeClippedSubviews
         renderSectionHeader={({section}) => (
           <View style={styles.dateHeader}>
-            <BodyText
-              variant="tinyMeta"
-              weight={500}
-              style={styles.dateHeaderText}>
+            <LabelText>
               <FormattedDate
                 value={new Date(section.date)}
                 month="short"
                 day="2-digit"
                 year="numeric"
               />
-            </BodyText>
+            </LabelText>
           </View>
         )}
         renderItem={({item: row}) => {
@@ -117,7 +111,7 @@ export const ObservationsList: FC<
                   testID={`observationListItem:${row.observation.docId}`}
                   observation={row.observation}
                   dateVariant="time"
-                  showSyncedIndicator={
+                  isFromOtherDevice={
                     deviceInfo.deviceId !== row.observation.createdBy
                   }
                   trackColor={row.track && getTrackColor(row.track)}
@@ -163,9 +157,5 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: VERY_LIGHT_GREY,
-  },
-  dateHeaderText: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.36,
   },
 });

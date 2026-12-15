@@ -7,6 +7,7 @@ import NotebookPenIcon from '../../images/NotebookPen.svg';
 import {ObservationListItem} from '../ObservationsList/ObservationListItem.tsx';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes.ts';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {SectionLabel} from '../../sharedComponents/SectionLabel.tsx';
 import {DARK_GREY, NEW_DARK_GREY} from '../../lib/styles.ts';
 
 const m = defineMessages({
@@ -29,15 +30,13 @@ export function ObservationList({
 
   return (
     <View style={styles.section}>
-      <View style={styles.label}>
-        <NotebookPenIcon width={24} height={24} color={DARK_GREY} />
-        <BodyText variant="tinyMeta" weight={500} style={styles.labelText}>
-          {formatMessage(m.observations)}{' '}
-          <BodyText variant="tinyMeta" style={styles.count}>
-            ({observations.length})
-          </BodyText>
+      <SectionLabel
+        icon={<NotebookPenIcon width={24} height={24} color={DARK_GREY} />}>
+        {formatMessage(m.observations)}{' '}
+        <BodyText variant="tinyMeta" style={styles.count}>
+          ({observations.length})
         </BodyText>
-      </View>
+      </SectionLabel>
       <View>
         {observations.map(observation => (
           <ObservationListItem
@@ -45,7 +44,7 @@ export function ObservationList({
             testID={`observationListItem:${observation.docId}`}
             observation={observation}
             dateVariant="long"
-            showSyncedIndicator={deviceInfo.deviceId !== observation.createdBy}
+            isFromOtherDevice={deviceInfo.deviceId !== observation.createdBy}
             trackColor={trackColor}
             style={styles.listItem}
             onPress={() => {
@@ -63,15 +62,6 @@ export function ObservationList({
 const styles = StyleSheet.create({
   section: {
     gap: 10,
-  },
-  label: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  labelText: {
-    textTransform: 'uppercase',
-    letterSpacing: 0.36,
   },
   count: {
     color: NEW_DARK_GREY,

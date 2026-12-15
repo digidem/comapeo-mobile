@@ -18,6 +18,7 @@ import {
 import {PresetCircleIcon} from '../../sharedComponents/icons/PresetIcon';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {LabelText} from '../../sharedComponents/Text/LabelText.tsx';
 import {useBottomPaddingWithSafeArea} from '../../hooks/useBottomPaddingWithSafeArea.tsx';
 import {FormattedObservationDate} from '../../sharedComponents/FormattedData.tsx';
 import {Divider} from '../../sharedComponents/Divider.tsx';
@@ -69,7 +70,7 @@ export const TrackScreen = ({
     distance,
     unitSystem,
   );
-  const preset = useGetPresetById(track?.presetRef?.docId);
+  const preset = useGetPresetById(track.presetRef?.docId);
 
   function handlePressDelete() {
     navigation.navigate('ConfirmDeleteTrackBottomSheet', {trackId});
@@ -78,12 +79,14 @@ export const TrackScreen = ({
   return (
     <View style={styles.root}>
       <ScrollView bounces={false} contentContainerStyle={styles.content}>
-        <BodyText variant="tinyMeta" weight={500} style={styles.dateText}>
-          <FormattedObservationDate
-            createdDate={track.createdAt}
-            variant="long"
-          />
-        </BodyText>
+        <View style={styles.dateRow}>
+          <LabelText>
+            <FormattedObservationDate
+              createdDate={track.createdAt}
+              variant="long"
+            />
+          </LabelText>
+        </View>
 
         <TouchableOpacity
           onPress={() => {
@@ -162,19 +165,16 @@ export function createNavigationOptions({
   };
 }
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: WHITE,
   },
   content: {
     padding: 20,
     gap: 20,
   },
-  dateText: {
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: 0.36,
+  dateRow: {
+    alignItems: 'center',
   },
   mapFrame: {
     height: MAP_HEIGHT,
@@ -235,7 +235,6 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BLUE_GREY,
-    backgroundColor: WHITE,
     alignItems: 'center',
     justifyContent: 'center',
   },

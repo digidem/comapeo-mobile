@@ -2,18 +2,11 @@ import {View, StyleSheet} from 'react-native';
 import {FormattedPresetName} from '../../sharedComponents/FormattedData';
 import {PresetCircleIcon} from '../../sharedComponents/icons/PresetIcon';
 import {Preset} from '@comapeo/schema';
-import {ViewStyleProp} from '../../sharedTypes';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText';
 
-export const PresetHeader = ({
-  preset,
-  style,
-}: {
-  preset?: Preset;
-  style?: ViewStyleProp;
-}) => {
+export const PresetHeader = ({preset}: {preset?: Preset}) => {
   return (
-    <View style={[styles.categoryIconContainer, style]}>
+    <View style={styles.categoryIconContainer}>
       <PresetCircleIcon
         size="medium"
         iconId={preset?.iconRef?.docId}

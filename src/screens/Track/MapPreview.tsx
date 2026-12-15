@@ -100,11 +100,10 @@ function TrackMapLayer({
   );
 }
 
-const MAP_HEIGHT = 210;
 // Minimum bound size to ensure sufficient map detail
 const MIN_BOUND_SIZE = 0.0003;
 
-const getAdjustedBounds = (
+export const getAdjustedBounds = (
   locationHistory: LocationHistoryPoint[],
 ): LngLatBounds => {
   let west = Infinity;
@@ -139,6 +138,6 @@ const getAdjustedBounds = (
 
 export const styles = StyleSheet.create({
   map: {
-    height: MAP_HEIGHT,
+    flex: 1,
   },
 });

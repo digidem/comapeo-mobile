@@ -44,6 +44,8 @@ const m = defineMessages({
   },
 });
 
+const MAP_HEIGHT = 210;
+
 export const TrackScreen = ({
   route,
   navigation,
@@ -83,14 +85,13 @@ export const TrackScreen = ({
           />
         </BodyText>
 
-        <View>
-          <View style={styles.mapFrame}>
+        <TouchableOpacity
+          onPress={() => {
+            navigation.navigate('TrackMapPreview', {trackId});
+          }}>
+          <View pointerEvents="none" style={styles.mapFrame}>
             <MapPreview
-              locationHistory={track.locations.map(({timestamp, coords}) => ({
-                latitude: coords.latitude,
-                longitude: coords.longitude,
-                timestamp: parseInt(timestamp, 10),
-              }))}
+              locationHistory={locationHistory}
               observations={trackObservations}
             />
             <View style={styles.stats}>
@@ -122,7 +123,7 @@ export const TrackScreen = ({
               <BodyText style={styles.notes}>{track.tags.notes}</BodyText>
             ) : null}
           </View>
-        </View>
+        </TouchableOpacity>
 
         <Divider />
 
@@ -176,6 +177,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.36,
   },
   mapFrame: {
+    height: MAP_HEIGHT,
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: BLUE_GREY,

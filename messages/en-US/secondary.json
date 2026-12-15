@@ -1444,6 +1444,13 @@
     "message": "Track",
     "description": "Preset title for new track screen"
   },
+  "screens.TrackMapPreview.goToMap": {
+    "message": "Go to Map",
+    "description": "Button that opens the main map showing this whole track"
+  },
+  "screens.TrackMapPreview.navTitle": {
+    "message": "Map Preview"
+  },
   "screens.TrackRecordingActive.cancel": {
     "message": "Cancel"
   },

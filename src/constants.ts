@@ -97,3 +97,6 @@ export const HEADER_LIQUID_GLASS_HEIGHT = 44;
 
 // Street level, so the area around a single observation is recognisable.
 export const OBSERVATION_MAP_ZOOM = 15;
+
+// Keeps the ends of a track clear of the buttons floating over the main map.
+export const TRACK_FIT_PADDING = 80;

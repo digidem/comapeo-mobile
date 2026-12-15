@@ -8,6 +8,7 @@ import {MessageDescriptor} from 'react-intl';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {Attachment, DeviceRoleForNewInvite, DeviceType, PhotoEXIF} from '.';
 import {PermissionResponse} from 'expo-audio';
+import {type LngLatBounds} from '@maplibre/maplibre-react-native';
 import {PhotoMetadata} from '../contexts/PersistedStores/DraftObservationStore';
 
 export type Exports = 'Observation' | 'Tracks' | 'ObservationsWithMedia';
@@ -26,7 +27,12 @@ export type InviteProps = {
 };
 
 export type HomeTabsParamsList = {
-  Map: undefined | {trackingOpen?: boolean; centerOn?: [number, number]};
+  Map:
+    | undefined
+    | {
+        trackingOpen?: boolean;
+        focus?: {center: [number, number]} | {bounds: LngLatBounds};
+      };
   Camera: undefined;
   ObservationsList: undefined;
 };
@@ -161,6 +167,7 @@ export type RootStackParamsList = {
   RemovedFromProjectBottomSheet: undefined;
   ObservationMetadata: {observationId: string};
   ObservationMapPreview: {observationId: string};
+  TrackMapPreview: {trackId: string};
   ErrorBottomSheet: {error: Error};
   BackgroundMapErrorBottomSheet: {title: string; description: string};
   AllProjects: undefined;

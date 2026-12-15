@@ -77,7 +77,7 @@ export const ObservationMapPreview: NativeNavigationComponent<
           onPress={() => {
             navigation.popTo('Home', {
               screen: 'Map',
-              params: {centerOn: [lon, lat]},
+              params: {focus: {center: [lon, lat]}},
             });
           }}
         />

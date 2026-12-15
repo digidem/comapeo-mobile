@@ -15,13 +15,12 @@ describe('Tracks - View and Edit Saved Track', () => {
   it('shows the saved track with expected observations', async () => {
     await expect($(byTextMatches('Observations'))).toBeDisplayed();
 
-    const clay = await $(byTextMatches('Clay'));
-    const gatheringSite = await $(byTextMatches('Gathering Site'));
-    const lake = await $(byTextMatches('Lake'));
-
-    await expect(clay).toBeDisplayed();
-    await expect(gatheringSite).toBeDisplayed();
-    await expect(lake).toBeDisplayed();
+    for (const category of ['Clay', 'Gathering Site', 'Lake']) {
+      const observation = await $(byTextMatches(category));
+      // The default swipe starts at the bottom edge, where the delete button is, which takes the touch as a press
+      await observation.scrollIntoView({percent: 0.5});
+      await expect(observation).toBeDisplayed();
+    }
   });
 
   it('opens edit screen and modifies the description', async () => {
@@ -46,14 +45,11 @@ describe('Tracks - View and Edit Saved Track', () => {
     const lakeObs = await $(byTextMatches('Lake'));
     await lakeObs.click();
 
-    const trackAccordian = await $(byTextMatches('Track'));
-    await expect(trackAccordian).toBeDisplayed();
+    await expect($(byTextMatches('Track'))).toBeDisplayed();
 
-    await trackAccordian.click();
-
-    await expect(
-      $(byTextMatches('[0-9]{2}:[0-9]{2}:[0-9]{2}')),
-    ).toBeDisplayed();
+    const trackDuration = await $(byTextMatches('[0-9]{2}:[0-9]{2}:[0-9]{2}'));
+    await trackDuration.scrollIntoView({percent: 0.5});
+    await expect(trackDuration).toBeDisplayed();
 
     const backBtn = await $(byResourceId('MAIN.header-back-btn'));
     await backBtn.click();

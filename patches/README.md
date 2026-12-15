@@ -8,6 +8,28 @@ A patch that edits an **Expo** module's Android sources only takes effect if tha
 Maven AARs, so otherwise the patch applies cleanly, the build succeeds, and the patched code never reaches the APK.
 Confirm with a `Task :<module>:compileDebugKotlin` line in the Gradle log.
 
+## @sentry/react-native
+
+### [Drop the unused `RCTTextView.h` import](./@sentry+react-native+8.15.1.patch)
+
+`RNSentryReplay.mm` `#import`s `React/RCTTextView.h`, a React Native internal header removed in RN 0.88 — but the
+file only ever references `RCTTextView` as the string `@"RCTTextView"` (a class-name redaction list for Session
+Replay, a feature this app doesn't use), not as a compile-time type. The import is dead code; dropping it is enough
+to build against RN 0.88.
+
+This is pinned to `8.15.1` rather than bumped, deliberately: every `@sentry/react-native` release from `8.18.0`
+onward consumes `sentry-cocoa` as a prebuilt xcframework by default on iOS, which sidesteps CocoaPods' own
+version-conflict detection. `@comapeo/core-react-native`'s `ComapeoCore.podspec` separately depends on the `Sentry`
+CocoaPod pinned to exactly `9.18.0` — by its own comment, specifically to match `@sentry/react-native`'s *source-built*
+Sentry pod version and avoid two copies of Sentry in the build. `8.15.1` is the last line whose own
+`sentry_cocoa_version` is `9.18.0`, i.e. the last version that still lines up with `ComapeoCore`'s assumption. Any
+newer `@sentry/react-native` (confirmed through `8.38.0`) builds against a different, xcframework-vendored
+sentry-cocoa alongside `ComapeoCore`'s separately-source-built `9.18.0`, and linking both gets you
+`redefinition of 'SENTRY_TRACE_HEADER'` — not a version mismatch CocoaPods can catch and refuse, since the
+xcframework path doesn't go through its dependency graph at all. Worth reporting to
+[digidem/comapeo-core-react-native](https://github.com/digidem/comapeo-core-react-native/issues); the comment in
+`ComapeoCore.podspec` describing this pin is now stale for `@sentry/react-native>=8.18.0`.
+
 ## expo-file-system
 
 ### Cache the SAF content length — fixed upstream, patch removed

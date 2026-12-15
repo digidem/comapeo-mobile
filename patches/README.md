@@ -32,15 +32,6 @@ xcframework path doesn't go through its dependency graph at all. Worth reporting
 
 ## expo-file-system
 
-### Cache the SAF content length — fixed upstream, patch removed
-
-`CountingSink.write` used to call `RequestBody.contentLength()` on every 8 KiB segment. For a `content://` URI from
-the document picker that resolves to `SAFDocumentFile.length()` — a `ContentResolver` query over binder — so a 294 MB
-upload made ~36,000 cross-process round-trips. Our patch resolved the length once instead. Upstream landed an
-equivalent fix (lazily-cached `resolvedLength`, now preferring `openFileDescriptor("r").statSize`) by expo-file-system
-58.0.18, so as of the SDK 58 upgrade this patch is gone — `patch-package` failed to apply it against the new file
-shape, and comparing the two confirmed the behavior is already there.
-
 ### [Read uploads in 64 KiB chunks](./expo-file-system+58.0.16+001+buffer-upload-reads.patch)
 
 `sink.writeAll(input.source())` makes okio pull one 8 KiB segment per read from the source file descriptor. Reading

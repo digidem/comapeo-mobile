@@ -94,11 +94,11 @@ describe('Observations - View Observations Flow', () => {
     await expect($(byResourceId('OBS.Tree-view-icon'))).toBeDisplayed();
 
     const detailsLabel = await $(byTextMatches('Details'));
-    await detailsLabel.scrollIntoView();
+    await detailsLabel.scrollIntoView({percent: 0.5});
     await expect(detailsLabel).toBeDisplayed();
 
     const notSpecified = await $(byTextMatches('Not specified'));
-    await notSpecified.scrollIntoView();
+    await notSpecified.scrollIntoView({percent: 0.5});
     await expect(notSpecified).toBeDisplayed();
 
     const backBtn = await $(byResourceId('MAIN.header-back-btn'));

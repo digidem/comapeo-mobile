@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import {parseInviteURL} from '@comapeo/core/invite-urls.js';
+import {getErrorCode, InvalidInviteURLVersion} from '@comapeo/core/errors.js';
 import {
   BLOCKED_ROLE_ID,
   COORDINATOR_ROLE_ID,
@@ -42,4 +43,15 @@ export function isInviteLinkExpired(
   now = Date.now(),
 ): boolean {
   return expiresAt <= now;
+}
+
+// A newer app can make links this version cannot read, and those are worth
+// telling apart from a malformed link so we can ask the person to update.
+export function isUnsupportedVersionLink(url: string): boolean {
+  try {
+    parseInviteURL(url);
+    return false;
+  } catch (error) {
+    return getErrorCode(error) === InvalidInviteURLVersion.code;
+  }
 }

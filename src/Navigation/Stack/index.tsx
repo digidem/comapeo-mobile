@@ -21,6 +21,7 @@ import {ErrorBottomSheet} from '../../sharedComponents/ErrorBottomSheet';
 import {InviteReceived} from '../../screens/Invites/InviteReceived';
 import {RequestToJoin} from '../../screens/Invites/RequestToJoin';
 import {JoinProject} from '../../screens/Invites/JoinProject';
+import {UpdateCoMapeo} from '../../screens/Invites/UpdateCoMapeo';
 import {InviteCanceled} from '../../screens/Invites/InviteCanceled';
 import {MetricsResetWarningBottomSheet} from '../../screens/ComapeoSettings/DataAndPrivacy/MetricsResetWarningBottomSheet';
 import {DeepLinkListener} from './DeepLinkListener';
@@ -61,13 +62,15 @@ function openSheetAction(
     | 'JoinProject'
     | 'MapReceivedBottomSheet'
     | 'RequestToJoin'
-    | 'ReviewJoinRequest',
+    | 'ReviewJoinRequest'
+    | 'UpdateCoMapeo',
   params:
     | {error: Error}
     | {inviteId: string}
     | {shareId: string}
     | ReceivedInviteLink
-    | ReceivedJoinRequest,
+    | ReceivedJoinRequest
+    | undefined,
 ) {
   const currentRoute = state.routes[state.index];
   const presentation = currentRoute
@@ -164,6 +167,11 @@ export const RootStackNavigator = () => {
               ),
             )
           }
+          navigateToUpdatePrompt={() =>
+            navigation.dispatch(
+              openSheetAction({state, descriptors}, 'UpdateCoMapeo', undefined),
+            )
+          }
         />
       )}
       {/* Wrap here so app screens get ActiveProjectProvider without a separate navigator.
@@ -234,6 +242,14 @@ export const RootStackNavigator = () => {
             <RootStack.Screen
               name="JoinProject"
               component={JoinProject}
+              options={{
+                presentation: 'card',
+                contentStyle: {backgroundColor: WHITE},
+              }}
+            />
+            <RootStack.Screen
+              name="UpdateCoMapeo"
+              component={UpdateCoMapeo}
               options={{
                 presentation: 'card',
                 contentStyle: {backgroundColor: WHITE},

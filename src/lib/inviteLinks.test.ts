@@ -1,5 +1,9 @@
 import {makeInviteURL} from '@comapeo/core/invite-urls.js';
-import {parseInviteLink, isInviteLinkExpired} from './inviteLinks';
+import {
+  parseInviteLink,
+  isInviteLinkExpired,
+  isUnsupportedVersionLink,
+} from './inviteLinks';
 import {
   BLOCKED_ROLE_ID,
   COORDINATOR_ROLE_ID,
@@ -93,5 +97,30 @@ describe('isInviteLinkExpired', () => {
   it('is true at and after the expiry', () => {
     expect(isInviteLinkExpired(invite, EXPIRES_AT)).toBe(true);
     expect(isInviteLinkExpired(invite, EXPIRES_AT + 1)).toBe(true);
+  });
+});
+
+describe('isUnsupportedVersionLink', () => {
+  const newerVersionLink = makeLink().replace(/&v=\d+$/, '&v=2');
+
+  it('is true for a link from a newer app', () => {
+    expect(isUnsupportedVersionLink(newerVersionLink)).toBe(true);
+  });
+
+  it('is false for a link this app can read', () => {
+    expect(isUnsupportedVersionLink(makeLink())).toBe(false);
+  });
+
+  it.each([
+    ['unparseable text', 'not a url at all'],
+    ['the invite page with no hash', 'https://a.comapeo.app/invite'],
+    ['a missing param', makeLink().replace(/&p=[^&]*/, '')],
+  ])('is false for %s', (_label, url) => {
+    expect(isUnsupportedVersionLink(url)).toBe(false);
+  });
+
+  it('routes a newer link to the update prompt, not the invite flow', () => {
+    expect(parseInviteLink(newerVersionLink)).toBeNull();
+    expect(isUnsupportedVersionLink(newerVersionLink)).toBe(true);
   });
 });

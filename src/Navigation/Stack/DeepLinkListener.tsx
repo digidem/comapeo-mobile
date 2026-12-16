@@ -1,6 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
 import * as Linking from 'expo-linking';
-import {parseInviteLink, type ReceivedInviteLink} from '../../lib/inviteLinks';
+import {
+  isUnsupportedVersionLink,
+  parseInviteLink,
+  type ReceivedInviteLink,
+} from '../../lib/inviteLinks';
 import {isInviteScreen, isEditingScreen} from '../../lib/screenNameChecks';
 
 // An object, not a string: tapping the same link twice has to count as two
@@ -15,9 +19,11 @@ function launchLink(): OpenedLink | null {
 export const DeepLinkListener = ({
   currentRouteName,
   navigateToReceivedLink,
+  navigateToUpdatePrompt,
 }: {
   currentRouteName: string | undefined;
   navigateToReceivedLink: (invite: ReceivedInviteLink) => void;
+  navigateToUpdatePrompt: () => void;
 }) => {
   const [link, setLink] = useState(launchLink);
   const openedLink = useRef<OpenedLink | null>(null);
@@ -49,10 +55,13 @@ export const DeepLinkListener = ({
     Linking.clearInitialURL();
 
     const invite = parseInviteLink(link.url);
-    if (!invite) return;
+    if (!invite) {
+      if (isUnsupportedVersionLink(link.url)) navigateToUpdatePrompt();
+      return;
+    }
 
     navigateToReceivedLink({...invite, url: link.url});
-  }, [link, currentRouteName, navigateToReceivedLink]);
+  }, [link, currentRouteName, navigateToReceivedLink, navigateToUpdatePrompt]);
 
   return null;
 };

@@ -179,6 +179,7 @@ export type RootStackParamsList = {
   InviteReceived: {inviteId: string};
   RequestToJoin: ReceivedInviteLink;
   JoinProject: ReceivedInviteLink;
+  UpdateCoMapeo: undefined;
   InviteSuccessfullyAccepted: {projectName: string; projectId: string};
   InviteCanceled: {projectName: string};
   RemovedFromProjectBottomSheet: undefined;

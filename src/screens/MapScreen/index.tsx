@@ -53,6 +53,7 @@ import {LowStorageBanner} from '../../sharedComponents/Storage/LowStorageBanner'
 import {useAppUsageStatsStore} from '../../contexts/AppUsageStatsContext';
 import {useShouldShowAppUsagePrompt} from '../../hooks/useShouldShowAppUsagePrompt';
 import {useTrackState} from '../../contexts/TrackStoreContext';
+import {useIsTracking} from '../../hooks/useIsTracking';
 import {
   useDraftObservationActions,
   useDraftObservationState,
@@ -427,9 +428,11 @@ function useCheckDraftObservationAndNavigate({
 
 function useCheckUnsavedTrackAndNavigate({authState}: {authState: AuthState}) {
   const {navigate} = useNavigationFromHomeTabs();
-  const hasUnsavedTrack = useTrackState(
-    state => !state.isTracking && state.locationHistory.length > 0,
+  const isTracking = useIsTracking();
+  const hasLocationHistory = useTrackState(
+    state => state.locationHistory.length > 0,
   );
+  const hasUnsavedTrack = !isTracking && hasLocationHistory;
   const trackPreset = useTrackState(state => state.preset);
 
   useFocusEffect(

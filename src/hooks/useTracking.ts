@@ -1,10 +1,8 @@
 import * as Location from 'expo-location';
 import {useCallback} from 'react';
 import {useIntl} from 'react-intl';
-import {
-  useTrackActions,
-  useTrackState,
-} from '../contexts/TrackStoreContext.tsx';
+import {useTrackActions} from '../contexts/TrackStoreContext.tsx';
+import {useIsTracking} from './useIsTracking.ts';
 import {LOCATION_TASK_NAME} from '../sharedTypes/location.ts';
 import {useNavigation} from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
@@ -20,7 +18,7 @@ export function useTracking() {
   const {setTracking, addNewLocations, clearCurrentTrack} = useTrackActions();
   const {formatMessage} = useIntl();
   const navigation = useNavigation();
-  const isTracking = useTrackState(state => state.isTracking);
+  const isTracking = useIsTracking();
   const {getNonReactiveLocation} = useNonReactiveLocationState();
 
   const startTracking = useCallback(() => {

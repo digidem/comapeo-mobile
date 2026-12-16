@@ -14,7 +14,8 @@ import {
   Position,
 } from '../../sharedTypes';
 import * as Sentry from '@sentry/react-native';
-import {useTrackActions, useTrackState} from '../../contexts/TrackStoreContext';
+import {useTrackActions} from '../../contexts/TrackStoreContext';
+import {useIsTracking} from '../../hooks/useIsTracking';
 import {Alert, AlertButton} from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
 import {defineMessages, useIntl} from 'react-intl';
@@ -82,7 +83,7 @@ export const ObservationCreateSaveButton = () => {
   const {clearDraft} = useDraftObservationActions();
   const navigation = useNavigationFromRoot();
   const {projectId} = useActiveProject();
-  const isTracking = useTrackState(state => state.isTracking);
+  const isTracking = useIsTracking();
   const queryClient = useQueryClient();
   const {formatMessage} = useIntl();
 

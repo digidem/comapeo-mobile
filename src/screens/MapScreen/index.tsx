@@ -431,7 +431,13 @@ function useCheckUnsavedTrackAndNavigate({authState}: {authState: AuthState}) {
   const hasLocationHistory = useTrackState(
     state => state.locationHistory.length > 0,
   );
-  const hasUnsavedTrack = !isTracking && hasLocationHistory;
+  const trackingSince = useTrackState(state => state.trackingSince);
+  // trackingSince is only cleared once the user explicitly ends/cancels
+  // tracking. If it's still set, the native task died in the background
+  // without the user stopping it, so useResumeTrackingOnForeground should
+  // restart it rather than this prompting the user to save a partial track.
+  const hasUnsavedTrack =
+    !isTracking && hasLocationHistory && trackingSince === null;
   const trackPreset = useTrackState(state => state.preset);
 
   useFocusEffect(

@@ -9,8 +9,10 @@ import {useTrackingActions} from '../../../hooks/useTrackingActions';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import ErrorIcon from '../../../images/Error.svg';
 import {StyleSheet, View} from 'react-native';
+import * as Sentry from '@sentry/react-native';
 import {IconTitleDescription} from '../../../sharedComponents/IconTitleDescription';
 import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
+import {toError} from '../../../utils/errors';
 
 const m = defineMessages({
   noTrackRecorded: {
@@ -40,6 +42,12 @@ export const DidNotMoveBottomSheet = ({
     cancelTracking.mutate(undefined, {
       onSuccess: () => {
         navigation.goBack();
+      },
+      onError: err => {
+        Sentry.captureException(err);
+        navigation.navigate('ErrorBottomSheet', {
+          error: toError(err, 'Tracking failed'),
+        });
       },
     });
   };

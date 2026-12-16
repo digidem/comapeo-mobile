@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+import * as Sentry from '@sentry/react-native';
 import {BottomSheetWrapper} from '../sharedComponents/BottomSheetWrapper';
 import {defineMessages, useIntl} from 'react-intl';
 import {DestructiveButton, SecondaryButton} from '../sharedComponents/Buttons';
@@ -8,6 +9,7 @@ import {useTrackingActions} from '../hooks/useTrackingActions';
 import {useTrackState} from '../contexts/TrackStoreContext';
 import {IconTitleDescription} from '../sharedComponents/IconTitleDescription';
 import {LoadingIndicator} from '../sharedComponents/LoadingIndicator';
+import {toError} from '../utils/errors';
 
 const m = defineMessages({
   recordingTracks: {
@@ -37,6 +39,13 @@ export const TrackRecordingActive = ({
     store => store.locationHistory.length > 1,
   );
 
+  function handleTrackingError(err: unknown) {
+    Sentry.captureException(err);
+    navigation.navigate('ErrorBottomSheet', {
+      error: toError(err, 'Tracking failed'),
+    });
+  }
+
   function handleStopTracks() {
     if (hasSecondPoint) {
       endTracking.mutate(undefined, {
@@ -45,12 +54,14 @@ export const TrackRecordingActive = ({
             trackAction: 'saveNew',
           });
         },
+        onError: handleTrackingError,
       });
     } else {
       cancelTracking.mutate(undefined, {
         onSuccess: () => {
           navigation.goBack();
         },
+        onError: handleTrackingError,
       });
     }
   }

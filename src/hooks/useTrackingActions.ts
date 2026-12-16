@@ -1,13 +1,14 @@
 import * as Location from 'expo-location';
 import {useMutation} from '@tanstack/react-query';
 import {useIntl} from 'react-intl';
-import {useTrackStoreActions} from '../contexts/TrackStoreContext.tsx';
+import {
+  useTrackState,
+  useTrackStoreActions,
+} from '../contexts/TrackStoreContext.tsx';
 import {useIsTracking, useInvalidateTrackingStatus} from './useIsTracking.ts';
 import {LOCATION_TASK_NAME} from '../sharedTypes/location.ts';
-import {useNavigation} from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
 import {useNonReactiveLocationState} from '../contexts/LocationContext';
-import {toError} from '../utils/errors';
 import {
   dismissTrackingNotification,
   showIOSTrackingNotification,
@@ -17,8 +18,8 @@ import {
 export function useTrackingActions() {
   const {setTrackingSince, addNewLocations, clearCurrentTrack} =
     useTrackStoreActions();
+  const trackingSince = useTrackState(store => store.trackingSince);
   const {formatMessage} = useIntl();
-  const navigation = useNavigation();
   const isTracking = useIsTracking();
   const invalidateTrackingStatus = useInvalidateTrackingStatus();
   const {getNonReactiveLocation} = useNonReactiveLocationState();
@@ -48,22 +49,32 @@ export function useTrackingActions() {
     },
     onSuccess: () => {
       if (isTracking) return; // guard above skipped the native call; nothing started
-      setTrackingSince(new Date());
+      // Only stamp a fresh start time when none is set. If trackingSince is
+      // already set, this call is resuming a track whose native task died
+      // in the background (e.g. the OS killed it) rather than the user
+      // starting a new one, so the original start time must be preserved
+      // for the timer/distance to stay continuous.
+      if (trackingSince === null) {
+        setTrackingSince(new Date());
+      }
       showIOSTrackingNotification(formatMessage).catch(err =>
         Sentry.captureException(err),
       );
     },
-    onError: err => {
-      Sentry.captureException(err);
-      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
-      navigation.navigate('ErrorBottomSheet', {
-        error: toError(err, 'Tracking failed'),
-      });
-    },
     onSettled: () => {
       // Re-reads native state rather than assuming the call above succeeded,
       // so isTracking always reflects whether recording is actually running.
-      invalidateTrackingStatus();
+      // Must be returned, not just called: per the TanStack Query docs
+      // (https://tanstack.com/query/latest/docs/framework/react/guides/mutations,
+      // "Mutation Side Effects"), a promise returned from a useMutation-level
+      // callback is awaited before the next callback runs, and useMutation-level
+      // callbacks run before any passed to .mutate(). So returning it here
+      // guarantees this refetch -- and thus a fresh isTracking -- completes
+      // before mutate.isPending flips back to false and before any onSettled
+      // passed to .mutate() runs (e.g. useResumeTrackingOnForeground's),
+      // ruling out a race where a caller sees isPending: false while isTracking
+      // is still stale.
+      return invalidateTrackingStatus();
     },
   });
 
@@ -74,13 +85,6 @@ export function useTrackingActions() {
    */
   const endTracking = useMutation({
     mutationFn: () => Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME),
-    onError: err => {
-      Sentry.captureException(err);
-      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
-      navigation.navigate('ErrorBottomSheet', {
-        error: toError(err, 'Tracking failed'),
-      });
-    },
     onSettled: () => {
       const currentLocation = getNonReactiveLocation();
       dismissTrackingNotification().catch(err => Sentry.captureException(err));
@@ -100,23 +104,20 @@ export function useTrackingActions() {
       }
 
       setTrackingSince(null);
-      invalidateTrackingStatus();
+      // Returned, not just called -- see the comment on startTracking's
+      // onSettled for why.
+      return invalidateTrackingStatus();
     },
   });
 
   const cancelTracking = useMutation({
     mutationFn: () => Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME),
-    onError: err => {
-      Sentry.captureException(err);
-      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
-      navigation.navigate('ErrorBottomSheet', {
-        error: toError(err, 'Tracking failed'),
-      });
-    },
     onSettled: () => {
       dismissTrackingNotification().catch(err => Sentry.captureException(err));
       clearCurrentTrack();
-      invalidateTrackingStatus();
+      // Returned, not just called -- see the comment on startTracking's
+      // onSettled for why.
+      return invalidateTrackingStatus();
     },
   });
 

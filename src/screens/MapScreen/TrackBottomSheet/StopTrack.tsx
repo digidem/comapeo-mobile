@@ -2,6 +2,7 @@ import {useMemo} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
 import {StyleSheet, View} from 'react-native';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import * as Sentry from '@sentry/react-native';
 
 import {useTrackState} from '../../../contexts/TrackStoreContext.tsx';
 import {usePresetsQuery} from '../../../hooks/server/presets';
@@ -10,6 +11,7 @@ import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StopTrackingIcon from '../../../images/StopTracking.svg';
 import {WARNING_RED} from '../../../lib/styles';
 import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
+import {toError} from '../../../utils/errors';
 import {TrackButton} from './TrackButton';
 import {TrackStatusLabel} from './TrackStatusLabel';
 
@@ -53,6 +55,12 @@ export const StopTrack = () => {
             trackAction: 'saveNew',
           });
         }
+      },
+      onError: err => {
+        Sentry.captureException(err);
+        navigation.navigate('ErrorBottomSheet', {
+          error: toError(err, 'Tracking failed'),
+        });
       },
     });
   }

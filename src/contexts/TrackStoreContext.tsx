@@ -23,39 +23,28 @@ export const PresetSchema = v.object({
   versionId: v.string(),
 });
 
-const TrackStateSchema = v.intersect([
-  v.object({
-    description: v.string(),
-    distance: v.number(),
-    preset: v.nullable(PresetSchema),
-    docId: v.nullable(v.string()),
-    locationHistory: v.array(
-      // TODO: Create schema for this
-      v.object({
-        latitude: v.number(),
-        longitude: v.number(),
-        timestamp: v.number(),
-      }),
-    ),
-    observationRefs: v.array(
-      // TODO: Create schema for this
-      v.object({
-        docId: v.string(),
-        versionId: v.string(),
-      }),
-    ),
-  }),
-  v.union([
+const TrackStateSchema = v.object({
+  description: v.string(),
+  distance: v.number(),
+  preset: v.nullable(PresetSchema),
+  docId: v.nullable(v.string()),
+  locationHistory: v.array(
+    // TODO: Create schema for this
     v.object({
-      isTracking: v.literal(true),
-      trackingSince: v.date(),
+      latitude: v.number(),
+      longitude: v.number(),
+      timestamp: v.number(),
     }),
+  ),
+  observationRefs: v.array(
+    // TODO: Create schema for this
     v.object({
-      isTracking: v.literal(false),
-      trackingSince: v.null(),
+      docId: v.string(),
+      versionId: v.string(),
     }),
-  ]),
-]);
+  ),
+  trackingSince: v.nullable(v.date()),
+});
 
 export type TrackState = v.InferOutput<typeof TrackStateSchema>;
 
@@ -66,7 +55,6 @@ function createInitialState(): TrackState {
   return {
     description: '',
     distance: 0,
-    isTracking: false,
     locationHistory: [],
     observationRefs: [],
     trackingSince: null,
@@ -96,11 +84,15 @@ export function createTrackStore({persist} = {persist: false}) {
             return value;
           },
         }),
-        version: 1,
+        version: 2,
         migrate: (persistedState, version): TrackState => {
           const newState = createInitialState();
 
-          if (version === 0) {
+          // Versions 0 and 1 persisted an `isTracking` flag alongside `trackingSince`.
+          // That flag is gone now (whether a track is recording is derived from the
+          // native location task instead), but the rest of an in-progress track is
+          // still worth keeping.
+          if (version === 0 || version === 1) {
             try {
               // Even if persisted state has fields that are not part of the schema,
               // Valibot will only extract the relevant fields (assuming all relevant ones pass validation).
@@ -154,19 +146,14 @@ export function createTrackStore({persist} = {persist: false}) {
       store.setState({
         description: '',
         distance: 0,
-        isTracking: false,
         locationHistory: [],
         observationRefs: [],
         trackingSince: null,
         preset: null,
       });
     },
-    setTracking: (isTracking: boolean) => {
-      store.setState(
-        isTracking
-          ? {isTracking: true, trackingSince: new Date()}
-          : {isTracking: false, trackingSince: null},
-      );
+    setTrackingSince: (trackingSince: Date | null) => {
+      store.setState({trackingSince});
     },
   };
 

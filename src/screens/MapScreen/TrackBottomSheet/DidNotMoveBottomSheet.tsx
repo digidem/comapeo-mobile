@@ -36,7 +36,7 @@ export const DidNotMoveBottomSheet = ({
   const {formatMessage} = useIntl();
   const {cancelTracking} = useTracking();
   const clearAndDismiss = () => {
-    cancelTracking();
+    cancelTracking.mutate();
     navigation.goBack();
   };
 

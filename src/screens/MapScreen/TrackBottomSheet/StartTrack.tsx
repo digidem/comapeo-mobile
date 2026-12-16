@@ -36,7 +36,7 @@ export const StartTrack = () => {
         color={COMAPEO_BLUE}
         icon={<StartTrackingIcon />}
         text={formatMessage(m.start)}
-        onPress={startTracking}
+        onPress={() => startTracking.mutate()}
       />
     </View>
   );

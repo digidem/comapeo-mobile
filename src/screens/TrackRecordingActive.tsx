@@ -37,10 +37,10 @@ export const TrackRecordingActive = ({
 
   function handleStopTracks() {
     if (hasSecondPoint) {
-      endTracking();
+      endTracking.mutate();
       navigation.replace('TrackCategoryChooser', {trackAction: 'saveNew'});
     } else {
-      cancelTracking();
+      cancelTracking.mutate();
       navigation.goBack();
     }
   }

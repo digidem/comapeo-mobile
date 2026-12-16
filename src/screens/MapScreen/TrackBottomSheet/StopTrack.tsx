@@ -43,7 +43,7 @@ export const StopTrack = () => {
     }
 
     navigation.setParams({trackingOpen: false});
-    endTracking();
+    endTracking.mutate();
 
     if (trackPresets.length === 0) {
       navigation.navigate('SaveTrack');

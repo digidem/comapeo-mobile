@@ -5,6 +5,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StartTrackingIcon from '../../../images/StartTracking.svg';
 import {COMAPEO_BLUE} from '../../../lib/styles';
+import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
 import {TrackButton} from './TrackButton';
 import {TrackStatusLabel} from './TrackStatusLabel';
 
@@ -31,13 +32,17 @@ export const StartTrack = () => {
         )}
         text={formatMessage(m.readyToRecord)}
       />
-      <TrackButton
-        testID="TRACK.start-btn"
-        color={COMAPEO_BLUE}
-        icon={<StartTrackingIcon />}
-        text={formatMessage(m.start)}
-        onPress={() => startTracking.mutate()}
-      />
+      {startTracking.isPending ? (
+        <LoadingIndicator size="large" />
+      ) : (
+        <TrackButton
+          testID="TRACK.start-btn"
+          color={COMAPEO_BLUE}
+          icon={<StartTrackingIcon />}
+          text={formatMessage(m.start)}
+          onPress={() => startTracking.mutate()}
+        />
+      )}
     </View>
   );
 };

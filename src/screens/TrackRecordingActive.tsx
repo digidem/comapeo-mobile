@@ -1,3 +1,4 @@
+import {StyleSheet} from 'react-native';
 import {BottomSheetWrapper} from '../sharedComponents/BottomSheetWrapper';
 import {defineMessages, useIntl} from 'react-intl';
 import {DestructiveButton, SecondaryButton} from '../sharedComponents/Buttons';
@@ -6,6 +7,7 @@ import Error from '../images/Error.svg';
 import {useTrackingActions} from '../hooks/useTrackingActions';
 import {useTrackState} from '../contexts/TrackStoreContext';
 import {IconTitleDescription} from '../sharedComponents/IconTitleDescription';
+import {LoadingIndicator} from '../sharedComponents/LoadingIndicator';
 
 const m = defineMessages({
   recordingTracks: {
@@ -37,11 +39,19 @@ export const TrackRecordingActive = ({
 
   function handleStopTracks() {
     if (hasSecondPoint) {
-      endTracking.mutate();
-      navigation.replace('TrackCategoryChooser', {trackAction: 'saveNew'});
+      endTracking.mutate(undefined, {
+        onSuccess: () => {
+          navigation.replace('TrackCategoryChooser', {
+            trackAction: 'saveNew',
+          });
+        },
+      });
     } else {
-      cancelTracking.mutate();
-      navigation.goBack();
+      cancelTracking.mutate(undefined, {
+        onSuccess: () => {
+          navigation.goBack();
+        },
+      });
     }
   }
 
@@ -52,18 +62,31 @@ export const TrackRecordingActive = ({
         title={formatMessage(m.recordingTracks)}
         description={formatMessage(m.warningMessage)}
       />
-      <DestructiveButton
-        fullSize={true}
-        onPress={handleStopTracks}
-        style={{marginTop: 20, alignSelf: 'center'}}
-        text={formatMessage(m.stopTracks)}
-      />
-      <SecondaryButton
-        fullSize={true}
-        onPress={() => navigation.goBack()}
-        style={{marginTop: 20, alignSelf: 'center'}}
-        text={formatMessage(m.cancel)}
-      />
+      {endTracking.isPending || cancelTracking.isPending ? (
+        <LoadingIndicator size="large" style={styles.loading} />
+      ) : (
+        <>
+          <DestructiveButton
+            fullSize={true}
+            onPress={handleStopTracks}
+            style={{marginTop: 20, alignSelf: 'center'}}
+            text={formatMessage(m.stopTracks)}
+          />
+          <SecondaryButton
+            fullSize={true}
+            onPress={() => navigation.goBack()}
+            style={{marginTop: 20, alignSelf: 'center'}}
+            text={formatMessage(m.cancel)}
+          />
+        </>
+      )}
     </BottomSheetWrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  loading: {
+    marginTop: 20,
+    alignSelf: 'center',
+  },
+});

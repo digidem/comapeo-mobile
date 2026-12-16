@@ -9,6 +9,7 @@ import {useNavigationFromHomeTabs} from '../../../hooks/useNavigationWithTypes.t
 import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StopTrackingIcon from '../../../images/StopTracking.svg';
 import {WARNING_RED} from '../../../lib/styles';
+import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
 import {TrackButton} from './TrackButton';
 import {TrackStatusLabel} from './TrackStatusLabel';
 
@@ -43,13 +44,17 @@ export const StopTrack = () => {
     }
 
     navigation.setParams({trackingOpen: false});
-    endTracking.mutate();
-
-    if (trackPresets.length === 0) {
-      navigation.navigate('SaveTrack');
-    } else {
-      navigation.navigate('TrackCategoryChooser', {trackAction: 'saveNew'});
-    }
+    endTracking.mutate(undefined, {
+      onSuccess: () => {
+        if (trackPresets.length === 0) {
+          navigation.navigate('SaveTrack');
+        } else {
+          navigation.navigate('TrackCategoryChooser', {
+            trackAction: 'saveNew',
+          });
+        }
+      },
+    });
   }
 
   return (
@@ -60,13 +65,17 @@ export const StopTrack = () => {
         )}
         text={formatMessage(m.recording)}
       />
-      <TrackButton
-        testID="TRACK.end-btn"
-        color={WARNING_RED}
-        icon={<StopTrackingIcon />}
-        text={formatMessage(m.end)}
-        onPress={finishTracking}
-      />
+      {endTracking.isPending ? (
+        <LoadingIndicator size="large" />
+      ) : (
+        <TrackButton
+          testID="TRACK.end-btn"
+          color={WARNING_RED}
+          icon={<StopTrackingIcon />}
+          text={formatMessage(m.end)}
+          onPress={finishTracking}
+        />
+      )}
     </View>
   );
 };

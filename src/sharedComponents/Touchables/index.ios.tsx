@@ -1,6 +1,6 @@
 import {TouchableHighlight, TouchableHighlightProps} from 'react-native';
 
-export {Touchable, TouchableHighlight, TouchableOpacity} from 'react-native';
+export {TouchableHighlight, TouchableOpacity} from 'react-native';
 
 const TouchableNativeFeedback = (props: TouchableHighlightProps) => (
   <TouchableHighlight {...props} />

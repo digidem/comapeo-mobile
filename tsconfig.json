@@ -5,11 +5,12 @@
     "skipLibCheck": true,
     "module": "esnext",
     "noUncheckedIndexedAccess": true,
+    "types": ["jest", "node"],
     "paths": {
       "*": ["./node_modules/@digidem/types/vendor/*/index.d.ts"]
     }
   },
-  "include": ["src/**/*", "app.config.js"],
+  "include": ["src/**/*", "app.config.ts", "app.config.test.ts"],
   "exclude": [
     "node_modules",
     "metro.config.js",

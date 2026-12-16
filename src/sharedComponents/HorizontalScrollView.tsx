@@ -1,6 +1,6 @@
 import {useFocusEffect} from '@react-navigation/native';
 import {type ReactNode, useCallback, useRef, useState} from 'react';
-import {ScrollView, StyleSheet} from 'react-native';
+import {ScrollView, type ScrollViewInstance, StyleSheet} from 'react-native';
 import {calculateItemWidthForScrollView} from '../lib/calculateItemWidthForScrollView';
 import {ViewStyleProp} from '../sharedTypes';
 
@@ -19,7 +19,7 @@ export const HorizontalScrollView = ({
   shouldShowLastItems,
   containerStyle,
 }: HorizontalMediaScrollViewProps) => {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
 
   useFocusEffect(

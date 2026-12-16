@@ -21,6 +21,22 @@ jest.mock('./translations/index', () => {
     ),
   };
 });
+// reanimated 4.7's native initializers call UI-thread primitives (worklets'
+// runOnUISync, reanimated's own setCSSEventHandler, ...) eagerly at module
+// load, none of which the resolver-based "run the real library against
+// worklets' web stub" setup this used to use (via reanimated's setUpTests())
+// supports — each one either throws or is simply unimplemented off-device.
+// No test here exercises reanimated's actual computed animation values, so
+// use its own official jest mock instead of the real library.
+jest.mock('react-native-reanimated', () =>
+  jest.requireActual('react-native-reanimated/mock'),
+);
+// react-native-gesture-handler also calls into worklets' UI-thread
+// primitives directly (installUIRuntimeBindings), hitting the same
+// web-stub throws; give it the full mock too.
+jest.mock('react-native-worklets', () =>
+  jest.requireActual('react-native-worklets/lib/module/mock'),
+);
 import 'react-native-gesture-handler/jestSetup';
 import mockNetInfo from '@react-native-community/netinfo/jest/netinfo-mock.js';
 import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
@@ -31,9 +47,6 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
 import {NativeModules} from 'react-native';
-import {setUpTests} from 'react-native-reanimated';
-
-setUpTests();
 
 // Module resolution error when using expo/winter. See: https://github.com/expo/expo/issues/36831#issuecomment-3107047371
 jest.mock('expo/src/winter/ImportMetaRegistry', () => ({

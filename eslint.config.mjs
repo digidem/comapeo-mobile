@@ -33,11 +33,18 @@ const gitExcludePath = path.join(
 const toolingConfig = pluginTs.config({
   name: 'tooling',
   files: [
-    '*.config.{js,mjs,cjs}',
+    '*.config.{js,mjs,cjs,ts}',
     'scripts/*.{js,mjs,cjs}',
     'expo-config-plugins/*.{js,mjs,cjs}',
     'expo-config-plugins/**/*.{js,mjs,cjs}',
   ],
+  extends: [pluginTs.configs.recommended],
+  rules: {
+    // Config files are evaluated directly by ts-node/Metro, outside our
+    // bundler, so they legitimately use require() for things like reading
+    // package.json fresh at config time.
+    '@typescript-eslint/no-require-imports': 'off',
+  },
   languageOptions: {
     globals: {
       ...globals.node,

@@ -1,7 +1,6 @@
 import {applicationId} from 'expo-application';
 
-export type AppVariant =
-  'development' | 'releaseCandidate' | 'production' | 'preRelease';
+import type {AppVariant} from './appVariantSchema';
 
 export const APP_VARIANT: AppVariant = applicationId?.endsWith('.dev')
   ? 'development'

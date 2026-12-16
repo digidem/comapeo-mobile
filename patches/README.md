@@ -8,24 +8,36 @@ A patch that edits an **Expo** module's Android sources only takes effect if tha
 Maven AARs, so otherwise the patch applies cleanly, the build succeeds, and the patched code never reaches the APK.
 Confirm with a `Task :<module>:compileDebugKotlin` line in the Gradle log.
 
+## @sentry/react-native
+
+### [Drop the unused `RCTTextView.h` import](./@sentry+react-native+8.15.1.patch)
+
+`RNSentryReplay.mm` `#import`s `React/RCTTextView.h`, a React Native internal header removed in RN 0.88 — but the
+file only ever references `RCTTextView` as the string `@"RCTTextView"` (a class-name redaction list for Session
+Replay, a feature this app doesn't use), not as a compile-time type. The import is dead code; dropping it is enough
+to build against RN 0.88.
+
+This is pinned to `8.15.1` rather than bumped, deliberately: every `@sentry/react-native` release from `8.18.0`
+onward consumes `sentry-cocoa` as a prebuilt xcframework by default on iOS, which sidesteps CocoaPods' own
+version-conflict detection. `@comapeo/core-react-native`'s `ComapeoCore.podspec` separately depends on the `Sentry`
+CocoaPod pinned to exactly `9.18.0` — by its own comment, specifically to match `@sentry/react-native`'s *source-built*
+Sentry pod version and avoid two copies of Sentry in the build. `8.15.1` is the last line whose own
+`sentry_cocoa_version` is `9.18.0`, i.e. the last version that still lines up with `ComapeoCore`'s assumption. Any
+newer `@sentry/react-native` (confirmed through `8.38.0`) builds against a different, xcframework-vendored
+sentry-cocoa alongside `ComapeoCore`'s separately-source-built `9.18.0`, and linking both gets you
+`redefinition of 'SENTRY_TRACE_HEADER'` — not a version mismatch CocoaPods can catch and refuse, since the
+xcframework path doesn't go through its dependency graph at all. Worth reporting to
+[digidem/comapeo-core-react-native](https://github.com/digidem/comapeo-core-react-native/issues); the comment in
+`ComapeoCore.podspec` describing this pin is now stale for `@sentry/react-native>=8.18.0`.
+
 ## expo-file-system
 
-### [Cache the SAF content length](./expo-file-system+56.0.8+001+cache-saf-content-length.patch)
-
-`CountingSink.write` called `RequestBody.contentLength()` on every 8 KiB segment. For a `content://` URI from the
-document picker that resolves to `SAFDocumentFile.length()` — a `ContentResolver` query over binder — so a 294 MB
-upload made ~36,000 cross-process round-trips. Importing a custom map ran at 1.8 MB/s and looked like a hang on
-low-end phones. The length is now resolved once, both in `CountingRequestBody` and in the `UnifiedFileInterface`
-request body. The same import drops to ~3.1 s (~96 MB/s). Android only; iOS uploads via
-`URLSession.uploadTask(fromFile:)`.
-
-### [Read uploads in 64 KiB chunks](./expo-file-system+56.0.8+002+buffer-upload-reads.patch)
+### [Read uploads in 64 KiB chunks](./expo-file-system+58.0.16+001+buffer-upload-reads.patch)
 
 `sink.writeAll(input.source())` makes okio pull one 8 KiB segment per read from the source file descriptor. Reading
 64 KiB at a time cuts read syscalls eightfold on the content-provider fd. Worth ~13% of app-process CPU during an
-import; it does not move wall-clock on an emulator that is not CPU-bound, but should on a constrained phone.
-
-Both fixes are unreleased upstream as of expo-file-system 57.0.1.
+import; it does not move wall-clock on an emulator that is not CPU-bound, but should on a constrained phone. Still
+not present upstream as of expo-file-system 58.0.18; re-ported onto the new file shape for the SDK 58 upgrade.
 
 ## react-native-confirmation-code-field
 
@@ -35,6 +47,26 @@ Fixes a bug in the `MaskSymbol` component where the mask (`*`) briefly un-hides 
 `visibleFlag` to `false` immediately, preventing the undesired flicker.
 
 See: [Reviewer context](https://github.com/digidem/comapeo-mobile/pull/1225).
+
+## react-native-progress
+
+### [Fix `Bar`/`Circle` style prop types](./react-native-progress+5.0.1.patch)
+
+The bundled `index.d.ts` types `DefaultPropTypes` as extending `ViewProperties`, a `react-native` alias removed as
+part of its SDK 58 "Strict TypeScript API" cleanup. With `ViewProperties` unresolvable, `DefaultPropTypes` silently
+lost every prop it only had via that extends clause, including `style` — so passing `style` to `<Bar>` or `<Circle>`
+became a type error. Type-only patch: aliases the import to `ViewProps`, the current equivalent. No runtime change.
+
+## react-native-reanimated
+
+### [Don't call `setCSSEventHandler` under Jest](./react-native-reanimated+4.7.1.patch)
+
+`initializeReanimatedModule` (new in 4.7, called eagerly at module load) unconditionally calls `setCSSEventHandler`.
+Under Jest there's no native module, so it resolves to `JSReanimated`, the JS-only fallback — which doesn't implement
+`setCSSEventHandler` and throws `[Reanimated] 'setCSSEventHandler' is not available in JSReanimated`, crashing every
+test file that imports reanimated (even via its own official `react-native-reanimated/mock`, which still pulls in
+real `./index`). Skips the call when `IS_JEST`, the same guard the library already uses elsewhere for this exact
+situation (see `mappers.ts`, `mutables.ts`).
 
 ## react-native-vision-camera
 

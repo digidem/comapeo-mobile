@@ -85,7 +85,7 @@ On iOS a touchable that is `accessible=true` (the default, or forced by an expli
 
 ### E. `backend-or-timing` — cold-restart races + permission gates
 
-- **`terminateApp/activateApp('com.comapeo.rc')` + fixed `driver.pause(2000)` then immediate assert** — the `@comapeo/core-react-native` backend re-inits on cold start and can race the assert. Bundle id `com.comapeo.rc` is **confirmed correct on iOS** (`ios/CoMapeoRC.xcodeproj/project.pbxproj:492`, `wdio.ios.config.js:32`) — NOT a mismatch, purely timing. Replace fixed pauses with `waitUntil(MAIN.map-screen)` / readiness signal.
+- **`terminateApp/activateApp('app.comapeo.rc')` + fixed `driver.pause(2000)` then immediate assert** — the `@comapeo/core-react-native` backend re-inits on cold start and can race the assert. Bundle id `app.comapeo.rc` is **confirmed correct on iOS** (`ios/CoMapeoRC.xcodeproj/project.pbxproj:492`, `wdio.ios.config.js:32`) — NOT a mismatch, purely timing. Replace fixed pauses with `waitUntil(MAIN.map-screen)` / readiness signal.
   - onboarding `map-on-your-own-intro.test.ts:49-54` (gates exchange, settings, team, solo-project, multiple-projects, audio)
   - passcode `obscure-mode.test.ts:24-27,74-77`, `check-passcode-requirements.test.ts:28-31,66-68` (also persisted security state must survive restart)
   - observations `restart-navigation.test.ts:8-9,22-23,36-37,78-79`

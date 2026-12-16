@@ -1,9 +1,8 @@
 import {type ReactNode, useCallback} from 'react';
 import {
-  NativeSyntheticEvent,
   StyleSheet,
   TextInput,
-  TextInputEndEditingEventData,
+  TextInputEndEditingEvent,
   View,
 } from 'react-native';
 import {FormattedMessage, defineMessages, useIntl} from 'react-intl';
@@ -91,9 +90,7 @@ export const DmsInputGroup = ({
 
   const formatInputValue =
     (unit: DmsUnit) =>
-    ({
-      nativeEvent: {text},
-    }: NativeSyntheticEvent<TextInputEndEditingEventData>) => {
+    ({nativeEvent: {text}}: TextInputEndEditingEvent) => {
       const formatted = parseNumber(text);
       if (formatted !== undefined) {
         updateCoordinateCallback(unit)(formatted.toString());

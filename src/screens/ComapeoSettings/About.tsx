@@ -1,5 +1,4 @@
-import {ScrollView} from 'react-native-gesture-handler';
-import {View, StyleSheet, Linking} from 'react-native';
+import {View, ScrollView, StyleSheet, Linking} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 
 import {List, ListItem, ListItemText} from '../../sharedComponents/List';

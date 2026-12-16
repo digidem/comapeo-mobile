@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {KeyboardAvoidingView} from 'react-native';
+import {KeyboardAvoidingView, type TextInputInstance} from 'react-native';
 import {defineMessages, useIntl} from 'react-intl';
 import {useBlurOnFulfill} from 'react-native-confirmation-code-field';
 
@@ -59,7 +59,10 @@ export const InputPasscode = ({
 
   useEffect(() => {
     if (error) {
-      inputRef.current?.focus();
+      // useBlurOnFulfill's generic defaults to the TextInput component type,
+      // which (as of RN 0.88's stricter types) no longer exposes instance
+      // methods; the ref it returns is a real TextInputInstance at runtime.
+      (inputRef.current as TextInputInstance | null)?.focus();
     }
   }, [error, inputRef]);
 

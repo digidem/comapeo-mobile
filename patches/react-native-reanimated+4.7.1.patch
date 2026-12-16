@@ -1,0 +1,25 @@
+diff --git a/node_modules/react-native-reanimated/src/initializers.native.ts b/node_modules/react-native-reanimated/src/initializers.native.ts
+index f56b5ac..ec9a78e 100644
+--- a/node_modules/react-native-reanimated/src/initializers.native.ts
++++ b/node_modules/react-native-reanimated/src/initializers.native.ts
+@@ -5,6 +5,7 @@ import {
+   toggleSlowAnimationsOnUIRuntime,
+ } from 'react-native-worklets';
+ 
++import { IS_JEST } from './common';
+ import { cssCallbacksRegistry, setCSSEventHandler } from './css/native';
+ import { initSvgCssSupport } from './css/svg';
+ import { getStaticFeatureFlag } from './featureFlags';
+@@ -18,7 +19,11 @@ export function initializeReanimatedModule(
+       '[Reanimated] Tried to initialize Reanimated without a valid ReanimatedModule'
+     );
+   }
+-  setCSSEventHandler((events) => cssCallbacksRegistry.dispatch(events));
++  // JSReanimated (the fallback used when no native module is registered,
++  // e.g. under Jest) doesn't implement setCSSEventHandler and throws.
++  if (!IS_JEST) {
++    setCSSEventHandler((events) => cssCallbacksRegistry.dispatch(events));
++  }
+   if (getStaticFeatureFlag('EXPERIMENTAL_CSS_ANIMATIONS_FOR_SVG_COMPONENTS')) {
+     initSvgCssSupport();
+   }

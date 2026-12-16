@@ -41,7 +41,7 @@ The next version of Mapeo Mobile
         ```
 
    2. Generate the native code
-      - This project uses [Expo Prebuild](https://docs.expo.dev/workflow/prebuild/) for generating the relevant native code. If you update [`app.json`](./app.json) or [`app.config.js`](./app.config.js), or install/update any dependencies that provide native code, you should run the following command to make sure the project is up-to-date:
+      - This project uses [Expo Prebuild](https://docs.expo.dev/workflow/prebuild/) for generating the relevant native code. If you update [`app.config.ts`](./app.config.ts), or install/update any dependencies that provide native code, you should run the following command to make sure the project is up-to-date:
 
       ```sh
       npx expo prebuild

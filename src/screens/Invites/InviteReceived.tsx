@@ -16,7 +16,7 @@ import {LoadingIndicator} from '../../sharedComponents/LoadingIndicator';
 import * as Sentry from '@sentry/react-native';
 import {useListenToInviteCancel} from '../../hooks/useListenToInviteCancel';
 import {BLACK, NEW_DARK_GREY, VERY_LIGHT_GREY} from '../../lib/styles';
-import {useTracking} from '../../hooks/useTracking';
+import {useIsTracking} from '../../hooks/useIsTracking.ts';
 import GraphIcon from '../../images/Graph.svg';
 import CollaborateIcon from '../../images/ProjectParticipant.svg';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -67,7 +67,7 @@ export const InviteReceived = ({
   const acceptInvite = useAcceptInvite();
   const rejectInvite = useRejectInvite();
   const createProject = useCreateProject();
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
   const {data: allProjects} = useManyProjects();
 
   const hasDefaultProject = allProjects.some(proj => !proj.name);

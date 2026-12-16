@@ -76,6 +76,10 @@ export function useTracking() {
     mutationFn: () => Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME),
     onError: err => {
       Sentry.captureException(err);
+      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
+      navigation.navigate('ErrorBottomSheet', {
+        error: toError(err, 'Tracking failed'),
+      });
     },
     onSettled: () => {
       const currentLocation = getNonReactiveLocation();
@@ -104,6 +108,10 @@ export function useTracking() {
     mutationFn: () => Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME),
     onError: err => {
       Sentry.captureException(err);
+      // @ts-expect-error - this is a typing issue, we are using the non-strongly typed hook as this can technically be used in any screen. But regardless of the screen, we want to show the error bottom sheet.
+      navigation.navigate('ErrorBottomSheet', {
+        error: toError(err, 'Tracking failed'),
+      });
     },
     onSettled: () => {
       dismissTrackingNotification().catch(err => Sentry.captureException(err));
@@ -113,7 +121,6 @@ export function useTracking() {
   });
 
   return {
-    isTracking,
     startTracking,
     endTracking,
     cancelTracking,

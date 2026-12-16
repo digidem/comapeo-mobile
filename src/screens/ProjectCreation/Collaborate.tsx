@@ -10,7 +10,7 @@ import JoinProjectIcon from '../../images/ProjectParticipant.svg';
 import StartNewIcon from '../../images/ProjectCoordinator.svg';
 import InviteDevices from '../../images/AddPerson.svg';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText';
-import {useTracking} from '../../hooks/useTracking';
+import {useIsTracking} from '../../hooks/useIsTracking.ts';
 
 const m = defineMessages({
   title: {
@@ -38,7 +38,7 @@ export const Collaborate: NativeNavigationComponent<'Collaborate'> = ({
   const {projectId} = useActiveProject();
   const projectDetails = useProjectRoleAndDetails(projectId);
   const {role} = projectDetails;
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
 
   return (
     <View style={styles.content}>

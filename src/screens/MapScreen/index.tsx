@@ -39,7 +39,6 @@ import {useLocationState} from '../../contexts/LocationContext';
 import {getCoords} from '../../lib/coordinateFormat';
 import {getLocationStatus} from '../../lib/utils';
 import {useGetProviderStatus} from '../../hooks/useGetProviderStatus';
-import {useTracking} from '../../hooks/useTracking';
 import {UserTooltipMarker} from './CurrentTrack/UserTooltipMarker';
 import {useNonReactiveSavedLocation} from '../../contexts/SavedLocationContext';
 import {useResetMapLayout} from '../../hooks/useResetMapLayout';
@@ -122,7 +121,7 @@ export const MapScreen = ({
   const {dimensions, mapKey, onLayout} = useResetMapLayout();
   const {createDraft} = useDraftObservationActions();
   const {navigate} = useNavigationFromHomeTabs();
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
   const location = useLocationState(store =>
     isTracking ? store.location : store.throttledMapLocation,
   );

@@ -185,7 +185,7 @@ export function useTrackState<T>(selector?: (state: TrackState) => T) {
   return useStore(instance, selector!);
 }
 
-export function useTrackActions() {
+export function useTrackStoreActions() {
   const {actions} = useTrackStoreContext();
   return actions;
 }

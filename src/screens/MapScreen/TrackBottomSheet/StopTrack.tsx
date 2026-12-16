@@ -6,7 +6,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {useTrackState} from '../../../contexts/TrackStoreContext.tsx';
 import {usePresetsQuery} from '../../../hooks/server/presets';
 import {useNavigationFromHomeTabs} from '../../../hooks/useNavigationWithTypes.ts';
-import {useTracking} from '../../../hooks/useTracking.ts';
+import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StopTrackingIcon from '../../../images/StopTracking.svg';
 import {WARNING_RED} from '../../../lib/styles';
 import {TrackButton} from './TrackButton';
@@ -25,7 +25,7 @@ const m = defineMessages({
 
 export const StopTrack = () => {
   const {formatMessage} = useIntl();
-  const {endTracking} = useTracking();
+  const {endTracking} = useTrackingActions();
   const navigation = useNavigationFromHomeTabs();
   const {data: presets} = usePresetsQuery();
   const hasSecondPoint = useTrackState(

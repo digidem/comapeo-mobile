@@ -5,7 +5,7 @@ import {
   DestructiveButton,
 } from '../../../sharedComponents/Buttons';
 import {NativeRootNavigationProps} from '../../../sharedTypes/navigation';
-import {useTracking} from '../../../hooks/useTracking';
+import {useTrackingActions} from '../../../hooks/useTrackingActions';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import ErrorIcon from '../../../images/Error.svg';
 import {StyleSheet, View} from 'react-native';
@@ -34,7 +34,7 @@ export const DidNotMoveBottomSheet = ({
   navigation,
 }: NativeRootNavigationProps<'DidNotMoveBottomSheet'>) => {
   const {formatMessage} = useIntl();
-  const {cancelTracking} = useTracking();
+  const {cancelTracking} = useTrackingActions();
   const clearAndDismiss = () => {
     cancelTracking.mutate();
     navigation.goBack();

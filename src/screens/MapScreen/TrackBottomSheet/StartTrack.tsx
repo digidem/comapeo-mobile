@@ -2,7 +2,7 @@ import {defineMessages, useIntl} from 'react-intl';
 import {StyleSheet, View} from 'react-native';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 
-import {useTracking} from '../../../hooks/useTracking.ts';
+import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StartTrackingIcon from '../../../images/StartTracking.svg';
 import {COMAPEO_BLUE} from '../../../lib/styles';
 import {TrackButton} from './TrackButton';
@@ -21,7 +21,7 @@ const m = defineMessages({
 
 export const StartTrack = () => {
   const {formatMessage} = useIntl();
-  const {startTracking} = useTracking();
+  const {startTracking} = useTrackingActions();
 
   return (
     <View style={styles.container}>

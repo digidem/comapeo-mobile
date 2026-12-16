@@ -6,7 +6,7 @@ import {
   createTrackStore,
   type TrackStore,
   TrackStoreProvider,
-  useTrackActions,
+  useTrackStoreActions,
   useTrackState,
   PresetSchema,
 } from './TrackStoreContext';
@@ -67,12 +67,12 @@ describe('useTrackState()', () => {
   });
 });
 
-describe('useTrackActions()', () => {
+describe('useTrackStoreActions()', () => {
   test('setTrackingSince()', async () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -113,7 +113,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -142,7 +142,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -183,7 +183,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -209,7 +209,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {

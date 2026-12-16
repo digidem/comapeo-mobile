@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import {useMutation} from '@tanstack/react-query';
 import {useIntl} from 'react-intl';
-import {useTrackActions} from '../contexts/TrackStoreContext.tsx';
+import {useTrackStoreActions} from '../contexts/TrackStoreContext.tsx';
 import {useIsTracking, useInvalidateTrackingStatus} from './useIsTracking.ts';
 import {LOCATION_TASK_NAME} from '../sharedTypes/location.ts';
 import {useNavigation} from '@react-navigation/native';
@@ -14,9 +14,9 @@ import {
   trackingNotificationMessages,
 } from '../lib/trackingNotification';
 
-export function useTracking() {
+export function useTrackingActions() {
   const {setTrackingSince, addNewLocations, clearCurrentTrack} =
-    useTrackActions();
+    useTrackStoreActions();
   const {formatMessage} = useIntl();
   const navigation = useNavigation();
   const isTracking = useIsTracking();

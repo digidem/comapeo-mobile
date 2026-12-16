@@ -3,7 +3,7 @@ import {defineMessages, useIntl} from 'react-intl';
 import {DestructiveButton, SecondaryButton} from '../sharedComponents/Buttons';
 import {NativeRootNavigationProps} from '../sharedTypes/navigation';
 import Error from '../images/Error.svg';
-import {useTracking} from '../hooks/useTracking';
+import {useTrackingActions} from '../hooks/useTrackingActions';
 import {useTrackState} from '../contexts/TrackStoreContext';
 import {IconTitleDescription} from '../sharedComponents/IconTitleDescription';
 
@@ -30,7 +30,7 @@ export const TrackRecordingActive = ({
   navigation,
 }: NativeRootNavigationProps<'TrackRecordingActive'>) => {
   const {formatMessage} = useIntl();
-  const {endTracking, cancelTracking} = useTracking();
+  const {endTracking, cancelTracking} = useTrackingActions();
   const hasSecondPoint = useTrackState(
     store => store.locationHistory.length > 1,
   );

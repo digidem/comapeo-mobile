@@ -14,7 +14,7 @@ import {
   Position,
 } from '../../sharedTypes';
 import * as Sentry from '@sentry/react-native';
-import {useTrackActions} from '../../contexts/TrackStoreContext';
+import {useTrackStoreActions} from '../../contexts/TrackStoreContext';
 import {useIsTracking} from '../../hooks/useIsTracking';
 import {Alert, AlertButton} from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
@@ -103,7 +103,7 @@ export const ObservationCreateSaveButton = () => {
       projectId,
     });
 
-  const {addNewObservation: addNewTrackObservation} = useTrackActions();
+  const {addNewObservation: addNewTrackObservation} = useTrackStoreActions();
 
   const isLoading =
     photoAttachmentStatus === 'pending' ||

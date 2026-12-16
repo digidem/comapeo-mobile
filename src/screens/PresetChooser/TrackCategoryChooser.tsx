@@ -1,7 +1,7 @@
 import {useLayoutEffect} from 'react';
 import {View, StyleSheet} from 'react-native';
 import {defineMessages} from 'react-intl';
-import {useTrackActions} from '../../contexts/TrackStoreContext';
+import {useTrackStoreActions} from '../../contexts/TrackStoreContext';
 import {CategoryGrid} from './CategoryGrid';
 import {NativeNavigationComponent} from '../../sharedTypes/navigation';
 import {WHITE} from '../../lib/styles';
@@ -21,7 +21,7 @@ export const TrackCategoryChooser: NativeNavigationComponent<
   'TrackCategoryChooser'
 > = ({navigation, route}) => {
   const trackPresets = useTrackPresets();
-  const {setTrackPreset} = useTrackActions();
+  const {setTrackPreset} = useTrackStoreActions();
 
   const handleSelect = (preset: Preset) => {
     if (route.params.trackAction === 'saveNew') {

@@ -11,7 +11,7 @@ import {
   SecondaryButton,
 } from '../../sharedComponents/Buttons';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes';
-import {useTrackActions} from '../../contexts/TrackStoreContext';
+import {useTrackStoreActions} from '../../contexts/TrackStoreContext';
 
 const m = defineMessages({
   discardTitle: {
@@ -38,7 +38,7 @@ const m = defineMessages({
 export const ConfirmDiscardTrackBottomSheet = () => {
   const {formatMessage: t} = useIntl();
   const navigation = useNavigationFromRoot();
-  const {clearCurrentTrack} = useTrackActions();
+  const {clearCurrentTrack} = useTrackStoreActions();
 
   function handleDiscard() {
     clearCurrentTrack();

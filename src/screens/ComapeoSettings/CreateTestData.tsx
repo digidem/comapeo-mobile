@@ -10,6 +10,7 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   ToastAndroid,
   View,
 } from 'react-native';
@@ -223,7 +224,7 @@ const NumberInput = ({
   onBlur?: () => void;
   onChange?: (value: number | undefined) => void;
   value?: number;
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 }) => {
   return (
     <TextInput

@@ -125,7 +125,11 @@ function createDraftObservationLocationUpdator({
   locationPermissionGranted: boolean;
   providerStatusRef: RefObject<LocationProviderStatus | undefined>;
 }) {
-  let appState: AppStateStatus = AppState.currentState;
+  // AppState.currentState is typed as a raw nullable string since it reflects
+  // whatever the native side reports before the first 'change' event; 'active'
+  // matches prior behavior where this was assumed non-null at app start.
+  let appState: AppStateStatus =
+    (AppState.currentState as AppStateStatus | null | undefined) ?? 'active';
   let isNewlyCreatedDraftInStore = isNewlyCreatedDraft(
     draftObservationStore.instance.getState(),
   );

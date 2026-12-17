@@ -1,5 +1,5 @@
 import {useCallback, useEffect} from 'react';
-import {CommonActions, useNavigationState} from '@react-navigation/native';
+import {useNavigationState} from '@react-navigation/native';
 import {
   useOwnRoleInProject,
   useProjectOwnRoleChangeListener,
@@ -9,6 +9,7 @@ import type {RoleChangeEvent} from '@comapeo/core';
 import {BLOCKED_ROLE_ID} from '../sharedTypes';
 import {useNavigationFromHomeTabs} from '../hooks/useNavigationWithTypes';
 import {useActiveProject} from '../contexts/ActiveProjectContext';
+import {resetAboveHome} from '../lib/resetAboveHome';
 
 export const ProjectRemovalListener = () => {
   const {projectId} = useActiveProject();
@@ -24,10 +25,7 @@ export const ProjectRemovalListener = () => {
 
   const dispatchToRemovedProjectBottomSheet = useCallback(() => {
     navigation.dispatch(
-      CommonActions.reset({
-        index: 1,
-        routes: [{name: 'Home'}, {name: 'RemovedFromProjectBottomSheet'}],
-      }),
+      resetAboveHome([{name: 'RemovedFromProjectBottomSheet'}]),
     );
   }, [navigation]);
 

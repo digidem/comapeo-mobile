@@ -100,13 +100,18 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
       <>
         {/* check lat and lon are undefined. We cannot do `!lat && !lon` as 0 is a valid number but a falsy value */}
         {lat !== undefined && lon !== undefined && (
-          <InsetMapView
-            accuracy={metadata?.position?.coords.accuracy}
-            observationId={observationId}
-            lat={lat}
-            lon={lon}
-            color={preset?.color}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('ObservationMapPreview', {observationId});
+            }}>
+            <InsetMapView
+              accuracy={metadata?.position?.coords.accuracy}
+              observationId={observationId}
+              lat={lat}
+              lon={lon}
+              color={preset?.color}
+            />
+          </TouchableOpacity>
         )}
         <TouchableOpacity
           accessibilityLabel="Open Observation Metadata"

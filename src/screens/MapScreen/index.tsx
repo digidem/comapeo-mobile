@@ -1,4 +1,5 @@
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {OBSERVATION_MAP_ZOOM, TRACK_FIT_PADDING} from '../../constants';
 import {defineMessages, useIntl} from 'react-intl';
 import {
   Camera,
@@ -117,6 +118,7 @@ export const MapScreen = ({
   navigation,
 }: NativeHomeTabsNavigationProps<'Map'>) => {
   const trackBottomSheetOpen = route.params?.trackingOpen;
+  const focus = route.params?.focus;
   const [zoomForScaleBar, setZoomForScaleBar] = useState(DEFAULT_ZOOM);
   const {dimensions, mapKey, onLayout} = useResetMapLayout();
   const {createDraft} = useDraftObservationActions();
@@ -210,6 +212,32 @@ export const MapScreen = ({
       };
     }, [navigation]),
   );
+
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [shownFocus, setShownFocus] = useState(focus);
+  if (focus !== shownFocus) {
+    setShownFocus(focus);
+    if (focus) setFollowing(false);
+  }
+
+  useEffect(() => {
+    if (!focus) return;
+    if ('center' in focus) {
+      cameraRef.current?.flyTo({
+        center: focus.center,
+        zoom: OBSERVATION_MAP_ZOOM,
+      });
+    } else {
+      cameraRef.current?.fitBounds(focus.bounds, {
+        padding: {
+          top: TRACK_FIT_PADDING,
+          right: TRACK_FIT_PADDING,
+          bottom: TRACK_FIT_PADDING,
+          left: TRACK_FIT_PADDING,
+        },
+      });
+    }
+  }, [focus]);
 
   const handleAddPress = () => {
     createDraft();

@@ -16,6 +16,7 @@ jobs:
       build_sha: ${{ steps.pr_shas.outputs.build_sha }}
       pr_head_sha: ${{ steps.pr_shas.outputs.pr_head_sha }}
       is_admin: ${{ steps.check_admin.outputs.is_admin }}
+      head_ref: ${{ steps.pr_shas.outputs.head_ref }}
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
@@ -48,6 +49,8 @@ jobs:
           PR_NUMBER=${{ github.event.issue.number }}
           pr_head_sha=$(gh pr view $PR_NUMBER -q .headRefOid --json headRefOid)
           build_sha=$(gh pr view $PR_NUMBER --json potentialMergeCommit --jq .potentialMergeCommit.oid)
+          head_ref=$(gh pr view $PR_NUMBER -q .headRefName --json headRefName)
+          echo "head_ref=$head_ref" >> $GITHUB_OUTPUT
           echo "build_sha=$build_sha" >> $GITHUB_OUTPUT
           echo "pr_head_sha=$pr_head_sha" >> $GITHUB_OUTPUT
 
@@ -60,4 +63,5 @@ jobs:
       pr_number: ${{ github.event.issue.number }}
       pr_head_sha: ${{ needs.check_comment.outputs.pr_head_sha }}
       build_sha: ${{ needs.check_comment.outputs.build_sha }}
+      head_ref: ${{ needs.check_comment.outputs.head_ref }}
     secrets: inherit

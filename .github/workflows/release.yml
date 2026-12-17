@@ -1,0 +1,70 @@
+# Summary:
+#
+# Releases the app when a PR is merged into a release branch.
+#
+# Triggers:
+#
+# - Merging a PR that targets a base branch that matches `release/**`
+#
+# Effects:
+#
+# - Works out what to release from the name of the PR's branch (see `scripts/release-plan.sh`):
+#   - `rc/v<version>`: Android and iOS
+#   - `build-fix/v<version>/<ios|android|all>/<description>`: only the named platform(s)
+# - Runs `./release-android.yml` and/or `./release-ios.yml`
+#
+# To retry without changing any code, re-run the failed job, which reuses a finished build. This is
+# refused once anything else has been merged into the release branch (see `scripts/check-rerun.sh`).
+name: Release
+
+on:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - 'release/**'
+
+concurrency:
+  # One queue for all release branches, so that two can't pass the Android version check at once
+  group: release
+  queue: max
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      platform: ${{ steps.plan.outputs.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Work out what to release
+        id: plan
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: ./scripts/release-plan.sh
+
+  android:
+    name: Android
+    needs: plan
+    if: needs.plan.outputs.platform != 'ios'
+    uses: ./.github/workflows/release-android.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit
+
+  ios:
+    name: iOS
+    needs: plan
+    if: needs.plan.outputs.platform != 'android'
+    uses: ./.github/workflows/release-ios.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit

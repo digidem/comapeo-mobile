@@ -11,7 +11,7 @@ const TRACKING_STATUS_QUERY_KEY = ['tracking-status'] as const;
 export function useIsTracking() {
   const {data: isTracking} = useSuspenseQuery({
     queryKey: TRACKING_STATUS_QUERY_KEY,
-    queryFn: readTrackingStatus,
+    queryFn: () => Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME),
   });
   return isTracking;
 }
@@ -20,8 +20,4 @@ export function useInvalidateTrackingStatus() {
   const queryClient = useQueryClient();
   return () =>
     queryClient.invalidateQueries({queryKey: TRACKING_STATUS_QUERY_KEY});
-}
-
-export function readTrackingStatus() {
-  return Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
 }

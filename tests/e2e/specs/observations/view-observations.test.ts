@@ -2,6 +2,7 @@ import {expect} from '@wdio/globals';
 import {describe, it} from 'mocha';
 import {byResourceId, byTextMatches} from '../../utils/selectors';
 import {handleGPSAlert} from '../../utils/alerts';
+import {getDeviceTimezone, getShortFormattedDate} from '../../utils/date';
 
 describe('Observations - View Observations Flow', () => {
   it('should create observation with "Cave" category', async () => {
@@ -64,6 +65,9 @@ describe('Observations - View Observations Flow', () => {
   });
 
   it('should confirm newly-created observations appear in the list', async () => {
+    const today = getShortFormattedDate(await getDeviceTimezone());
+    await expect($(byTextMatches(today))).toBeDisplayed();
+
     await expect($(byTextMatches('Cave'))).toBeDisplayed();
     await expect($(byTextMatches('Tree'))).toBeDisplayed();
     await expect($(byTextMatches('Body of water'))).toBeDisplayed();

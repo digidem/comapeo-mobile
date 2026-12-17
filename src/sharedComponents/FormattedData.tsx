@@ -1,15 +1,8 @@
 import {Fragment, memo} from 'react';
-import {
-  CustomFormatConfig,
-  FormattedDate,
-  IntlShape,
-  defineMessages,
-  useIntl,
-} from 'react-intl';
+import {FormattedDate, IntlShape, defineMessages, useIntl} from 'react-intl';
 import {Field, Observation, Preset} from '@comapeo/schema';
 
 import {formatCoords} from '../lib/coordinateFormat';
-import {DateDistance} from './DateDistance';
 import {type CoordinateFormat} from '../lib/coordinateFormat';
 
 const m = defineMessages({
@@ -38,29 +31,15 @@ export const FormattedCoords = ({
   return <>{formatCoords({lon, lat, format})}</>;
 };
 
-// Format the created_at date of an observation as either a datetime, or a
-// relative datetime (e.g. "3 minutes ago")
+// Formats are defined in formats.date in IntlContext
 export const FormattedObservationDate = memo(
-  ({
-    createdDate,
-    variant,
-  }: {
-    createdDate: string;
-    // 'relative' = relative date format e.g. "3 minutes ago"
-    // for other formats see formats.date
-    variant: 'relative' | CustomFormatConfig['format'];
-  }) => {
+  ({createdDate, variant}: {createdDate: string; variant: 'long' | 'time'}) => {
     // if date format is unixTimeZero convert to a number, else leaves in string format
     const createdAtDate = new Date(
       isNaN(+createdDate) ? createdDate : +createdDate,
     );
 
-    switch (variant) {
-      case 'relative':
-        return <DateDistance date={createdAtDate} />;
-      default:
-        return <FormattedDate value={createdAtDate} format={variant} />;
-    }
+    return <FormattedDate value={createdAtDate} format={variant} />;
   },
 );
 

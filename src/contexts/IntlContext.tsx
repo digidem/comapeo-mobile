@@ -26,6 +26,10 @@ export const formats: CustomFormats = {
       hour: '2-digit',
       minute: '2-digit',
     },
+    time: {
+      hour: '2-digit',
+      minute: '2-digit',
+    },
   },
 };
 

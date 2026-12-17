@@ -45,6 +45,7 @@ export function ObservationList({observations}: TrackObservation) {
         <ObservationListItem
           key={observation.docId}
           observation={observation}
+          dateVariant="long"
           onPress={() => {
             navigation.push('Observation', {
               observationId: observation.docId,

@@ -196,7 +196,8 @@ const config: ExpoConfig = {
         data: [
           {
             scheme: 'https',
-            host: 'app.comapeo.org',
+            host: 'a.comapeo.app',
+            pathPrefix: '/invite',
           },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
@@ -216,6 +217,7 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: IOS_APP_ID,
+    associatedDomains: ['applinks:a.comapeo.app'],
     icon: './assets/icon-ios.png',
     entitlements: {
       'com.apple.developer.networking.wifi-info': true,

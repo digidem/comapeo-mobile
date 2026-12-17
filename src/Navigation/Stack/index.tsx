@@ -9,6 +9,7 @@ import {createOnboardingScreens} from './OnboardingScreens';
 import {createAppScreens} from './AppScreens';
 import {PendingInvitesListener} from '../../sharedComponents/PendingInvitesListener';
 import {PendingMapSharesListener} from '../../sharedComponents/PendingMapSharesListener';
+import {PendingJoinRequestsListener} from '../../sharedComponents/PendingJoinRequestsListener';
 import {useOwnDeviceInfo} from '@comapeo/core-react';
 import {useActiveProjectId} from '../../contexts/ActiveProjectIdStoreContext';
 import {AuthScreen} from '../../screens/AuthScreen';
@@ -18,9 +19,17 @@ import {RootStack} from './RootStack';
 import {InviteSuccessfullyAccepted} from '../../screens/Invites/InviteSuccessfullyAccepted';
 import {ErrorBottomSheet} from '../../sharedComponents/ErrorBottomSheet';
 import {InviteReceived} from '../../screens/Invites/InviteReceived';
+import {RequestToJoin} from '../../screens/Invites/RequestToJoin';
+import {JoinProject} from '../../screens/Invites/JoinProject';
+import {UpdateCoMapeo} from '../../screens/Invites/UpdateCoMapeo';
 import {InviteCanceled} from '../../screens/Invites/InviteCanceled';
 import {MetricsResetWarningBottomSheet} from '../../screens/ComapeoSettings/DataAndPrivacy/MetricsResetWarningBottomSheet';
 import {DeepLinkListener} from './DeepLinkListener';
+import {
+  isInviteLinkExpired,
+  type ReceivedInviteLink,
+} from '../../lib/inviteLinks';
+import type {ReceivedJoinRequest} from '../../hooks/useInviteLinks';
 import {CommonActions, StackActions} from '@react-navigation/native';
 import {RUBIK} from '../../lib/fonts';
 import {useWatchLocation} from '../../hooks/useWatchLocation';
@@ -47,8 +56,21 @@ type LayoutProps = Parameters<NavigatorLayout>[0];
 
 function openSheetAction(
   {state, descriptors}: Pick<LayoutProps, 'state' | 'descriptors'>,
-  name: 'InviteReceived' | 'MapReceivedBottomSheet',
-  params: {inviteId: string} | {shareId: string},
+  name:
+    | 'ErrorBottomSheet'
+    | 'InviteReceived'
+    | 'JoinProject'
+    | 'MapReceivedBottomSheet'
+    | 'RequestToJoin'
+    | 'ReviewJoinRequest'
+    | 'UpdateCoMapeo',
+  params:
+    | {error: Error}
+    | {inviteId: string}
+    | {shareId: string}
+    | ReceivedInviteLink
+    | ReceivedJoinRequest
+    | undefined,
 ) {
   const currentRoute = state.routes[state.index];
   const presentation = currentRoute
@@ -118,14 +140,36 @@ export const RootStackNavigator = () => {
           )
         }
       />
+      <PendingJoinRequestsListener
+        currentRouteName={state.routes[state.index]?.name}
+        navigateToJoinRequestScreen={request =>
+          navigation.dispatch(
+            openSheetAction({state, descriptors}, 'ReviewJoinRequest', request),
+          )
+        }
+        navigateToJoinRequestError={error =>
+          navigation.dispatch(
+            openSheetAction({state, descriptors}, 'ErrorBottomSheet', {
+              error,
+            }),
+          )
+        }
+      />
       {!isNotReadyForInvite && (
         <DeepLinkListener
           currentRouteName={state.routes[state.index]?.name}
-          navigateToInviteScreen={inviteId =>
+          navigateToReceivedLink={invite =>
             navigation.dispatch(
-              openSheetAction({state, descriptors}, 'InviteReceived', {
-                inviteId,
-              }),
+              openSheetAction(
+                {state, descriptors},
+                isInviteLinkExpired(invite) ? 'JoinProject' : 'RequestToJoin',
+                invite,
+              ),
+            )
+          }
+          navigateToUpdatePrompt={() =>
+            navigation.dispatch(
+              openSheetAction({state, descriptors}, 'UpdateCoMapeo', undefined),
             )
           }
         />
@@ -193,6 +237,23 @@ export const RootStackNavigator = () => {
             <RootStack.Screen
               name="InviteReceived"
               component={InviteReceived}
+            />
+            <RootStack.Screen name="RequestToJoin" component={RequestToJoin} />
+            <RootStack.Screen
+              name="JoinProject"
+              component={JoinProject}
+              options={{
+                presentation: 'card',
+                contentStyle: {backgroundColor: WHITE},
+              }}
+            />
+            <RootStack.Screen
+              name="UpdateCoMapeo"
+              component={UpdateCoMapeo}
+              options={{
+                presentation: 'card',
+                contentStyle: {backgroundColor: WHITE},
+              }}
             />
             <RootStack.Screen
               name="InviteSuccessfullyAccepted"

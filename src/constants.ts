@@ -52,6 +52,12 @@ export const EDITING_SCREEN_NAMES: (
 
 export const INVITE_SCREEN_NAME: (keyof AppStackParamsList)[] = [
   'InviteReceived',
+  'RequestToJoin',
+  'JoinProject',
+  'ReviewJoinRequest',
+  'JoinRequestAccepted',
+  'JoinRequestDenied',
+  'JoinRequestConnectionLost',
   'InviteCanceled',
   'InviteSuccessfullyAccepted',
   'TrackRecordingActive',
@@ -85,6 +91,8 @@ export const projectColors: projectColor[] = [
 
 export const DEFAULT_PROJECT_COLOR = '#FFF5EB';
 
+// Enough of an invite id to tell two links apart without showing the whole hash.
+export const INVITE_SHORT_ID_LENGTH = 7;
 export const FULL_SIZE_BUTTON_WIDTH = 280;
 
 // iOS 26 draws a glass capsule around the button ("liquid glass"),

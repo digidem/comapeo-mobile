@@ -94,3 +94,9 @@ export const HEADER_LIQUID_GLASS_WIDTH = 60;
 // 44pt is the height of the iOS navigation bar on an iPhone in portrait mode.
 // React Navigation hardcodes it as the defualt, but it is resized base on the size of the content
 export const HEADER_LIQUID_GLASS_HEIGHT = 44;
+
+// Street level, so the area around a single observation is recognisable.
+export const OBSERVATION_MAP_ZOOM = 15;
+
+// Keeps the ends of a track clear of the buttons floating over the main map.
+export const TRACK_FIT_PADDING = 80;

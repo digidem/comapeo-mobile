@@ -75,14 +75,21 @@ export const TrackScreen = ({
     <View style={{flex: 1, paddingBottom}}>
       <ScrollView bounces={false} style={{flex: 1}}>
         <View>
-          <MapPreview
-            locationHistory={track.locations.map(({timestamp, coords}) => ({
-              latitude: coords.latitude,
-              longitude: coords.longitude,
-              timestamp: parseInt(timestamp, 10),
-            }))}
-            observations={trackObservations}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('TrackMapPreview', {trackId});
+            }}>
+            <View pointerEvents="none" style={styles.map}>
+              <MapPreview
+                locationHistory={track.locations.map(({timestamp, coords}) => ({
+                  latitude: coords.latitude,
+                  longitude: coords.longitude,
+                  timestamp: parseInt(timestamp, 10),
+                }))}
+                observations={trackObservations}
+              />
+            </View>
+          </TouchableOpacity>
           <TrackStats
             distance={distance}
             durationMs={durationMs}
@@ -138,6 +145,7 @@ export function createNavigationOptions({
 }
 
 export const styles = StyleSheet.create({
+  map: {height: 250},
   divider: {borderBottomColor: BLUE_GREY, borderBottomWidth: 1},
   trackTitleWrapper: {
     marginVertical: 10,

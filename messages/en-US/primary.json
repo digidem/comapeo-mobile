@@ -842,9 +842,6 @@
   "$1screens.Sync.headerTitle": {
     "message": "Exchange"
   },
-  "$1screens.Track.ObservationList.observation": {
-    "message": "Observation"
-  },
   "$1screens.Track.ObservationList.observations": {
     "message": "Observations"
   },

@@ -60,13 +60,14 @@ Ensures saved tracks appear in the Observations list, show correct data, and sup
 
 - Confirms that the Track list items is visible in the Observations tab.
 - Conforms that the track detail view is visible after clicking on the track list item.
-  - Observation count is shown ("3")
-  - Collapsible list of observations exists and expands
+  - The "Observations" section is shown
   - Observation labels (e.g., "Clay", "Gathering Site", "Lake") are visible
 - Checks that tapping the pencil icon enters the **Edit Track** screen
 - Checks that the description can be modified and saved
 - Confirms that updated description is visible on the track detail view
 - Confirms that the track is visible from one of the Observations created during it
+
+This test is not in the CI run (commented out in `tracks/index.test.ts`): Browserstack cannot simulate movement, so no track with a line can be saved.
 
 ### Special Considerations
 

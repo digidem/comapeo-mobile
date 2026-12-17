@@ -14,6 +14,7 @@ import {useQADeviceName} from './contexts/QADeviceNameStoreContext';
 import {SetQADeviceNameScreen} from './screens/SetQADeviceName';
 import {isQABuild} from './lib/appVariant';
 import {useReshowIOSTrackingNotification} from './hooks/useReshowIOSTrackingNotification';
+import {useResumeTrackingOnForeground} from './hooks/useResumeTrackingOnForeground';
 
 export const AppNavigator = ({
   navigationIntegration,
@@ -24,6 +25,7 @@ export const AppNavigator = ({
   const containerRef = useRef<NavigationContainerRef<AppStackParamsList>>(null);
   const qaDeviceName = useQADeviceName();
   useReshowIOSTrackingNotification();
+  useResumeTrackingOnForeground();
 
   if (isQABuild && !qaDeviceName) {
     return <SetQADeviceNameScreen />;

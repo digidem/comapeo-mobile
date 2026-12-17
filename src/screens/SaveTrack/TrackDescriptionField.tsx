@@ -2,7 +2,10 @@ import {type FC} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
 import {StyleSheet, TextInput} from 'react-native';
 
-import {useTrackActions, useTrackState} from '../../contexts/TrackStoreContext';
+import {
+  useTrackStoreActions,
+  useTrackState,
+} from '../../contexts/TrackStoreContext';
 
 const m = defineMessages({
   descriptionPlaceholder: {
@@ -15,7 +18,7 @@ const m = defineMessages({
 export const TrackDescriptionField: FC = () => {
   const {formatMessage: t} = useIntl();
   const description = useTrackState(state => state.description);
-  const {setDescription} = useTrackActions();
+  const {setDescription} = useTrackStoreActions();
   return (
     <TextInput
       style={styles.textInput}

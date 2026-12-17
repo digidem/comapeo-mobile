@@ -3,7 +3,7 @@ import {AppState} from 'react-native';
 import {useIntl} from 'react-intl';
 import * as Sentry from '@sentry/react-native';
 
-import {useTrackState} from '../contexts/TrackStoreContext';
+import {useIsTracking} from './useIsTracking';
 import {showIOSTrackingNotification} from '../lib/trackingNotification';
 
 /**
@@ -13,7 +13,7 @@ import {showIOSTrackingNotification} from '../lib/trackingNotification';
  */
 export function useReshowIOSTrackingNotification() {
   const {formatMessage} = useIntl();
-  const isTracking = useTrackState(state => state.isTracking);
+  const isTracking = useIsTracking();
 
   useEffect(() => {
     if (!isTracking) return;

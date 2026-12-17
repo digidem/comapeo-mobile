@@ -6,7 +6,7 @@ import {
   createTrackStore,
   type TrackStore,
   TrackStoreProvider,
-  useTrackActions,
+  useTrackStoreActions,
   useTrackState,
   PresetSchema,
 } from './TrackStoreContext';
@@ -58,7 +58,6 @@ describe('useTrackState()', () => {
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: false,
       locationHistory: [],
       observationRefs: [],
       trackingSince: null,
@@ -68,43 +67,40 @@ describe('useTrackState()', () => {
   });
 });
 
-describe('useTrackActions()', () => {
-  test('setTracking()', async () => {
-    const dateSpy = jest.spyOn(global, 'Date');
-
+describe('useTrackStoreActions()', () => {
+  test('setTrackingSince()', async () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
       wrapper,
     });
 
+    const since = new Date();
     await act(async () => {
-      actionsHook.result.current.setTracking(true);
+      actionsHook.result.current.setTrackingSince(since);
     });
 
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: true,
       locationHistory: [],
       observationRefs: [],
-      trackingSince: dateSpy.mock.instances.at(-1),
+      trackingSince: since,
       preset: null,
       docId: null,
     });
 
     await act(async () => {
-      actionsHook.result.current.setTracking(false);
+      actionsHook.result.current.setTrackingSince(null);
     });
 
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: false,
       locationHistory: [],
       observationRefs: [],
       trackingSince: null,
@@ -117,7 +113,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -134,7 +130,6 @@ describe('useTrackActions()', () => {
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: false,
       locationHistory: [],
       observationRefs: [{docId: 'doc_1', versionId: 'version_1'}],
       trackingSince: null,
@@ -144,29 +139,27 @@ describe('useTrackActions()', () => {
   });
 
   test('clearCurrentTrack()', async () => {
-    const dateSpy = jest.spyOn(global, 'Date');
-
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
       wrapper,
     });
 
+    const since = new Date();
     await act(async () => {
-      actionsHook.result.current.setTracking(true);
+      actionsHook.result.current.setTrackingSince(since);
     });
 
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: true,
       locationHistory: [],
       observationRefs: [],
-      trackingSince: dateSpy.mock.instances.at(-1),
+      trackingSince: since,
       preset: null,
       docId: null,
     });
@@ -178,7 +171,6 @@ describe('useTrackActions()', () => {
     expect(stateHook.result.current).toStrictEqual({
       description: '',
       distance: 0,
-      isTracking: false,
       locationHistory: [],
       observationRefs: [],
       trackingSince: null,
@@ -191,7 +183,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -205,7 +197,6 @@ describe('useTrackActions()', () => {
     expect(stateHook.result.current).toStrictEqual({
       description: 'some description',
       distance: 0,
-      isTracking: false,
       locationHistory: [],
       observationRefs: [],
       trackingSince: null,
@@ -218,7 +209,7 @@ describe('useTrackActions()', () => {
     const trackStore = createTrackStore();
     const wrapper = createWrapper(trackStore);
 
-    const actionsHook = await renderHook(() => useTrackActions(), {
+    const actionsHook = await renderHook(() => useTrackStoreActions(), {
       wrapper,
     });
     const stateHook = await renderHook(() => useTrackState(), {
@@ -237,7 +228,6 @@ describe('useTrackActions()', () => {
 
     expect(stateHook.result.current).toMatchObject({
       description: '',
-      isTracking: false,
       locationHistory: [
         {latitude: 0, longitude: 0, timestamp: timestamp1},
         {latitude: 1, longitude: 1, timestamp: timestamp2},
@@ -260,7 +250,6 @@ describe('useTrackActions()', () => {
 
     expect(stateHook.result.current).toMatchObject({
       description: '',
-      isTracking: false,
       locationHistory: [
         {latitude: 0, longitude: 0, timestamp: timestamp1},
         {latitude: 1, longitude: 1, timestamp: timestamp2},

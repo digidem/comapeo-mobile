@@ -8,7 +8,7 @@ import {useActiveProjectIdActions} from '../contexts/ActiveProjectIdStoreContext
 import {PrimaryButton, SecondaryButton} from '../sharedComponents/Buttons';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import {FlatList} from 'react-native';
-import {useTracking} from '../hooks/useTracking';
+import {useIsTracking} from '../hooks/useIsTracking.ts';
 import {useActiveProject} from '../contexts/ActiveProjectContext';
 import {ColorCard} from '../sharedComponents/ColorCard';
 import {HeaderText} from '../sharedComponents/Text/HeaderText';
@@ -38,7 +38,7 @@ export const AllProjects = () => {
   // the stack in the same action or it covers wherever the user just went.
   const {goBack, replace} = useNavigationFromRoot();
   const {formatMessage} = useIntl();
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
 
   const dataWithCurrentProjOnTop = useMemo(
     () =>

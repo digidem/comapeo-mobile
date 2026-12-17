@@ -1,10 +1,14 @@
 import {defineMessages, useIntl} from 'react-intl';
 import {StyleSheet, View} from 'react-native';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import * as Sentry from '@sentry/react-native';
 
-import {useTracking} from '../../../hooks/useTracking.ts';
+import {useNavigationFromHomeTabs} from '../../../hooks/useNavigationWithTypes.ts';
+import {useTrackingActions} from '../../../hooks/useTrackingActions.ts';
 import StartTrackingIcon from '../../../images/StartTracking.svg';
 import {COMAPEO_BLUE} from '../../../lib/styles';
+import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
+import {toError} from '../../../utils/errors';
 import {TrackButton} from './TrackButton';
 import {TrackStatusLabel} from './TrackStatusLabel';
 
@@ -21,7 +25,19 @@ const m = defineMessages({
 
 export const StartTrack = () => {
   const {formatMessage} = useIntl();
-  const {startTracking} = useTracking();
+  const {startTracking} = useTrackingActions();
+  const navigation = useNavigationFromHomeTabs();
+
+  function handleStartTracking() {
+    startTracking.mutate(undefined, {
+      onError: err => {
+        Sentry.captureException(err);
+        navigation.navigate('ErrorBottomSheet', {
+          error: toError(err, 'Tracking failed'),
+        });
+      },
+    });
+  }
 
   return (
     <View style={styles.container}>
@@ -31,13 +47,17 @@ export const StartTrack = () => {
         )}
         text={formatMessage(m.readyToRecord)}
       />
-      <TrackButton
-        testID="TRACK.start-btn"
-        color={COMAPEO_BLUE}
-        icon={<StartTrackingIcon />}
-        text={formatMessage(m.start)}
-        onPress={startTracking}
-      />
+      {startTracking.isPending ? (
+        <LoadingIndicator size="large" />
+      ) : (
+        <TrackButton
+          testID="TRACK.start-btn"
+          color={COMAPEO_BLUE}
+          icon={<StartTrackingIcon />}
+          text={formatMessage(m.start)}
+          onPress={handleStartTracking}
+        />
+      )}
     </View>
   );
 };

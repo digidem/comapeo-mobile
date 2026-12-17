@@ -5,7 +5,7 @@ import TracksIcon from '../../images/Tracks.svg';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {COMAPEO_BLUE, MEDIUM_GREY} from '../../lib/styles';
 import {BodyText} from '../../sharedComponents/Text/BodyText';
-import {useTracking} from '../../hooks/useTracking';
+import {useIsTracking} from '../../hooks/useIsTracking.ts';
 import {useTrackTimer} from '../../hooks/useTrackTimer.ts';
 import {useBottomPaddingWithSafeArea} from '../../hooks/useBottomPaddingWithSafeArea.tsx';
 
@@ -94,7 +94,7 @@ export const TabBar = ({navigation, state}: BottomTabBarProps) => {
 };
 
 const TrackButtonContent = ({isSelected}: {isSelected: boolean}) => {
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
   const timer = useTrackTimer();
   return (
     <>

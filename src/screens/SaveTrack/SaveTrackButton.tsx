@@ -1,6 +1,9 @@
 import {FC} from 'react';
 
-import {useTrackActions, useTrackState} from '../../contexts/TrackStoreContext';
+import {
+  useTrackStoreActions,
+  useTrackState,
+} from '../../contexts/TrackStoreContext';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes';
 import {useCreateDocument} from '@comapeo/core-react';
 import {useActiveProject} from '../../contexts/ActiveProjectContext';
@@ -18,7 +21,7 @@ export const SaveTrackButton: FC = () => {
   const observationRefs = useTrackState(state => state.observationRefs);
   const locationHistory = useTrackState(state => state.locationHistory);
   const description = useTrackState(state => state.description);
-  const {clearCurrentTrack} = useTrackActions();
+  const {clearCurrentTrack} = useTrackStoreActions();
   const preset = useTrackState(state => state.preset);
 
   const handleSaveClick = () => {

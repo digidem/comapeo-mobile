@@ -23,7 +23,7 @@ export const trackingNotificationMessages = defineMessages({
 
 /**
  * Posts the tracking notification on iOS, unless it is already showing.
- * No-op on Android, where the location foreground service posts its own (see `useTracking`).
+ * No-op on Android, where the location foreground service posts its own (see `useTrackingActions`).
  */
 export async function showIOSTrackingNotification(
   formatMessage: IntlShape['formatMessage'],

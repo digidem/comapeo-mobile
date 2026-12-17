@@ -5,11 +5,14 @@ import {
   DestructiveButton,
 } from '../../../sharedComponents/Buttons';
 import {NativeRootNavigationProps} from '../../../sharedTypes/navigation';
-import {useTracking} from '../../../hooks/useTracking';
+import {useTrackingActions} from '../../../hooks/useTrackingActions';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import ErrorIcon from '../../../images/Error.svg';
 import {StyleSheet, View} from 'react-native';
+import * as Sentry from '@sentry/react-native';
 import {IconTitleDescription} from '../../../sharedComponents/IconTitleDescription';
+import {LoadingIndicator} from '../../../sharedComponents/LoadingIndicator';
+import {toError} from '../../../utils/errors';
 
 const m = defineMessages({
   noTrackRecorded: {
@@ -34,10 +37,19 @@ export const DidNotMoveBottomSheet = ({
   navigation,
 }: NativeRootNavigationProps<'DidNotMoveBottomSheet'>) => {
   const {formatMessage} = useIntl();
-  const {cancelTracking} = useTracking();
+  const {cancelTracking} = useTrackingActions();
   const clearAndDismiss = () => {
-    cancelTracking();
-    navigation.goBack();
+    cancelTracking.mutate(undefined, {
+      onSuccess: () => {
+        navigation.goBack();
+      },
+      onError: err => {
+        Sentry.captureException(err);
+        navigation.navigate('ErrorBottomSheet', {
+          error: toError(err, 'Tracking failed'),
+        });
+      },
+    });
   };
 
   return (
@@ -49,30 +61,38 @@ export const DidNotMoveBottomSheet = ({
           description={formatMessage(m.didNotMove)}
         />
 
-        <View style={styles.buttonContainer}>
-          <DestructiveButton
-            fullSize
-            text={formatMessage(m.discard)}
-            onPress={clearAndDismiss}
-            renderIcon={({color, size}) => (
-              <MaterialIcons name="delete" size={size} color={color} />
-            )}
-          />
+        {cancelTracking.isPending ? (
+          <LoadingIndicator size="large" style={styles.loading} />
+        ) : (
+          <View style={styles.buttonContainer}>
+            <DestructiveButton
+              fullSize
+              text={formatMessage(m.discard)}
+              onPress={clearAndDismiss}
+              renderIcon={({color, size}) => (
+                <MaterialIcons name="delete" size={size} color={color} />
+              )}
+            />
 
-          <SecondaryButton
-            fullSize
-            text={formatMessage(m.keepRecording)}
-            onPress={() => {
-              navigation.popTo('Home', {
-                screen: 'Map',
-                params: {trackingOpen: true},
-              });
-            }}
-            renderIcon={({color, size}) => (
-              <MaterialIcons name="directions-walk" size={size} color={color} />
-            )}
-          />
-        </View>
+            <SecondaryButton
+              fullSize
+              text={formatMessage(m.keepRecording)}
+              onPress={() => {
+                navigation.popTo('Home', {
+                  screen: 'Map',
+                  params: {trackingOpen: true},
+                });
+              }}
+              renderIcon={({color, size}) => (
+                <MaterialIcons
+                  name="directions-walk"
+                  size={size}
+                  color={color}
+                />
+              )}
+            />
+          </View>
+        )}
       </View>
     </BottomSheetWrapper>
   );
@@ -88,5 +108,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     paddingTop: 10,
     gap: 10,
+  },
+  loading: {
+    paddingTop: 10,
   },
 });

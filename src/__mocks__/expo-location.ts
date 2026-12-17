@@ -42,3 +42,5 @@ export const getProviderStatusAsync = () =>
 export const getLastKnownPositionAsync = () => Promise.resolve(null);
 
 export const watchPositionAsync = () => Promise.resolve({remove: () => {}});
+
+export const hasStartedLocationUpdatesAsync = () => Promise.resolve(false);

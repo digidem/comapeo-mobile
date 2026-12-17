@@ -39,7 +39,6 @@ import {useLocationState} from '../../contexts/LocationContext';
 import {getCoords} from '../../lib/coordinateFormat';
 import {getLocationStatus} from '../../lib/utils';
 import {useGetProviderStatus} from '../../hooks/useGetProviderStatus';
-import {useTracking} from '../../hooks/useTracking';
 import {UserTooltipMarker} from './CurrentTrack/UserTooltipMarker';
 import {useNonReactiveSavedLocation} from '../../contexts/SavedLocationContext';
 import {useResetMapLayout} from '../../hooks/useResetMapLayout';
@@ -53,6 +52,7 @@ import {LowStorageBanner} from '../../sharedComponents/Storage/LowStorageBanner'
 import {useAppUsageStatsStore} from '../../contexts/AppUsageStatsContext';
 import {useShouldShowAppUsagePrompt} from '../../hooks/useShouldShowAppUsagePrompt';
 import {useTrackState} from '../../contexts/TrackStoreContext';
+import {useIsTracking} from '../../hooks/useIsTracking';
 import {
   useDraftObservationActions,
   useDraftObservationState,
@@ -121,7 +121,7 @@ export const MapScreen = ({
   const {dimensions, mapKey, onLayout} = useResetMapLayout();
   const {createDraft} = useDraftObservationActions();
   const {navigate} = useNavigationFromHomeTabs();
-  const {isTracking} = useTracking();
+  const isTracking = useIsTracking();
   const location = useLocationState(store =>
     isTracking ? store.location : store.throttledMapLocation,
   );
@@ -427,9 +427,17 @@ function useCheckDraftObservationAndNavigate({
 
 function useCheckUnsavedTrackAndNavigate({authState}: {authState: AuthState}) {
   const {navigate} = useNavigationFromHomeTabs();
-  const hasUnsavedTrack = useTrackState(
-    state => !state.isTracking && state.locationHistory.length > 0,
+  const isTracking = useIsTracking();
+  const hasLocationHistory = useTrackState(
+    state => state.locationHistory.length > 0,
   );
+  const trackingSince = useTrackState(state => state.trackingSince);
+  // trackingSince is only cleared once the user explicitly ends/cancels
+  // tracking. If it's still set, the native task died in the background
+  // without the user stopping it, so useResumeTrackingOnForeground should
+  // restart it rather than this prompting the user to save a partial track.
+  const hasUnsavedTrack =
+    !isTracking && hasLocationHistory && trackingSince === null;
   const trackPreset = useTrackState(state => state.preset);
 
   useFocusEffect(

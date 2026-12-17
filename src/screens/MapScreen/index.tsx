@@ -38,6 +38,7 @@ import {AuthState, useAuthContext} from '../../contexts/AuthContext';
 import {useLocationState} from '../../contexts/LocationContext';
 import {getCoords} from '../../lib/coordinateFormat';
 import {getLocationStatus} from '../../lib/utils';
+import {useGetProviderStatus} from '../../hooks/useGetProviderStatus';
 import {useTracking} from '../../hooks/useTracking';
 import {UserTooltipMarker} from './CurrentTrack/UserTooltipMarker';
 import {useNonReactiveSavedLocation} from '../../contexts/SavedLocationContext';
@@ -125,8 +126,13 @@ export const MapScreen = ({
     isTracking ? store.location : store.throttledMapLocation,
   );
   const coords = location && getCoords(location);
+  const {data: providerStatus} = useGetProviderStatus();
+  // Pull out the boolean, not the raw location, so MapScreen re-renders only
+  // when the status changes and not on every GPS fix
   const hasPosition = useLocationState(
-    state => getLocationStatus(state).status === 'good',
+    state =>
+      getLocationStatus({location: state.location, providerStatus}).status ===
+      'good',
   );
   const isWaitingForPosition =
     !!trackBottomSheetOpen && !isTracking && !hasPosition;

@@ -1,9 +1,8 @@
 import {useEffect, useState} from 'react';
 import {
-  NativeSyntheticEvent,
   StyleSheet,
   TextInput,
-  TextInputEndEditingEventData,
+  TextInputEndEditingEvent,
   View,
 } from 'react-native';
 import {FormattedMessage, defineMessages, useIntl} from 'react-intl';
@@ -161,9 +160,7 @@ export const DdForm = ({initialCoordinates, onValueUpdate}: FormProps) => {
 
   const formatInputValue =
     (setState: (v: string) => void) =>
-    ({
-      nativeEvent: {text},
-    }: NativeSyntheticEvent<TextInputEndEditingEventData>) => {
+    ({nativeEvent: {text}}: TextInputEndEditingEvent) => {
       const parsed = Number.parseFloat(text);
       if (!Number.isNaN(parsed)) {
         setState(parsed.toString());

@@ -126,10 +126,12 @@ export const DeviceNaming = ({
             />
             <BodyText
               variant="smallMeta"
-              style={RNStyleSheet.flatten([
-                styles.counterText,
-                {color: errorTimeout ? RED : NEW_DARK_GREY},
-              ])}>
+              style={
+                RNStyleSheet.flatten([
+                  styles.counterText,
+                  {color: errorTimeout ? RED : NEW_DARK_GREY},
+                ]) ?? undefined
+              }>
               {`${name.length}/60`}
             </BodyText>
             <View style={styles.infoBox}>

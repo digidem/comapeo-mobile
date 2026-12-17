@@ -9,7 +9,7 @@ import {
   useGetPresetById,
 } from '../../hooks/server/track';
 
-import {StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import {useActiveProject} from '../../contexts/ActiveProjectContext';
 import {useProjectRoleAndDetails} from '../../hooks/useProjectRoleAndDetails';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText';
@@ -24,7 +24,6 @@ import {
 } from '../../utils/trackMetrics';
 import {Divider} from '../../sharedComponents/Divider';
 import {TrackStats} from '../../sharedComponents/TrackStats';
-import {ScrollView} from 'react-native-gesture-handler';
 import SaveCheck from '../../images/CheckMark.svg';
 import {HeaderRightContainerButton} from '../../sharedComponents/HeaderRightContainer';
 

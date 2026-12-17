@@ -1,4 +1,4 @@
-import {Map, Camera, Marker} from '@maplibre/maplibre-react-native';
+import {Map, Camera} from '@maplibre/maplibre-react-native';
 import {View, StyleSheet, TouchableOpacity} from 'react-native';
 import {WHITE, DARK_ORANGE} from '../../lib/styles';
 import {FormattedCoords} from '../../sharedComponents/FormattedData';
@@ -38,28 +38,27 @@ export const InsetMapView = ({
   }
 
   return (
-    <Map
-      style={styles.map}
-      touchZoom={false}
-      doubleTapHoldZoom={false}
-      doubleTapZoom={false}
-      logo={false}
-      dragPan={false}
-      touchRotate={false}
-      compass={false}
-      touchPitch={false}
-      androidView="texture"
-      mapStyle={styleUrl}
-      testID="OBS.inset-map">
-      <Camera center={[lon, lat]} zoom={12} easing="ease" />
-      <Marker
-        id="locationIndicator"
-        anchor={'center'}
-        offset={[0, -20]}
-        lngLat={[lon, lat]}>
+    <View style={styles.container}>
+      <Map
+        style={StyleSheet.absoluteFill}
+        touchZoom={false}
+        doubleTapHoldZoom={false}
+        doubleTapZoom={false}
+        logo={false}
+        dragPan={false}
+        touchRotate={false}
+        compass={false}
+        touchPitch={false}
+        androidView="texture"
+        mapStyle={styleUrl}
+        testID="OBS.inset-map">
+        <Camera center={[lon, lat]} zoom={12} easing="ease" />
+      </Map>
+      <View style={styles.markerOverlay} pointerEvents="box-none">
         <TouchableOpacity
+          testID="OBS.location-marker"
           onPress={() => navigate('ObservationMetadata', {observationId})}
-          style={{alignSelf: 'center'}}>
+          style={styles.markerContent}>
           <View style={styles.coords}>
             <MapPin style={{marginRight: 5}} />
             <BodyText variant="tinyMeta">
@@ -70,12 +69,23 @@ export const InsetMapView = ({
           <View style={styles.arrow} />
           <View style={[styles.dot, {backgroundColor: color ?? DARK_ORANGE}]} />
         </TouchableOpacity>
-      </Marker>
-    </Map>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    height: MAP_HEIGHT,
+  },
+  markerOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  markerContent: {
+    marginTop: -20,
+  },
   coords: {
     padding: 10,
     backgroundColor: WHITE,
@@ -94,9 +104,6 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
     borderTopColor: WHITE,
-  },
-  map: {
-    height: MAP_HEIGHT,
   },
   dot: {
     alignSelf: 'center',

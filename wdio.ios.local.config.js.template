@@ -31,7 +31,7 @@ const config = {
         __dirname,
         'ios/build/Build/Products/Release-iphonesimulator/CoMapeoRC.app',
       ),
-      'appium:bundleId': 'com.comapeo.rc',
+      'appium:bundleId': 'app.comapeo.rc',
       'appium:autoAcceptAlerts': true,
       'appium:newCommandTimeout': 300,
       // Fresh install per session, matching CI. Onboarding specs assume a

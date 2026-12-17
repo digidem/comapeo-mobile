@@ -1,5 +1,4 @@
 export {
-  Touchable,
   TouchableHighlight,
   TouchableNativeFeedback,
   TouchableOpacity,

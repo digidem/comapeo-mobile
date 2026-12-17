@@ -1,19 +1,9 @@
 import {StyleSheet, View, TouchableOpacity, ScrollView} from 'react-native';
-import {
-  BLUE_GREY,
-  DARK_GREY,
-  LIGHT_GREY,
-  VERY_LIGHT_GREY,
-} from '../../lib/styles.ts';
+import {BLUE_GREY, DARK_GREY, NEW_DARK_GREY, WHITE} from '../../lib/styles.ts';
 
 import TrackIcon from '../../images/Track.svg';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import {
-  FormattedMessage,
-  MessageDescriptor,
-  defineMessages,
-  useIntl,
-} from 'react-intl';
+import {MessageDescriptor, defineMessages, useIntl} from 'react-intl';
 import {useTrackQuery, useGetPresetById} from '../../hooks/server/track.ts';
 import {useObservations} from '../../hooks/server/observations.ts';
 import {NativeRootNavigationProps} from '../../sharedTypes/navigation';
@@ -25,11 +15,16 @@ import {
   getLocationHistoryFromTrack,
   getTrackDurationAndDistance,
 } from '../../utils/trackMetrics';
-import {TrackStats} from '../../sharedComponents/TrackStats.tsx';
 import {PresetCircleIcon} from '../../sharedComponents/icons/PresetIcon';
 import {HeaderText} from '../../sharedComponents/Text/HeaderText.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {LabelText} from '../../sharedComponents/Text/LabelText.tsx';
 import {useBottomPaddingWithSafeArea} from '../../hooks/useBottomPaddingWithSafeArea.tsx';
+import {FormattedObservationDate} from '../../sharedComponents/FormattedData.tsx';
+import {Divider} from '../../sharedComponents/Divider.tsx';
+import {millisecondsToHHMMSS} from '../../lib/millisecondsToFormattedTime.ts';
+import {kmOrConversion} from '../../lib/unitConversion.ts';
+import {useUnitSystem} from '../../contexts/UnitSystemStoreContext';
 
 const m = defineMessages({
   title: {
@@ -38,9 +33,10 @@ const m = defineMessages({
     description:
       'Title of track screen showing (non-editable) view of observation with map',
   },
-  tracks: {
-    id: 'screens.Track.tracks',
-    defaultMessage: 'Tracks',
+  fallbackCategoryName: {
+    id: 'screens.Track.fallbackCategoryName',
+    defaultMessage: 'Track',
+    description: 'Name shown for a track that has no category',
   },
   delete: {
     id: 'SharedComponents.ActionButtons.delete',
@@ -49,6 +45,8 @@ const m = defineMessages({
   },
 });
 
+const MAP_HEIGHT = 210;
+
 export const TrackScreen = ({
   route,
   navigation,
@@ -56,67 +54,91 @@ export const TrackScreen = ({
   const {trackId} = route.params;
   const {formatMessage: t} = useIntl();
   const paddingBottom = useBottomPaddingWithSafeArea();
+  const unitSystem = useUnitSystem();
 
   const {data: track} = useTrackQuery(trackId);
   const {data: observations} = useObservations();
-  const trackObservations = observations.filter(observation =>
-    track.observationRefs.some(ref => ref.docId === observation.docId),
-  );
+  const trackObservations = observations
+    .filter(observation =>
+      track.observationRefs.some(ref => ref.docId === observation.docId),
+    )
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const canDelete = useCanEditOrDelete(track.createdBy);
   const locationHistory = getLocationHistoryFromTrack(track);
   const {durationMs, distance} = getTrackDurationAndDistance(locationHistory);
-  const preset = useGetPresetById(track?.presetRef?.docId);
+  const {value: displayDistance, unit: distanceUnit} = kmOrConversion(
+    distance,
+    unitSystem,
+  );
+  const preset = useGetPresetById(track.presetRef?.docId);
 
   function handlePressDelete() {
     navigation.navigate('ConfirmDeleteTrackBottomSheet', {trackId});
   }
 
   return (
-    <View style={{flex: 1, paddingBottom}}>
-      <ScrollView bounces={false} style={{flex: 1}}>
-        <View>
-          <MapPreview
-            locationHistory={track.locations.map(({timestamp, coords}) => ({
-              latitude: coords.latitude,
-              longitude: coords.longitude,
-              timestamp: parseInt(timestamp, 10),
-            }))}
-            observations={trackObservations}
-          />
-          <TrackStats
-            distance={distance}
-            durationMs={durationMs}
-            backgroundColor={VERY_LIGHT_GREY}
-            center
-          />
-          <View style={styles.trackTitleWrapper}>
-            {preset ? (
-              <PresetCircleIcon iconId={preset.iconRef?.docId} size="medium" />
-            ) : (
-              <TrackIcon />
-            )}
-            <BodyText variant="large" weight={700}>
-              {preset ? preset.name : <FormattedMessage {...m.tracks} />}
-            </BodyText>
-          </View>
-          <View style={styles.divider} />
-          <ObservationList observations={trackObservations} />
-          <View style={styles.divider} />
-          <HeaderText variant="header3" style={styles.text}>
-            {track.tags.notes}
-          </HeaderText>
+    <View style={styles.root}>
+      <ScrollView bounces={false} contentContainerStyle={styles.content}>
+        <View style={styles.dateRow}>
+          <LabelText>
+            <FormattedObservationDate
+              createdDate={track.createdAt}
+              variant="long"
+            />
+          </LabelText>
         </View>
-      </ScrollView>
-      <View style={styles.buttonContainer}>
-        {canDelete && (
-          <TouchableOpacity onPress={handlePressDelete} style={{flex: 1}}>
-            <View style={styles.button}>
-              <MaterialIcons size={30} name="delete" color={DARK_GREY} />
-              <BodyText variant="smallMeta" style={styles.buttonText}>
-                {t(m.delete)}
+
+        <View>
+          <View pointerEvents="none" style={styles.mapFrame}>
+            <MapPreview
+              locationHistory={locationHistory}
+              observations={trackObservations}
+            />
+            <View style={styles.stats}>
+              <BodyText variant="tinyMeta">
+                {millisecondsToHHMMSS(durationMs)}
+              </BodyText>
+              <View style={styles.statsDivider} />
+              <BodyText variant="tinyMeta">
+                {displayDistance.toFixed(1)} {distanceUnit}
               </BodyText>
             </View>
-          </TouchableOpacity>
+          </View>
+          <View style={styles.trackCard}>
+            <View style={styles.categoryRow}>
+              {preset ? (
+                <PresetCircleIcon
+                  iconId={preset.iconRef?.docId}
+                  size="medium"
+                  color={preset.color}
+                />
+              ) : (
+                <TrackIcon />
+              )}
+              <HeaderText variant="header5" style={styles.categoryName}>
+                {preset ? preset.name : t(m.fallbackCategoryName)}
+              </HeaderText>
+            </View>
+            {track.tags.notes ? (
+              <BodyText style={styles.notes}>{track.tags.notes}</BodyText>
+            ) : null}
+          </View>
+        </View>
+
+        <Divider />
+
+        <ObservationList observations={trackObservations} />
+      </ScrollView>
+      <View style={{paddingBottom}}>
+        {canDelete && (
+          <View style={styles.buttonContainer}>
+            <TouchableOpacity onPress={handlePressDelete} style={styles.button}>
+              <View style={styles.circle}>
+                <MaterialIcons size={18} name="delete" color={DARK_GREY} />
+              </View>
+              <BodyText variant="tinyMeta">{t(m.delete)}</BodyText>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
     </View>
@@ -137,31 +159,85 @@ export function createNavigationOptions({
   };
 }
 
-export const styles = StyleSheet.create({
-  divider: {borderBottomColor: BLUE_GREY, borderBottomWidth: 1},
-  trackTitleWrapper: {
-    marginVertical: 10,
-    marginHorizontal: 15,
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  content: {
+    padding: 20,
+    gap: 20,
+  },
+  dateRow: {
+    alignItems: 'center',
+  },
+  mapFrame: {
+    height: MAP_HEIGHT,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: BLUE_GREY,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    overflow: 'hidden',
+  },
+  stats: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 6,
+    backgroundColor: WHITE,
   },
-  text: {
-    margin: 10,
-    fontSize: 22,
+  statsDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: NEW_DARK_GREY,
+  },
+  trackCard: {
+    borderWidth: 1,
+    borderColor: BLUE_GREY,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    paddingTop: 10,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    gap: 6,
+  },
+  categoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 10,
+  },
+  categoryName: {
+    flexShrink: 1,
+  },
+  notes: {
+    lineHeight: 21,
   },
   button: {
+    width: 100,
     alignItems: 'center',
+    gap: 4,
   },
-  buttonText: {
-    textAlign: 'center',
-    marginTop: 5,
+  circle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: BLUE_GREY,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonContainer: {
-    paddingTop: 20,
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    borderTopColor: LIGHT_GREY,
+    justifyContent: 'center',
+    paddingTop: 12,
+    paddingBottom: 10,
     borderTopWidth: 1,
+    borderTopColor: BLUE_GREY,
   },
 });

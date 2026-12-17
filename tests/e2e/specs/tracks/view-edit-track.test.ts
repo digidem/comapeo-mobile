@@ -13,19 +13,14 @@ describe('Tracks - View and Edit Saved Track', () => {
   });
 
   it('shows the saved track with expected observations', async () => {
-    await expect($(byText('3'))).toBeDisplayed();
+    await expect($(byTextMatches('Observations'))).toBeDisplayed();
 
-    const observationAccordion = await $(byText('Observations'));
-    await expect(observationAccordion).toBeDisplayed();
-    await observationAccordion.click();
-
-    const clay = await $(byTextMatches('Clay'));
-    const gatheringSite = await $(byTextMatches('Gathering Site'));
-    const lake = await $(byTextMatches('Lake'));
-
-    await expect(clay).toBeDisplayed();
-    await expect(gatheringSite).toBeDisplayed();
-    await expect(lake).toBeDisplayed();
+    for (const category of ['Clay', 'Gathering Site', 'Lake']) {
+      const observation = await $(byTextMatches(category));
+      // The default swipe starts at the bottom edge, where the delete button is, which takes the touch as a press
+      await observation.scrollIntoView({percent: 0.5});
+      await expect(observation).toBeDisplayed();
+    }
   });
 
   it('opens edit screen and modifies the description', async () => {

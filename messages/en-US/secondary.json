@@ -1405,8 +1405,9 @@
   "screens.Sync.remoteArchiveConnected": {
     "message": "Remote Archive connected"
   },
-  "screens.Track.tracks": {
-    "message": "Tracks"
+  "screens.Track.fallbackCategoryName": {
+    "message": "Track",
+    "description": "Name shown for a track that has no category"
   },
   "screens.TrackEdit.title": {
     "message": "Edit Track",

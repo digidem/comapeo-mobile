@@ -1,58 +1,68 @@
-import ChainIcon from '../../images/Chain.svg';
-
+import {StyleSheet, View} from 'react-native';
 import {Observation} from '@comapeo/schema';
+import {defineMessages, useIntl} from 'react-intl';
+import {useOwnDeviceInfo} from '@comapeo/core-react';
+
+import NotebookPenIcon from '../../images/NotebookPen.svg';
 import {ObservationListItem} from '../ObservationsList/ObservationListItem.tsx';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes.ts';
-import {defineMessages, useIntl} from 'react-intl';
-import {Accordian} from '../../sharedComponents/Accordian.tsx';
-import {HeaderText} from '../../sharedComponents/Text/HeaderText.tsx';
-
-interface TrackObservation {
-  observations: Observation[];
-}
+import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {SectionLabel} from '../../sharedComponents/SectionLabel.tsx';
+import {DARK_GREY, NEW_DARK_GREY} from '../../lib/styles.ts';
 
 const m = defineMessages({
   observations: {
     id: '$1screens.Track.ObservationList.observations',
     defaultMessage: 'Observations',
   },
-  observation: {
-    id: '$1screens.Track.ObservationList.observation',
-    defaultMessage: 'Observation',
-  },
 });
 
-export function ObservationList({observations}: TrackObservation) {
+export function ObservationList({
+  observations,
+}: {
+  observations: Array<Observation & {createdBy?: string}>;
+}) {
   const navigation = useNavigationFromRoot();
   const {formatMessage} = useIntl();
-  const numberOfObservations = observations.length;
+  const {data: deviceInfo} = useOwnDeviceInfo();
 
   return (
-    <Accordian
-      style={{padding: 20}}
-      title={
-        <>
-          <HeaderText variant="header5">{numberOfObservations}</HeaderText>
-          <ChainIcon style={{marginRight: 10, marginLeft: 2}} />
-          <HeaderText variant="header5">
-            {formatMessage(
-              numberOfObservations === 1 ? m.observation : m.observations,
-            )}
-          </HeaderText>
-        </>
-      }
-      innerAccordianDetails={observations.map((observation, index) => (
-        <ObservationListItem
-          key={observation.docId}
-          observation={observation}
-          onPress={() => {
-            navigation.push('Observation', {
-              observationId: observation.docId,
-            });
-          }}
-          testID={'id' + index}
-        />
-      ))}
-    />
+    <View style={styles.section}>
+      <SectionLabel
+        icon={<NotebookPenIcon width={24} height={24} color={DARK_GREY} />}>
+        {formatMessage(m.observations)}{' '}
+        <BodyText variant="tinyMeta" style={styles.count}>
+          ({observations.length})
+        </BodyText>
+      </SectionLabel>
+      <View>
+        {observations.map(observation => (
+          <ObservationListItem
+            key={observation.docId}
+            testID={`observationListItem:${observation.docId}`}
+            observation={observation}
+            showSyncedIndicator={deviceInfo.deviceId !== observation.createdBy}
+            style={styles.listItem}
+            onPress={() => {
+              navigation.push('Observation', {
+                observationId: observation.docId,
+              });
+            }}
+          />
+        ))}
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  section: {
+    gap: 10,
+  },
+  count: {
+    color: NEW_DARK_GREY,
+  },
+  listItem: {
+    paddingHorizontal: 0,
+  },
+});

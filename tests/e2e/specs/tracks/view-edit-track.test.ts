@@ -50,14 +50,11 @@ describe('Tracks - View and Edit Saved Track', () => {
     const lakeObs = await $(byTextMatches('Lake'));
     await lakeObs.click();
 
-    const trackAccordian = await $(byTextMatches('Track'));
-    await expect(trackAccordian).toBeDisplayed();
+    await expect($(byTextMatches('Track'))).toBeDisplayed();
 
-    await trackAccordian.click();
-
-    await expect(
-      $(byTextMatches('(second|minute|hour)s? ago')),
-    ).toBeDisplayed();
+    const trackDate = await $(byTextMatches('(second|minute|hour)s? ago'));
+    await trackDate.scrollIntoView({percent: 0.5});
+    await expect(trackDate).toBeDisplayed();
 
     const backBtn = await $(byResourceId('MAIN.header-back-btn'));
     await backBtn.click();

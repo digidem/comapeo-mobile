@@ -20,6 +20,8 @@ describe('Photo - show validated photo', () => {
 
     const thumbnails = await $$('~View saved photo.');
     expect(thumbnails.length).toBe(1);
+
+    await expect($(byTextMatches('Photos'))).toBeDisplayed();
   });
 
   it('should open the photo modal when thumbnail clicked', async () => {

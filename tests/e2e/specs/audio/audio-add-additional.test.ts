@@ -54,6 +54,9 @@ describe('Audio - Two Recordings Show in Thumbnails', () => {
     const obsListTab = await $('~Go to observations list.');
     await obsListTab.click();
     await $(byTextMatches('Community')).click();
+    // The second recording sits below the screen, under the delete and share buttons
+    await $('~Play audio recording.').waitForDisplayed();
+    await driver.swipe({direction: 'up', percent: 0.5});
     await browser.waitUntil(
       async () => {
         const thumbs = await $$('~Play audio recording.');

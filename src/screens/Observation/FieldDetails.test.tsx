@@ -76,36 +76,36 @@ describe('FieldDetails', () => {
       expect(screen.getByText('0')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" for an empty string', async () => {
+    it('shows "Not specified" for an empty string', async () => {
       await renderFieldDetails({
         fields: [makeField()],
         tags: {animal: ''},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" for boolean true', async () => {
+    it('shows "Not specified" for boolean true', async () => {
       await renderFieldDetails({
         fields: [makeField()],
         tags: {animal: true},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" for boolean false', async () => {
+    it('shows "Not specified" for boolean false', async () => {
       await renderFieldDetails({
         fields: [makeField()],
         tags: {animal: false},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" when tagKey is absent from tags', async () => {
+    it('shows "Not specified" when tagKey is absent from tags', async () => {
       await renderFieldDetails({
         fields: [makeField()],
         tags: {},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
 
     it('shows the raw string when fieldOptions is undefined', async () => {
@@ -158,20 +158,20 @@ describe('FieldDetails', () => {
       expect(screen.getByText('Cat')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" when all values are filtered out', async () => {
+    it('shows "Not specified" when all values are filtered out', async () => {
       await renderFieldDetails({
         fields: [makeField({options: OPTIONS})],
         tags: {animal: ['null', '', true]},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
 
-    it('shows "No answer" for an empty array', async () => {
+    it('shows "Not specified" for an empty array', async () => {
       await renderFieldDetails({
         fields: [makeField({options: OPTIONS})],
         tags: {animal: []},
       });
-      expect(screen.getByText('No answer')).toBeOnTheScreen();
+      expect(screen.getByText('Not specified')).toBeOnTheScreen();
     });
   });
 

@@ -46,7 +46,10 @@ describe('Observations - Edit Observation Flow', () => {
 
     await expect($(byTextMatches('Cave'))).toBeDisplayed();
     await expect($(byTextMatches('Updated description'))).toBeDisplayed();
-    await expect($(byTextMatches('New detail'))).toBeDisplayed();
+    const newDetail = await $(byTextMatches('New detail'));
+    // The default swipe starts at the bottom edge, where the delete and share buttons are, which takes the touch as a press
+    await newDetail.scrollIntoView({percent: 0.5});
+    await expect(newDetail).toBeDisplayed();
     await $(byResourceId('MAIN.header-back-btn')).click();
   });
 

@@ -1,8 +1,9 @@
 import {Suspense, useEffect} from 'react';
 
 import {View, ScrollView, StyleSheet, TouchableOpacity} from 'react-native';
-import {defineMessages} from 'react-intl';
-import {WHITE, DARK_GREY, BLUE_GREY, VERY_LIGHT_GREY} from '../../lib/styles';
+import {defineMessages, useIntl} from 'react-intl';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import {DARK_GREY, BLUE_GREY, NEW_DARK_GREY} from '../../lib/styles';
 
 import {FormattedObservationDate} from '../../sharedComponents/FormattedData';
 import {PresetHeader} from './PresetHeader';
@@ -12,31 +13,27 @@ import {NativeNavigationComponent} from '../../sharedTypes/navigation';
 import {ObservationHeaderRight} from './ObservationHeaderRight';
 
 import {ButtonFields} from './Buttons.tsx';
-import {AudioAttachment} from '../../sharedTypes/audio.ts';
 import {
   isSavedPhoto,
   isAudioAttachment,
 } from '../../lib/attachmentTypeChecks.ts';
-import {TrackAccordian} from './TrackAccordian.tsx';
+import {TrackListItem} from '../ObservationsList/TrackListItem.tsx';
+import {useTracks} from '../../hooks/server/track.ts';
+import {findAssociatedTrack} from './findAssociatedTrack.ts';
 import {Divider} from '../../sharedComponents/Divider.tsx';
 import {BodyText} from '../../sharedComponents/Text/BodyText.tsx';
+import {LabelText} from '../../sharedComponents/Text/LabelText.tsx';
+import {SectionLabel} from '../../sharedComponents/SectionLabel.tsx';
 import VerifiedBadge from '../../images/verifiedBadge.svg';
-import {FullScreenCenteredLoader} from '../../sharedComponents/FullScreenCenteredLoader.tsx';
+import TracksIcon from '../../images/Tracks.svg';
 import {useObservationWithPreset} from '../../hooks/useObservationWithPreset';
 import {useFieldsQuery} from '../../hooks/server/fields';
 import {Field} from '@comapeo/schema';
-import {HorizontalScrollView} from '../../sharedComponents/HorizontalScrollView.tsx';
-import {
-  GAP,
-  MIN_WIDTH,
-  ThumbnailLoader,
-} from '../../sharedComponents/Thumbnails/ThumbnailContainer.tsx';
-import {SavedPhotoThumbnailImage} from '../../sharedComponents/Thumbnails/PhotoThumbnail.tsx';
 import {AudioSavedThumbnail} from '../../sharedComponents/Thumbnails/AudioSavedThumbnail.tsx';
 import {useCanEditOrDelete} from '../../hooks/server/useCanEditOrDelete.ts';
 import {useDraftObservationActions} from '../../contexts/DraftObservationContext.tsx';
-import {SavedPhoto} from '../../sharedTypes/index.ts';
 import {useBottomPaddingWithSafeArea} from '../../hooks/useBottomPaddingWithSafeArea.tsx';
+import {GalleryPhoto} from './GalleryPhoto.tsx';
 
 const m = defineMessages({
   title: {
@@ -45,6 +42,26 @@ const m = defineMessages({
     description:
       'Title of observation screen showing (non-editable) view of observation with map and answered questions',
   },
+  photos: {
+    id: 'screens.Observation.photos',
+    defaultMessage: 'Photos',
+    description: 'Label above the photos of an observation',
+  },
+  audio: {
+    id: 'screens.Observation.audio',
+    defaultMessage: 'Audio',
+    description: 'Label above the audio recordings of an observation',
+  },
+  track: {
+    id: 'screens.Observation.track',
+    defaultMessage: 'Track',
+    description: 'Label above the track an observation was made on',
+  },
+  details: {
+    id: 'screens.Observation.details',
+    defaultMessage: 'Details',
+    description: 'Label above the answered questions of an observation',
+  },
 });
 
 export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
@@ -52,10 +69,13 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
   navigation,
 }) => {
   const {observationId} = route.params;
+  const {formatMessage: t} = useIntl();
   const {observation, preset} = useObservationWithPreset(observationId);
   const {createDraft} = useDraftObservationActions();
 
   const {data: fieldsData} = useFieldsQuery();
+  const {data: tracks} = useTracks();
+  const track = findAssociatedTrack({tracks, observationId});
   const {lat, lon, metadata} = observation;
   const paddingBottom = useBottomPaddingWithSafeArea();
 
@@ -65,10 +85,10 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
         .filter(Boolean) as Field[])
     : [];
 
-  const attachments = observation.attachments.filter(
-    (attachment): attachment is SavedPhoto | AudioAttachment =>
-      isSavedPhoto(attachment) || isAudioAttachment(attachment),
-  );
+  const photos = observation.attachments.filter(isSavedPhoto);
+  const audios = observation.attachments.filter(isAudioAttachment);
+  // 0 is a valid coordinate, so have to check for undefined rather than falsiness
+  const hasLocation = lat !== undefined && lon !== undefined;
 
   const canEdit = useCanEditOrDelete(observation.createdBy);
 
@@ -93,21 +113,8 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
   }, [canEdit, navigation, observation, createDraft, preset]);
 
   return (
-    <ScrollView
-      bounces={false}
-      style={styles.root}
-      contentContainerStyle={{paddingBottom}}>
-      <>
-        {/* check lat and lon are undefined. We cannot do `!lat && !lon` as 0 is a valid number but a falsy value */}
-        {lat !== undefined && lon !== undefined && (
-          <InsetMapView
-            accuracy={metadata?.position?.coords.accuracy}
-            observationId={observationId}
-            lat={lat}
-            lon={lon}
-            color={preset?.color}
-          />
-        )}
+    <View style={styles.root}>
+      <ScrollView bounces={false} contentContainerStyle={styles.content}>
         <TouchableOpacity
           accessibilityLabel="Open Observation Metadata"
           onPress={() => {
@@ -115,84 +122,140 @@ export const ObservationScreen: NativeNavigationComponent<'Observation'> = ({
               observationId,
             });
           }}
-          style={styles.time}>
-          <BodyText variant="smallMeta">
-            <FormattedObservationDate
-              createdDate={observation.createdAt}
-              variant="long"
-            />
-          </BodyText>
-          <VerifiedBadge style={{marginLeft: 10}} />
+          style={styles.dateRow}>
+          <VerifiedBadge />
+          <View style={styles.dateUnderline}>
+            <LabelText>
+              <FormattedObservationDate
+                createdDate={observation.createdAt}
+                variant="long"
+              />
+            </LabelText>
+          </View>
         </TouchableOpacity>
 
-        <View style={styles.section}>
-          <PresetHeader preset={preset} style={{paddingHorizontal: 20}} />
-          <Suspense fallback={<FullScreenCenteredLoader />}>
-            <TrackAccordian observationId={observationId} />
-          </Suspense>
-          {observation?.tags?.notes ? (
-            <BodyText variant="large" style={styles.textNotes}>
-              {observation.tags.notes}
-            </BodyText>
-          ) : null}
-          {attachments.length > 0 && (
-            <HorizontalScrollView
-              containerStyle={{marginHorizontal: 20}}
-              shouldShowLastItems={false}
-              minItemWidth={MIN_WIDTH}
-              gap={GAP}
-              renderChildren={size => (
-                <>
-                  {attachments.map(att => {
-                    if (isSavedPhoto(att)) {
-                      return (
-                        <Suspense
-                          key={att.driveDiscoveryId + att.hash + att.type}
-                          fallback={<ThumbnailLoader size={size} />}>
-                          <SavedPhotoThumbnailImage
-                            size={size}
-                            photo={att}
-                            onPress={() => {
-                              navigation.navigate('AttachedPhotoPreviewModal', {
-                                photo: att,
-                                observationDocId: observationId,
-                              });
-                            }}
-                          />
-                        </Suspense>
-                      );
-                    }
-
-                    if (isAudioAttachment(att)) {
-                      return (
-                        <AudioSavedThumbnail
-                          size={size}
-                          key={att.driveDiscoveryId + att.hash + att.type}
-                          audio={att}
-                          observationId={observationId}
-                        />
-                      );
-                    }
-                  })}
-                </>
-              )}
+        <View>
+          {hasLocation && (
+            <InsetMapView
+              accuracy={metadata?.position?.coords.accuracy}
+              lat={lat}
+              lon={lon}
+              color={preset?.color}
             />
           )}
+          <View
+            style={[
+              styles.presetCard,
+              hasLocation ? styles.presetCardBelowMap : styles.presetCardAlone,
+            ]}>
+            <PresetHeader preset={preset} />
+            {observation.tags.notes ? (
+              <BodyText style={styles.notes}>{observation.tags.notes}</BodyText>
+            ) : null}
+          </View>
         </View>
+
+        {track && (
+          <>
+            <Divider />
+            <View style={styles.listSection}>
+              <SectionLabel
+                icon={<TracksIcon width={24} height={24} fill={DARK_GREY} />}>
+                {t(m.track)}
+              </SectionLabel>
+              <TrackListItem
+                track={track}
+                testID={`trackListItem:${track.docId}`}
+                style={styles.trackItem}
+                onPress={() => {
+                  navigation.push('Track', {trackId: track.docId});
+                }}
+              />
+            </View>
+          </>
+        )}
+
+        {photos.length > 0 && (
+          <>
+            <Divider />
+            <View style={styles.photoSection}>
+              <SectionLabel
+                icon={
+                  <MaterialIcons
+                    name="photo-camera"
+                    size={24}
+                    color={DARK_GREY}
+                  />
+                }>
+                {t(m.photos)}
+              </SectionLabel>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.gallery}
+                contentContainerStyle={styles.galleryContent}>
+                {photos.map(photo => (
+                  <GalleryPhoto
+                    key={photo.driveDiscoveryId + photo.hash + photo.type}
+                    photo={photo}
+                    onPress={() => {
+                      navigation.navigate('AttachedPhotoPreviewModal', {
+                        photo,
+                        observationDocId: observationId,
+                      });
+                    }}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+          </>
+        )}
+
+        {audios.length > 0 && (
+          <>
+            <Divider />
+            <View style={styles.listSection}>
+              <SectionLabel
+                icon={<MaterialIcons name="mic" size={24} color={DARK_GREY} />}>
+                {t(m.audio)}
+              </SectionLabel>
+              {audios.map(audio => (
+                <Suspense
+                  key={audio.driveDiscoveryId + audio.hash + audio.type}
+                  fallback={null}>
+                  <AudioSavedThumbnail
+                    audio={audio}
+                    observationId={observationId}
+                  />
+                </Suspense>
+              ))}
+            </View>
+          </>
+        )}
+
         {fields.length > 0 && (
           <>
             <Divider />
-            <FieldDetails
-              style={{paddingHorizontal: 20}}
-              tags={observation.tags}
-              fields={fields}
-            />
+            <View style={styles.listSection}>
+              <SectionLabel
+                icon={
+                  <MaterialIcons
+                    name="format-list-bulleted"
+                    size={24}
+                    color={DARK_GREY}
+                  />
+                }>
+                {t(m.details)}
+              </SectionLabel>
+              <FieldDetails tags={observation.tags} fields={fields} />
+            </View>
           </>
         )}
-        <View style={styles.divider} />
+      </ScrollView>
+      <View style={{paddingBottom}}>
         <ButtonFields observationId={observationId} fields={fields} />
-      </>
-    </ScrollView>
+      </View>
+    </View>
   );
 };
 
@@ -200,25 +263,57 @@ ObservationScreen.navTitle = m.title;
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: WHITE,
-  },
-  divider: {
-    backgroundColor: BLUE_GREY,
-    paddingVertical: 15,
-  },
-  section: {
     flex: 1,
-    paddingVertical: 15,
   },
-  textNotes: {
-    color: DARK_GREY,
+  content: {
     padding: 20,
+    gap: 20,
   },
-  time: {
-    backgroundColor: VERY_LIGHT_GREY,
-    paddingVertical: 10,
-    alignItems: 'center',
+  dateRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 10,
+  },
+  dateUnderline: {
+    borderBottomWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: NEW_DARK_GREY,
+  },
+  presetCard: {
+    borderWidth: 1,
+    borderColor: BLUE_GREY,
+    paddingTop: 10,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    gap: 6,
+  },
+  presetCardBelowMap: {
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+  },
+  presetCardAlone: {
+    borderRadius: 12,
+  },
+  notes: {
+    lineHeight: 21,
+  },
+  photoSection: {
+    gap: 10,
+  },
+  gallery: {
+    marginHorizontal: -20,
+  },
+  galleryContent: {
+    paddingHorizontal: 20,
+    gap: 10,
+  },
+  listSection: {
+    gap: 15,
+  },
+  trackItem: {
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderBottomWidth: 0,
   },
 });

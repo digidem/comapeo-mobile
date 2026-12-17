@@ -7,21 +7,15 @@ CLOSED_ISSUES_FILE="release-notes/closed-issues-v$MINOR_VERSION.md"
 
 mkdir -p release-notes
 
-# Branch name we're looking for
-RC_BRANCH="rc/v$MINOR_VERSION.0"
-
-# Get PR number from that branch
-PR_NUMBER=$(gh pr list --head "$RC_BRANCH" --json number --jq '.[0].number')
-
 if [ -z "$PR_NUMBER" ]; then
-  echo "❌ No PR found for branch: $RC_BRANCH"
-  exit 0
+  echo "❌ PR_NUMBER is not set"
+  exit 1
 fi
 
-echo "✅ Found PR: #$PR_NUMBER"
+echo "✅ Using PR: #$PR_NUMBER"
 
 # Get PR details including comments
-PR_DATA=$(gh pr view "$PR_NUMBER" --comments --json createdAt,comments)
+PR_DATA=$(gh pr view "$PR_NUMBER" --json createdAt,comments)
 
 # Extract commit headlines (aka message headers)
 COMMIT_HEADERS=$(gh pr view "$PR_NUMBER" --json commits --jq '.commits[]
@@ -41,10 +35,12 @@ fi
 # Extract the PR creation date
 pr_created_at=$(echo "$PR_DATA" | jq -r '.createdAt')
 
-# Try to find last comment with body "/build-rc"
-cherry_pick_date=$(echo "$PR_DATA" | jq -r --arg body "/build-rc" '
+BUILD_COMMENT_TRIGGER="${BUILD_COMMENT_TRIGGER:-/build-rc}"
+
+# Matches the comments build-bot.yml starts a build for
+cherry_pick_date=$(echo "$PR_DATA" | jq -r --arg trigger "$BUILD_COMMENT_TRIGGER" '
   .comments
-  | map(select(.body == $body))
+  | map(select(.body | contains($trigger)))
   | sort_by(.createdAt)
   | if length >= 2 then .[-2].createdAt else null end
 ')
@@ -54,7 +50,7 @@ if [[ -n "$cherry_pick_date" && "$cherry_pick_date" != "null" ]]; then
   CHERRY_PICK_START_DATE="$cherry_pick_date"
 else
   CHERRY_PICK_START_DATE="$pr_created_at"
-  echo "No '/build-rc' comment found. Using PR creation date: $CHERRY_PICK_START_DATE"
+  echo "No '$BUILD_COMMENT_TRIGGER' comment found. Using PR creation date: $CHERRY_PICK_START_DATE"
 fi
 
 echo "Using cherry-pick start date: $CHERRY_PICK_START_DATE"

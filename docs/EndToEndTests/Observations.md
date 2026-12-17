@@ -75,6 +75,7 @@ These tests deal with all issues related to Observations.
 - Checks that all of the back buttons work
 - Checks that the observations list button goes to the observations list screen from map and the camera screen
 - Checks that observation names, time captures, thumbnails and icons display as expected on the list screen and the show observation screen
+- Checks that the list shows today's date header
 
 ### Special Considerations
 

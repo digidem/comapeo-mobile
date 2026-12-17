@@ -1,50 +1,79 @@
-import {StyleSheet} from 'react-native';
-import PlayArrow from '../../images/PlayArrow.svg';
-import {ThumbnailContainer} from './ThumbnailContainer';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {useAudioPlayer, useAudioPlayerStatus} from 'expo-audio';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {AudioAttachment} from '../../sharedTypes/audio';
 import {useNavigationFromRoot} from '../../hooks/useNavigationWithTypes';
 import {useObservationWithPreset} from '../../hooks/useObservationWithPreset';
-import {COMAPEO_BLUE, DARK_GREY, WHITE} from '../../lib/styles';
+import {useAttachmentUrlQuery} from '../../hooks/server/media';
+import {
+  DARK_GREY,
+  NEW_DARK_GREY,
+  VERY_LIGHT_GREY,
+  WHITE,
+} from '../../lib/styles';
 import {DateDistance} from '../DateDistance';
 import {RUBIK} from '../../lib/fonts';
+import {BodyText} from '../Text/BodyText';
+import {millisecondsToMMSS} from '../../lib/millisecondsToFormattedTime';
 
 type Props = {
-  size: number;
   audio: AudioAttachment;
   observationId: string;
 };
 
-export const AudioSavedThumbnail = ({audio, observationId, size}: Props) => {
+export const AudioSavedThumbnail = ({audio, observationId}: Props) => {
   const {navigate} = useNavigationFromRoot();
   const {observation} = useObservationWithPreset(observationId);
+  const {url} = useAttachmentUrlQuery(audio, 'original');
+  const status = useAudioPlayerStatus(useAudioPlayer({uri: url}));
+  const createdAt = audio.createdAt || observation.createdAt;
+
   return (
-    <ThumbnailContainer
-      size={size}
+    <TouchableOpacity
       onPress={() =>
         navigate('AudioAttachmentPlaybackScreen', {
           driveDiscoveryId: audio.driveDiscoveryId,
           name: audio.name,
           type: audio.type,
-          createdAt: audio.createdAt || observation.createdAt,
+          createdAt,
         })
       }
-      containerStyle={styles.container}
+      style={styles.container}
       accessibilityLabel="Play audio recording.">
-      <PlayArrow width={48} height={48} />
-      <DateDistance
-        date={new Date(audio.createdAt || observation.createdAt)}
-        style={{fontSize: 12, fontFamily: RUBIK[400], color: DARK_GREY}}
-      />
-    </ThumbnailContainer>
+      <View style={styles.iconContainer}>
+        <MaterialIcons name="volume-up" size={20} color={NEW_DARK_GREY} />
+      </View>
+      <BodyText variant="tinyMeta" weight={500}>
+        {status.isLoaded ? millisecondsToMMSS(status.duration * 1000) : null}
+      </BodyText>
+      <DateDistance date={new Date(createdAt)} style={styles.date} />
+      <MaterialIcons name="chevron-right" size={24} color={DARK_GREY} />
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 70,
+    paddingRight: 20,
     backgroundColor: WHITE,
-    borderColor: COMAPEO_BLUE,
-    borderWidth: 2,
-    paddingVertical: 12,
-    gap: 8,
+    borderWidth: 1,
+    borderColor: VERY_LIGHT_GREY,
+    borderRadius: 6,
+  },
+  iconContainer: {
+    width: 70,
+    height: 70,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  date: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: RUBIK[400],
+    color: NEW_DARK_GREY,
   },
 });

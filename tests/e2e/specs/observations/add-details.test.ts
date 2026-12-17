@@ -67,30 +67,19 @@ describe('Observations - Add Details Flow', () => {
     const createdObs = await $(byTextMatches('Body of water'));
     await createdObs.click();
 
-    //scroll down verify details
-    await expect(
-      $(byTextMatches(output.observationDetails.name)),
-    ).toBeDisplayed();
-    await expect(
-      $(byTextMatches(output.observationDetails.type)),
-    ).toBeDisplayed();
-    const conditions = await $(
-      byTextMatches(output.observationDetails.condition),
-    );
-    await conditions.scrollIntoView();
-    await expect(conditions).toBeDisplayed();
-
-    for (const type of output.observationDetails.natResourceType) {
-      const typeElem = await $(byTextMatches(type));
-      await typeElem.scrollIntoView();
-      await expect(typeElem).toBeDisplayed();
+    const details = [
+      output.observationDetails.name,
+      output.observationDetails.type,
+      output.observationDetails.condition,
+      ...output.observationDetails.natResourceType,
+      output.observationDetails.culturalName,
+    ];
+    for (const detail of details) {
+      const detailElem = await $(byTextMatches(detail));
+      // The default swipe starts at the bottom edge, where the delete and share buttons are, which takes the touch as a press
+      await detailElem.scrollIntoView({percent: 0.5});
+      await expect(detailElem).toBeDisplayed();
     }
-
-    const culturalNameElem = await $(
-      byTextMatches(output.observationDetails.culturalName),
-    );
-    await culturalNameElem.scrollIntoView();
-    await expect(culturalNameElem).toBeDisplayed();
 
     await $(byResourceId('MAIN.header-back-btn')).click();
     await driver.back();

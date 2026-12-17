@@ -509,16 +509,9 @@
     "message": "Delete",
     "description": "Button to delete an observation"
   },
-  "$1screens.Observation.ObservationView.noAnswer": {
-    "message": "No answer",
-    "description": "Placeholder text for fields on an observation which are not answered"
-  },
   "$1screens.Observation.ObservationView.share": {
     "message": "Share",
     "description": "Button to share an observation"
-  },
-  "$1screens.Observation.TrackList.track": {
-    "message": "Track"
   },
   "$1screens.Observation.comapeoAlert": {
     "message": "CoMapeo data sent from *{projectName}*"

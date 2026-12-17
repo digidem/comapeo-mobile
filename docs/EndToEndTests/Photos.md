@@ -33,6 +33,7 @@ This test verifies that a saved photo opens the Attached Photo Preview Modal whi
 #### Test Objectives
 
 - Simulates the user viewing an observation and opening a photo in that observations
+- Checks that the observation screen shows the "Photos" section
 - Confirms that the Attached Photo Preview Modal opens which "Validated By CoMapeo" acordian
 - Verifies that the "Validated By CoMapeo" can open and close, and indicated that it the photo was attached at the time of the observation
 

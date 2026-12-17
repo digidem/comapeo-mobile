@@ -1,0 +1,114 @@
+import {defineMessages, type MessageDescriptor} from 'react-intl';
+import {
+  ConnectionLostError,
+  InviteConnectionError,
+  InviteDeniedByInviterError,
+  InviteNotFoundError,
+  InviteSendError,
+  UnknownInviteIDError,
+} from '@comapeo/core/errors.js';
+import {ExhaustivenessError} from '../../lib/ExhaustivenessError';
+import type {CircleIcon} from '../../sharedComponents/StatusCircleIcon';
+import {LINK_ICON_ROTATION} from '../../sharedComponents/LinkIcon';
+import {BLUE_GREY} from '../../lib/styles';
+
+export const JOIN_FAILURE_CODES = [
+  InviteConnectionError.code,
+  ConnectionLostError.code,
+  InviteDeniedByInviterError.code,
+  UnknownInviteIDError.code,
+  InviteNotFoundError.code,
+  InviteSendError.code,
+] as const;
+
+export type JoinFailureCode = (typeof JOIN_FAILURE_CODES)[number] | 'UNKNOWN';
+
+export function toJoinFailureCode(code: string | undefined): JoinFailureCode {
+  return (JOIN_FAILURE_CODES as readonly string[]).includes(code ?? '')
+    ? (code as JoinFailureCode)
+    : 'UNKNOWN';
+}
+
+const m = defineMessages({
+  failedToConnectTitle: {
+    id: 'screens.Invites.JoinProject.failedToConnectTitle',
+    defaultMessage: 'Failed to connect.',
+  },
+  connectionLostTitle: {
+    id: 'screens.Invites.JoinProject.connectionLostTitle',
+    defaultMessage: 'Connection Lost',
+  },
+  connectionLostDescription: {
+    id: 'screens.Invites.JoinProject.connectionLostDescription',
+    defaultMessage: 'Use same link to request again.',
+  },
+  deniedTitle: {
+    id: 'screens.Invites.JoinProject.deniedTitle',
+    defaultMessage: 'Request Denied',
+  },
+  deniedDescription: {
+    id: 'screens.Invites.JoinProject.deniedDescription',
+    defaultMessage: 'Coordinate with team for a new Invite Link',
+  },
+  expiredTitle: {
+    id: 'screens.Invites.JoinProject.expiredTitle',
+    defaultMessage: 'Link has expired.',
+  },
+  expiredDescription: {
+    id: 'screens.Invites.JoinProject.expiredDescription',
+    defaultMessage: 'Coordinate with team for a new Invite Link',
+  },
+  unknownTitle: {
+    id: 'screens.Invites.JoinProject.unknownTitle',
+    defaultMessage: 'Something went wrong',
+  },
+  unknownDescription: {
+    id: 'screens.Invites.JoinProject.unknownDescription',
+    defaultMessage: 'Coordinate with team for a new Invite Link',
+  },
+});
+
+export type JoinFailureCopy = {
+  title: MessageDescriptor;
+  description?: MessageDescriptor;
+  icon: CircleIcon;
+};
+
+export function getJoinFailureCopy(code: JoinFailureCode): JoinFailureCopy {
+  switch (code) {
+    case InviteConnectionError.code:
+      return {
+        title: m.failedToConnectTitle,
+        icon: {name: 'wifi', color: BLUE_GREY},
+      };
+    case ConnectionLostError.code:
+      return {
+        title: m.connectionLostTitle,
+        description: m.connectionLostDescription,
+        icon: {name: 'wifi', color: BLUE_GREY},
+      };
+    case InviteDeniedByInviterError.code:
+      return {
+        title: m.deniedTitle,
+        description: m.deniedDescription,
+        icon: {name: 'send'},
+      };
+    case UnknownInviteIDError.code:
+      return {
+        title: m.expiredTitle,
+        description: m.expiredDescription,
+        icon: {name: 'link', rotateDegrees: LINK_ICON_ROTATION},
+      };
+    // No design for the cases below yet, so these icons are guesses.
+    case InviteNotFoundError.code:
+    case InviteSendError.code:
+    case 'UNKNOWN':
+      return {
+        title: m.unknownTitle,
+        description: m.unknownDescription,
+        icon: {name: 'error-outline'},
+      };
+    default:
+      throw new ExhaustivenessError(code);
+  }
+}

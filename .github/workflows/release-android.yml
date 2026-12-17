@@ -205,8 +205,8 @@ jobs:
                 # Hotfixes share the minor version's notes file, so show only what was added
                 # to it since the previous release.
                 PREVIOUS_TAG="v${MINOR_VERSION}.$((PATCH_VERSION - 1))"
-                PREVIOUS_LINES=$(git show "$PREVIOUS_TAG:$NOTES_FILE" | wc -l)
-                tail -n +$((PREVIOUS_LINES + 1)) "$NOTES_FILE"
+                git show "$PREVIOUS_TAG:$NOTES_FILE" > previous-notes.md
+                tail -n +$(($(wc -l < previous-notes.md) + 1)) "$NOTES_FILE"
               fi
               echo "RELEASE_NOTES_EOF"
             } >> $GITHUB_OUTPUT

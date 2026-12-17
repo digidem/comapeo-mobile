@@ -147,11 +147,17 @@ jobs:
           ref: ${{ steps.rc.outputs.branch }}
           token: ${{ steps.app-token.outputs.token }}
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
       - name: Generate cherry pick release notes
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ inputs.pr_number }}
           RC_BRANCH: ${{ steps.rc.outputs.branch }}
+          BUILD_COMMENT_TRIGGER: ${{ vars.BUILD_COMMENT_TRIGGER || '/build-rc' }}
         run: |
           ./scripts/generate-cherry-pick-release-notes.sh
 

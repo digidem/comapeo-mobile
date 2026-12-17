@@ -35,10 +35,12 @@ fi
 # Extract the PR creation date
 pr_created_at=$(echo "$PR_DATA" | jq -r '.createdAt')
 
-# Try to find last comment with body "/build-rc"
-cherry_pick_date=$(echo "$PR_DATA" | jq -r --arg body "/build-rc" '
+BUILD_COMMENT_TRIGGER="${BUILD_COMMENT_TRIGGER:-/build-rc}"
+
+# Matches the comments build-bot.yml starts a build for
+cherry_pick_date=$(echo "$PR_DATA" | jq -r --arg trigger "$BUILD_COMMENT_TRIGGER" '
   .comments
-  | map(select(.body == $body))
+  | map(select(.body | contains($trigger)))
   | sort_by(.createdAt)
   | if length >= 2 then .[-2].createdAt else null end
 ')
@@ -48,7 +50,7 @@ if [[ -n "$cherry_pick_date" && "$cherry_pick_date" != "null" ]]; then
   CHERRY_PICK_START_DATE="$cherry_pick_date"
 else
   CHERRY_PICK_START_DATE="$pr_created_at"
-  echo "No '/build-rc' comment found. Using PR creation date: $CHERRY_PICK_START_DATE"
+  echo "No '$BUILD_COMMENT_TRIGGER' comment found. Using PR creation date: $CHERRY_PICK_START_DATE"
 fi
 
 echo "Using cherry-pick start date: $CHERRY_PICK_START_DATE"

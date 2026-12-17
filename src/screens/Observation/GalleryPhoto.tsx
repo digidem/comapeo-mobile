@@ -1,12 +1,32 @@
 import {Suspense, useState} from 'react';
-import {Image, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import {useAttachmentUrlQuery} from '../../hooks/server/media';
 import {AlertIcon} from '../../sharedComponents/icons';
 import {SavedPhoto} from '../../sharedTypes';
 import {BLUE_GREY, DARK_GREY} from '../../lib/styles';
 
-const PHOTO_HEIGHT = 320;
+// Android cameras shoot 4:3 and iPhones 16:9. Boxes stay between 3:4 and 4:3 so a
+// landscape box fits the screen width, and other shapes fit inside their box uncropped.
 const PORTRAIT_ASPECT_RATIO = 3 / 4;
+const LANDSCAPE_ASPECT_RATIO = 4 / 3;
+const SCREEN_PADDING = 20;
+
+const boxAspectRatio = (photoAspectRatio: number) =>
+  Math.min(
+    Math.max(photoAspectRatio, PORTRAIT_ASPECT_RATIO),
+    LANDSCAPE_ASPECT_RATIO,
+  );
+
+const usePhotoHeight = () => {
+  const {width} = useWindowDimensions();
+  return (width - 2 * SCREEN_PADDING) / LANDSCAPE_ASPECT_RATIO;
+};
 
 export function GalleryPhoto({
   photo,
@@ -15,8 +35,9 @@ export function GalleryPhoto({
   photo: SavedPhoto;
   onPress: () => void;
 }) {
+  const height = usePhotoHeight();
   return (
-    <Suspense fallback={<View style={styles.photo} />}>
+    <Suspense fallback={<View style={[styles.photo, {height}]} />}>
       <GalleryPhotoInner photo={photo} onPress={onPress} />
     </Suspense>
   );
@@ -32,10 +53,11 @@ function GalleryPhotoInner({
   const image = useAttachmentUrlQuery(photo, 'preview');
   const [aspectRatio, setAspectRatio] = useState(PORTRAIT_ASPECT_RATIO);
   const [loadError, setLoadError] = useState(false);
+  const height = usePhotoHeight();
 
   if (image.error || loadError) {
     return (
-      <View style={[styles.photo, styles.error]}>
+      <View style={[styles.photo, styles.error, {height}]}>
         <AlertIcon />
       </View>
     );
@@ -45,13 +67,13 @@ function GalleryPhotoInner({
     <TouchableOpacity
       accessibilityLabel="View saved photo."
       onPress={onPress}
-      style={[styles.photo, {aspectRatio}]}>
+      style={[styles.photo, {height, aspectRatio}]}>
       <Image
         source={{uri: image.url}}
         style={styles.image}
-        resizeMode="cover"
+        resizeMode="contain"
         onLoad={({nativeEvent: {source}}) =>
-          setAspectRatio(source.width / source.height)
+          setAspectRatio(boxAspectRatio(source.width / source.height))
         }
         onError={() => setLoadError(true)}
       />
@@ -61,7 +83,6 @@ function GalleryPhotoInner({
 
 const styles = StyleSheet.create({
   photo: {
-    height: PHOTO_HEIGHT,
     aspectRatio: PORTRAIT_ASPECT_RATIO,
     borderRadius: 12,
     borderWidth: 1,

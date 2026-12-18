@@ -17,6 +17,7 @@
     - [I want to add fixes to the release candidate](#i-want-to-add-fixes-to-the-release-candidate)
     - [I want to create a new RC build from an active RC pull request](#i-want-to-create-a-new-rc-build-from-an-active-rc-pull-request)
     - [The RC is ready for release!](#the-rc-is-ready-for-release)
+    - [One platform failed to release](#one-platform-failed-to-release)
     - [I want to fix a bug in a released version! (hotfix)](#i-want-to-fix-a-bug-in-a-released-version-hotfix)
     - [I want to release the hotfix!](#i-want-to-release-the-hotfix)
     - [I want to review anthing that was not cherry-picked in the RC branch](#i-want-to-review-anthing-that-was-not-cherry-picked-in-the-rc-branch)
@@ -30,6 +31,8 @@
 - `release version`: refers to a truncated variant of a [SemVer](https://semver.org/) version. It has a format of `<minor>.<patch>` e.g. if the `version` field in a `package.json` file is `1.2.0`, then the release version is `2.0`. This is done with the intention of simplifying communication with non-developers about app versions. In practice, we will likely never bump the app to a new major version, so only the minor and patch versions are relevant to communicate.
 
 - `RC branch`: refers to any git branch with a name of the format `rc/**`.
+
+- `build fix`: a pull request that re-releases the same version on a platform that failed to release. Its branch is named `build-fix/v<version>/<platform>/<description>`.
 
 - `release branch`: refers to any git branch with a name of the format `release/**`.
 
@@ -53,7 +56,7 @@ We use manual dispatches from GitHub actions to initiate and coordinate releases
 
 ## Common release workflows
 
-Releases are conducted via GitHub Actions using manually triggered workflow dispatches. Certain workflows will trigger builds to be created on Expo App Services, which then require a manual submission to the relevant distribution channel(s) afterwards.
+Releases are conducted via GitHub Actions using manually triggered workflow dispatches. Merging the resulting pull request is what releases the app (see [Releasing to the stores](#releasing-to-the-stores)).
 
 ### Initiating a scheduled release
 
@@ -85,17 +88,28 @@ Releases are conducted via GitHub Actions using manually triggered workflow disp
 
 ### Manually request a RC build
 
-We have a workflow that checks if a comment on an RC pull request contains special text that indicates a request for a new RC build to be created on EAS. You can either specify a [repo variable](https://github.com/digidem/comapeo-mobile/settings/variables/actions) called `BUILD_COMMENT_TRIGGER` or use the default special text, `/build-rc`. Each request builds both Android and iOS. The Release Bot will create another comment on the same PR that provides the URLs of both EAS builds. Note that it will take a few minutes for the RC builds to actually be available.
-
-Each request also adds the PRs cherry-picked since the last request to the release notes file (`release-notes/closed-prs-v<minor>.md`) on the RC branch, so merging the RC pull request brings them into the release branch. Only commits whose title ends in a PR number, e.g. `fix: something (#1234)`, are picked up. Squash-merged commits from `develop` have this, so cherry-pick those, not the commits from your feature branch. Request an RC build after the last cherry-pick and before merging, so the release notes are complete.
+We have a workflow that checks if a comment on an RC pull request contains special text that indicates a request for a new RC build to be created on EAS. You can either specify a [repo variable](https://github.com/digidem/comapeo-mobile/settings/variables/actions) called `BUILD_COMMENT_TRIGGER` or use the default special text, `/build-rc`. Each request builds both Android and iOS, or only the platform in the branch name for a [build fix](#one-platform-failed-to-release). To save the cost of a build you don't need, comment `/build-rc ios` or `/build-rc android` to build only that platform. The Release Bot will create another comment on the same PR that provides the URLs of the EAS builds. Note that it will take a few minutes for the RC builds to actually be available.
 
 ### Releasing to the stores
 
-Merging an RC pull request does not release anything. To release, run these workflows from the [repo's actions page](https://github.com/digidem/comapeo-mobile/actions), choosing the release branch (e.g. `release/v2.x`) in the `Use workflow from` dropdown. They can be run more than once for the same version; each run makes a new build.
+Merging a pull request into a release branch releases the app, so approving it is the sign-off for the release. The name of the pull request's branch decides what is released, and the Release Bot comments on the pull request to say what merging it will do:
 
-- `Release Android`: builds an `aab`, creates the `v<version>` tag if it doesn't exist yet, and creates or updates the GitHub Release with the release notes and the `apk`. A hotfix release shows only the PRs cherry-picked since the previous release. The `apk` comes from the same `aab`. If it can't be downloaded, the GitHub Release is created without it and the run fails, so you get GitHub's failed-workflow email; re-run the failed job to attach it. If `Submit to the Google Play Store` is checked, it also submits the `aab` to the Play Store production track.
+| Branch                                          | Releases                                |
+| ----------------------------------------------- | --------------------------------------- |
+| `rc/v<version>`                                 | Android and iOS                         |
+| `build-fix/v<version>/<platform>/<description>` | `<platform>`: `ios`, `android` or `all` |
 
-- `Release iOS`: builds for the App Store and, if `Upload to App Store Connect` is checked, uploads the build. Then, in App Store Connect, add the release notes ("What's New") and submit the build for review by hand.
+Any other branch fails the `Release plan` check, and nothing is released if it is merged anyway.
+
+- Android: builds an `aab` and submits it to the Play Store production track. Once the Play Store accepts the upload, creates the `v<version>` tag and the GitHub Release with the release notes and the `apk`. The notes are the file written when the release branch was created (`release-notes/closed-prs-v<minor>.md`), followed by every commit added since then, apart from the Release Bot's own commits and merge commits. A hotfix release lists only the commits added since the previous Android release of that minor version. A commit whose title ends in a PR number, e.g. `fix: something (#1234)`, is shown as that PR with the issues it closes; any other commit is shown by its title. Squash-merged commits from `develop` have the PR number, so cherry-pick those, not the commits from your feature branch. The `apk` comes from the same `aab`. If it can't be downloaded, the GitHub Release is created without it and the run fails, so you get GitHub's failed-workflow email; re-run the failed job to attach it.
+
+- iOS: builds for the App Store, uploads the build to App Store Connect, and creates the `v<version>-app-store-<build number>` tag. Then, in App Store Connect, add the release notes ("What's New") and submit the build for review by hand.
+
+The `v<version>` tag is the code released on Android, which is the same build on Google Play and GitHub. An Android release must be newer than every version already released, so a version can't be released twice, or replace a newer one. Releases run one at a time, so a release waits for any other release that is still running, even on another release branch. This also means a hotfix for an older version, e.g. `v14.3` after `v15.0` is out, can't be released.
+
+The `v<version>-app-store-<build number>` tags are the code in each iOS upload. There can be more than one for a version, because Apple can reject an upload. App Store Connect shows which build number was released.
+
+If a release fails, see [One platform failed to release](#one-platform-failed-to-release).
 
 ## Recipes
 
@@ -135,7 +149,34 @@ Follow the instructions for [manually requesting a RC build](#manually-request-a
 
 2. Merge the RC pull request into the release branch via the GitHub UI. Note that the pull request should use the `Merge` strategy and NOT the `Squash and merge` or `Rebase and merge` options. This is so that the commit history is preserved on the targeted release branch, which makes it easier to refer to for debugging or hotfixes.
 
-3. Run `Release Android` and `Release iOS` from the release branch (see [Releasing to the stores](#releasing-to-the-stores)).
+   Merging releases the app on both platforms (see [Releasing to the stores](#releasing-to-the-stores)).
+
+### One platform failed to release
+
+Release `vXX.0` was merged, and it was released on one platform but not the other. Builds on EAS cost money, so only rebuild the platform that failed.
+
+**If no code needs to change**, e.g. the Play Store needed a declaration to be filled in, open the most recent `Release` run that failed for that platform and re-run the failed job for that platform (the re-run button next to the job; `Re-run failed jobs` would also re-run the other platform's failures). A build that finished is reused; if the build job itself failed or timed out, the re-run pays for a new one. Don't choose `Re-run all jobs`, which pays for new builds. After merging a build fix, you can no longer re-run on an earlier commit, so you'll need a build fix again, although attaching a missing `apk` to the GitHub Release can be re-run at any time.
+
+**If the build or store configuration needs to change**, make a build fix. This example fixes iOS; use `android` instead of `ios` to fix Android.
+
+1. `git fetch && git checkout -b build-fix/v2.0/ios/some-fix origin/release/v2.x`: create a branch from the release branch. Don't change the version.
+
+2. Make the fix, or cherry-pick it from `develop`.
+
+3. `git push -u origin HEAD && gh pr create --base release/v2.x`: create a pull request against the release branch. Optionally comment `/build-rc` to get an RC build for that platform only.
+
+4. Review and merge the pull request. Only the platform in the branch name is released.
+
+Use build fixes only for changes that don't affect how the app behaves, because the other platform won't get them. Start a [hotfix release](#initiating-a-hotfix-release) for anything else, and for any change to Android after the Play Store has accepted the upload.
+
+If a build fix is merged while a hotfix RC is open, the RC can't be merged until it includes the fix. Press `Update branch` on the RC, then comment `/build-rc` again so that the tested build includes it.
+
+**If the app is rejected in review**, after the upload was accepted:
+
+- Google Play: start a hotfix release. If only Android changed, don't submit the iOS build for review.
+- App Store: make an iOS build fix, or a hotfix release if the app itself needs to change. If only the listing needs to change, edit it in App Store Connect; no build is needed.
+
+`release/v14.x` and older don't support build fixes. Merging any pull request into them releases Android only, so comment `/build-rc android` on their pull requests to avoid paying for an iOS build.
 
 ### I want to fix a bug in a released version! (hotfix)
 
@@ -147,7 +188,7 @@ Release `v2.0` is out, and there is a fix in develop that was not in the release
 
 2. Merge the hotfix pull request into the relevant release branch (`release/v2.x` in this example).
 
-3. Run `Release Android` and `Release iOS` from that release branch (see [Releasing to the stores](#releasing-to-the-stores)).
+   Merging releases the hotfix on both platforms (see [Releasing to the stores](#releasing-to-the-stores)).
 
 ### I want to review anthing that was not cherry-picked in the RC branch
 

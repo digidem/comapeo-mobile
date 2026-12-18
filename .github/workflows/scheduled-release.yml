@@ -127,8 +127,8 @@ jobs:
             4. Click **Save** to confirm.  
             5. After saving, click the **three dots** next to the branch and select **Sync branch** to immediately create a PR with the translations.  
 
-            :test_tube: Create a new Release Candidate build by commenting on this PR with the `${{ vars.BUILD_COMMENT_TRIGGER || '/build-rc' }}` command.
+            :test_tube: Create a new Release Candidate build by commenting on this PR with the `${{ vars.BUILD_COMMENT_TRIGGER || '/build-rc' }}` command. Add `ios` or `android` after it to build only that platform.
 
             :construction: An initial Release Candidate build will be triggered shortly, and the build URL will be posted here.
 
-            :rocket: Merging this PR does not release anything. To release, run the `Release Android` and `Release iOS` workflows from `${{ steps.branches.outputs.release }}`.
+            :rocket: Merging this PR will trigger a release build.
